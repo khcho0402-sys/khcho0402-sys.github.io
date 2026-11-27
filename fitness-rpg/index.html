@@ -548,7 +548,7 @@ function renderDash(){
 
   inner+='<div class="sec-head"><h3>오늘의 퀘스트</h3><span>던전을 골라 입장</span></div>'+
     '<div class="modes">'+
-    '<button class="mode mode-accent" data-mode="quiz"><span class="ic">⚔️</span><b>필기 퀘스트</b><span>과목별 10문항<br>해설로 바로 복습</span></button>'+
+    '<button class="mode mode-accent" data-mode="quiz"><span class="ic">⚔️</span><b>필기 퀘스트</b><span>과목별 '+(MODE==='demo'?5:10)+'문항<br>해설로 바로 복습</span></button>'+
     '<button class="mode" data-mode="notes"><span class="ic">📜</span><b>공략집</b><span>과목별 핵심 요약<br>'+Object.keys(NOTES).reduce((a,k)=>a+(NOTES[k]||[]).length,0)+'장의 카드</span></button>'+
     '<button class="mode" data-mode="wrong"><span class="ic">📕</span><b>오답 노트</b><span>'+(wrongN?wrongN+'문항 대기·맞히면 졸업':'지금은 깨끗함')+'</span></button>'+
     '<button class="mode" data-mode="exam"><span class="ic">🏆</span><b>모의고사</b><span>'+(S.examBest!=null?('최고 '+S.examBest+'점 · '+S.examPlays+'회'):'실전 비율·과락 기준')+'</span></button>'+
@@ -650,7 +650,7 @@ let QZ=null;
 function renderQuizPicker(){
   const scr=$('#scr-quiz');
   scr.innerHTML='<div class="page-head"><div class="step">필기 퀘스트</div><h2>어느 던전부터?</h2>'+
-    '<p>과목별 10문항씩, 틀린 문항은 자동으로 오답 노트에 쌓입니다.</p></div>'+
+    '<p>과목별 '+(MODE==='demo'?5:10)+'문항씩, 틀린 문항은 자동으로 오답 노트에 쌓입니다.</p></div>'+
     '<div style="display:grid;gap:7px">'+S.subjects.map(id=>{
       const s=subj(id), qs=subjQs(id), d=subjDone(id);
       return '<button class="subj-card" data-startquiz="'+id+'"><span class="mono" style="background:'+s.color+'">'+esc(s.mono)+'</span>'+
