@@ -1089,7 +1089,7 @@ const ART = (function () {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
     const target = el('scr-' + name);
     if (target) target.classList.add('on');
-    el('backBtn').classList.toggle('invis', name === 'start' || name === 'jobs');
+    el('backBtn').classList.toggle('invis', name === 'start' || name === 'jobs' || name === 'hub');
     el('resBar').style.display = (name === 'start' || name === 'jobs') ? 'none' : 'flex';
     setTitle(name);
     window.scrollTo(0, 0);
