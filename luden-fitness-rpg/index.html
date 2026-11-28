@@ -1367,6 +1367,19 @@ const ART = (function () {
   const joy = { on: false, dx: 0, dy: 0, id: null };
   let roArena = null;
 
+  function beamPalette() {
+    const mp = maxPlus();
+    let tier = 1;
+    SLOTS.forEach(sl => { const it = S.equip[sl]; if (it) { const b = itemById(it.id); if (b) tier = Math.max(tier, b.tier); } });
+    if (mp >= 3) return { a: '#ffffff', b: '#ffe066', c: 'rgba(200,255,61,.45)', d: '#ffe9a8' };
+    if (mp === 2) return { a: '#ffffff', b: '#bfe4ff', c: 'rgba(120,200,255,.5)', d: '#bfe4ff' };
+    if (mp === 1) return { a: '#fff4e4', b: '#ffc98a', c: 'rgba(255,160,90,.45)', d: '#ffb066' };
+    if (tier >= 4) return { a: '#fff8e0', b: '#ffdd88', c: 'rgba(255,200,90,.42)', d: '#ffe9a8' };
+    if (tier >= 3) return { a: '#ffffff', b: '#d8c8ff', c: 'rgba(180,150,255,.45)', d: '#d3c6ff' };
+    if (tier >= 2) return { a: '#ffffff', b: '#cfe6ff', c: 'rgba(140,190,255,.4)', d: '#bfe0ff' };
+    return { a: '#fffbe8', b: '#ffe9a8', c: 'rgba(200,255,61,.35)', d: '#ffe9a8' };
+  }
+
   function startBattle(n) {
     const st = stByN(n);
     if (!st) return;
@@ -1381,6 +1394,7 @@ const ART = (function () {
       h: { x: 50, y: 0, inv: 0, hurt: 0, atkT: 0, swing: 0, face: 0 },
       bullets: [], shots: [], zones: [], cols: [], fx: [], pops: [], ring: [],
       breath: null, poison: st.kind === 'dragon', poisonT: 0, grace: 0, poisonTick: 0,
+      beam: beamPalette(),
       intro: 1.6, shake: 0, flashScreen: 0, dmgDealt: 0, hits: 0, skillCd: 0, killT: 0, fightT: 0,
       warn: 0, hintT: 0
     };
@@ -1757,7 +1771,7 @@ const ART = (function () {
     const ang = Math.atan2(e.y - h.y, e.x - h.x);
     const sp = 118;
     B.shots.push({ x: h.x, y: h.y - 9, px: h.x, py: h.y - 9, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
-      r: 2.2, dmg: B.atk * 0.62, life: 1.6, kind: 'slash', rot: 0 });
+      r: 2.2, dmg: B.atk * 0.62, life: 1.6, kind: 'slash', rot: 0, col: B.beam });
     h.swing = 0.18;
     sfx.shot();
   }
@@ -2273,11 +2287,12 @@ const ART = (function () {
       ctx.save();
       ctx.translate(s.x, s.y);
       ctx.rotate(ang - Math.PI / 2);
-      ctx.shadowColor = '#ffe9a8'; ctx.shadowBlur = 13;
+      const pc = s.col || { a: 'rgba(255,250,220,.98)', b: 'rgba(255,224,130,.95)', c: 'rgba(200,255,61,.35)', d: '#ffe9a8' };
+      ctx.shadowColor = pc.d; ctx.shadowBlur = 13;
       const g = ctx.createLinearGradient(0, -4, 0, 6);
-      g.addColorStop(0, 'rgba(255,250,220,.98)');
-      g.addColorStop(.55, 'rgba(255,224,130,.95)');
-      g.addColorStop(1, 'rgba(200,255,61,.35)');
+      g.addColorStop(0, pc.a);
+      g.addColorStop(.55, pc.b);
+      g.addColorStop(1, pc.c);
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.moveTo(-7, 0);
@@ -2446,10 +2461,13 @@ const ART = (function () {
     ctx.fillStyle = 'rgba(0,0,0,.42)';
     ctx.beginPath(); ctx.ellipse(hh.x, hh.y + size * .02, size * .24, size * .06, 0, 0, 7); ctx.fill();
     const mp = maxPlus();
-    if (mp > 0) {
-      const col = mp >= 3 ? 'rgba(255,203,92,' : mp === 2 ? 'rgba(186,220,255,' : 'rgba(228,160,110,';
+    let at = 1;
+    SLOTS.forEach(sl => { const it = S.equip[sl]; if (it) { const b = itemById(it.id); if (b) at = Math.max(at, b.tier); } });
+    const aura = mp >= 3 ? '255,203,92' : mp === 2 ? '186,220,255' : mp === 1 ? '228,160,110'
+      : at >= 4 ? '255,214,120' : at >= 3 ? '186,150,255' : at >= 2 ? '160,200,255' : '';
+    if (aura) {
       const g = ctx.createRadialGradient(hh.x, hh.y - size * .35, 1, hh.x, hh.y - size * .35, size * .55);
-      g.addColorStop(0, col + '.28)'); g.addColorStop(1, col + '0)');
+      g.addColorStop(0, 'rgba(' + aura + ',.28)'); g.addColorStop(1, 'rgba(' + aura + ',0)');
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(hh.x, hh.y - size * .35, size * .55, 0, 7); ctx.fill();
     }
