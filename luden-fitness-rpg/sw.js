@@ -1,5 +1,5 @@
-/* 루덴 아케이드 v6 · 생체2급 — 오프라인 캐싱 서비스 워커 */
-const CACHE = 'luden-fantasy-rpg-v6';
+/* 생활체육지도자 정복하기 v7 · 생체2급 — 오프라인 캐싱 서비스 워커 */
+const CACHE = 'luden-fantasy-rpg-v7';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png'];
 
 self.addEventListener('install', (event) => {
