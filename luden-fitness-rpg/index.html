@@ -360,7 +360,7 @@
   @keyframes breathPulse{50%{transform:translateX(-50%) scale(1.06)}}
   .breath-alert b{display:block;font-size:15px;font-weight:900;color:#fff;letter-spacing:.06em;
     text-shadow:0 0 14px rgba(255,40,40,1),0 2px 6px #000}
-  .breath-alert span{font-size:22px;font-weight:900;color:#ffd0c8;text-shadow:0 0 16px rgba(255,50,30,.95)}
+  .breath-alert span{font-size:27px;font-weight:900;color:#ffd0c8;text-shadow:0 0 16px rgba(255,50,30,.95)}
   @media (min-width:620px){
     #scr-battle{left:50%;right:auto;width:560px;transform:translateX(-50%);
       border-left:1px solid rgba(150,140,255,.18);border-right:1px solid rgba(150,140,255,.18);
@@ -2227,6 +2227,22 @@ const ART = (function () {
     // 드래곤 브레스 예고 (몬스터 위에 겹쳐 그려 잘 보이게)
     if (B.breath && B.breath.phase === 'charge') drawBreath(ctx);
 
+    // 스킬 · 지면 충격파
+    B.ring.forEach(r => {
+      const p = 1 - r.t / 1.0;
+      const rad = 5 + p * 30;
+      ctx.globalAlpha = (1 - p) * .75;
+      const g2 = ctx.createRadialGradient(B.h.x, B.h.y, 1, B.h.x, B.h.y, rad);
+      g2.addColorStop(0, 'rgba(190,225,255,0)');
+      g2.addColorStop(.7, 'rgba(190,225,255,.35)');
+      g2.addColorStop(1, 'rgba(140,190,255,0)');
+      ctx.fillStyle = g2;
+      ctx.beginPath(); ctx.ellipse(B.h.x, B.h.y - 1, rad, rad * 0.34, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(230,245,255,.9)'; ctx.lineWidth = .9;
+      ctx.beginPath(); ctx.ellipse(B.h.x, B.h.y - 1, rad, rad * 0.34, 0, 0, 7); ctx.stroke();
+      ctx.globalAlpha = 1;
+    });
+
     // 용사 (피격 중엔 반투명)
     if (hh.inv > 0 && Math.floor(hh.inv * 16) % 2 === 0) drawHeroBattle(ctx, hh, 0.4);
     else drawHeroBattle(ctx, hh, 1);
@@ -2257,17 +2273,6 @@ const ART = (function () {
       ctx.beginPath(); ctx.moveTo(-5.4, 0.2); ctx.quadraticCurveTo(0, 4.4, 5.4, 0.2); ctx.stroke();
       ctx.globalAlpha = 1;
       ctx.restore();
-    });
-
-    // 스킬 링
-    B.ring.forEach(r => {
-      const p = 1 - r.t / 1.0;
-      ctx.globalAlpha = (1 - p) * .8;
-      ctx.strokeStyle = '#bfe0ff'; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(B.h.x, B.h.y - 6, 4 + p * 26, 0, 7); ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,233,168,.85)'; ctx.lineWidth = .7;
-      ctx.beginPath(); ctx.arc(B.h.x, B.h.y - 6, 2 + p * 18, 0, 7); ctx.stroke();
-      ctx.globalAlpha = 1;
     });
 
     // 이펙트
