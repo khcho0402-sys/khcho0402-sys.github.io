@@ -157,14 +157,16 @@
   .job:active{transform:scale(.99)}
   .job.sel{border-color:var(--gold);background:linear-gradient(160deg,rgba(72,54,30,.9),rgba(26,19,13,.95));
     box-shadow:0 0 0 1px rgba(217,178,105,.35),0 10px 24px rgba(0,0,0,.4)}
-  .job .art{flex:0 0 auto;width:64px;display:grid;place-items:center;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
-  .job .art svg{width:64px;height:90px}
+  .job .art{position:relative;flex:0 0 auto;width:76px;display:grid;place-items:center;filter:drop-shadow(0 8px 14px rgba(0,0,0,.55))}
+  .job .art::before{content:"";position:absolute;inset:2px 0;border-radius:50%;background:radial-gradient(circle,rgba(217,178,105,.16),rgba(217,178,105,0) 68%)}
+  .job .art svg{width:72px;height:101px}
   .job-body{flex:1;min-width:0}
   .job-name{display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:900;color:var(--parch);
     font-family:"AppleMyungjo","Nanum Myeongjo",Georgia,serif}
-  .job-role{font-size:10px;letter-spacing:.14em;color:var(--muted2);margin-top:1px}
-  .job-desc{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
-  .job-perk{font-size:10.5px;color:var(--gold-hi);margin-top:5px;line-height:1.45}
+  .job-body{display:block}
+  .job-role{display:block;font-size:9.5px;letter-spacing:.14em;color:var(--muted2);margin-top:1px}
+  .job-desc{display:block;font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
+  .job-perk{display:block;font-size:10.5px;color:var(--gold-hi);margin-top:5px;line-height:1.45}
   .job-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:7px}
   .job-stats div{font-size:9.5px;color:var(--muted2);text-align:center;padding:3px 0;border-radius:6px;background:rgba(0,0,0,.25)}
   .job-stats b{display:block;font-size:11.5px;color:var(--parch2);font-variant-numeric:tabular-nums}
@@ -177,8 +179,9 @@
   .hero-card::after{content:"";position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;
     background:radial-gradient(circle,rgba(217,178,105,.16),rgba(217,178,105,0) 70%);pointer-events:none}
   .hero-top{display:flex;gap:12px;align-items:center}
-  .hero-art{flex:0 0 auto;width:82px;display:grid;place-items:center}
-  .hero-art svg{width:80px;height:112px;filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}
+  .hero-art{position:relative;flex:0 0 auto;width:96px;display:grid;place-items:center}
+  .hero-art::before{content:"";position:absolute;inset:2px 0;border-radius:50%;background:radial-gradient(circle,rgba(217,178,105,.14),rgba(217,178,105,0) 68%)}
+  .hero-art svg{width:90px;height:126px;filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}
   .hero-meta{flex:1;min-width:0}
   .hero-name{font-size:17px;font-weight:900;letter-spacing:-.01em;color:var(--parch);
     font-family:"AppleMyungjo","Nanum Myeongjo",Georgia,serif;display:flex;align-items:center;gap:6px}
@@ -236,7 +239,7 @@
   .arena-stage{font-size:10px;color:var(--muted2);letter-spacing:.12em}
   .fighters{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:4px;position:relative;z-index:2}
   .fighter{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
-  .fighter.hero{max-width:112px}
+  .fighter.hero{max-width:124px}
   .fighter .art svg{display:block}
   .fighter .tag{font-size:10px;font-weight:800;color:var(--parch2);letter-spacing:.02em}
   .fighter .hpmini{width:100%;max-width:104px}
@@ -1085,7 +1088,7 @@ const ART = (function () {
       const j = JOBS[k];
       return `<button class="job${pickedJob === k ? ' sel' : ''}" data-a="pickjob" data-v="${k}">
         <span class="pick-mark">✓</span>
-        <span class="art">${ART.hero(k, { size: 64 })}</span>
+        <span class="art">${ART.hero(k, { size: 72 })}</span>
         <span class="job-body">
           <span class="job-name" style="color:${j.color}">${j.name}</span>
           <span class="job-role">${j.role}</span>
@@ -1128,7 +1131,7 @@ const ART = (function () {
     el('hubRoot').innerHTML = `
       <div class="card gild hero-card">
         <div class="hero-top">
-          <div class="hero-art">${ART.hero(S.job, { size: 80 })}</div>
+          <div class="hero-art">${ART.hero(S.job, { size: 90 })}</div>
           <div class="hero-meta">
             <div class="hero-name">${esc(S.name)} <span class="chip gold">Lv.${S.lv}</span></div>
             <div class="hero-job" style="color:${j.color}">${j.name} · ${j.role.split('·')[1].trim()}</div>
@@ -1275,7 +1278,7 @@ const ART = (function () {
         <div class="floor"></div>
         <div class="fighters">
           <div class="fighter hero">
-            <div class="art">${ART.hero(S.job, { size: 92 })}</div>
+            <div class="art">${ART.hero(S.job, { size: 96 })}</div>
             <span class="tag">${esc(S.name)}</span>
             <div class="hpmini">
               <div class="bar hp"><i style="width:${Math.max(0, S.hp / st.hp * 100)}%"></i></div>
