@@ -4241,7 +4241,9 @@ const ART = (function () {
     EX.score = score; EX.right = right;
     EX.per = examPer();
     EX.fail = Object.keys(EX.per).filter(k => EX.per[k].score < 40);
-    EX.pass = EX.mode === 'full5' ? (score >= 60 && !EX.fail.length) : score >= 60;
+    const pk = Object.keys(EX.per);
+    EX.avg = pk.length ? Math.round(pk.reduce((a, k) => a + EX.per[k].score, 0) / pk.length) : 0;
+    EX.pass = EX.mode === 'full5' ? (EX.avg >= 60 && !EX.fail.length) : score >= 60;
     recordWrong();                       // 누적 오답노트 (게임 보상 없음)
     // 순수 시험: 골드·경험치·합격자의 가호 지급 없음. 기록만 남긴다.
     if (EX.mode === 'full5') { if (!S.best5 || score > S.best5) S.best5 = score; }
@@ -4253,7 +4255,7 @@ const ART = (function () {
     const per = EX.per || examPer();
     const fail = EX.fail || [];
     const wrongs = EX.list.filter(x => x.pick !== x.q.a);
-    const rate = passRate(per, EX.score);
+    const rate = passRate(per, EX.avg == null ? EX.score : EX.avg);
     const isWrongMode = EX.mode === 'wrong';
     const subjName = id => (subjectById(id) || {}).name || id;
     const rows = EX.subs.filter(id => per[id]).map(id => {
@@ -4265,7 +4267,7 @@ const ART = (function () {
     const verdict = EX.mode === 'full5'
       ? (fail.length
         ? `<b style="color:#ffb0a2">불합격</b> · ${fail.map(subjName).join(', ')} 과락`
-        : EX.score >= 60 ? '<b style="color:var(--heal)">합격</b> · 평균 60점 이상 · 과락 없음'
+        : EX.avg >= 60 ? '<b style="color:var(--heal)">합격</b> · 평균 60점 이상 · 과락 없음'
           : '<b style="color:#ffb0a2">불합격</b> · 평균 60점 미달')
       : isWrongMode
         ? (EX.score >= 60 ? '<b style="color:var(--heal)">오답 정복</b> · 다시 확인하세요' : '<b style="color:#ffb0a2">아직 부족</b> · 오답노트에 남겨둡니다')
@@ -4277,6 +4279,7 @@ const ART = (function () {
         <div class="kicker">결과 · ${modeLab}</div>
         <div class="result-big">${EX.score}점</div>
         <p style="margin-top:4px">${verdict} · ${EX.right} / ${EX.list.length}</p>
+        <p class="tiny" style="margin-top:3px">전체 평균 <b style="color:var(--gold-hi)">${EX.avg == null ? EX.score : EX.avg}점</b> · 정답률 ${EX.score}%</p>
         <div class="rate-box">
           <div class="rl"><span>합격률 예측</span><b>${rate}%</b></div>
           <div class="ratebar"><i style="width:${rate}%"></i></div>
@@ -4770,7 +4773,7 @@ const ART = (function () {
       return { kind: it.kind || 'mc', tag: it.tag, q: it.q.q, o: it.q.o, a: it.q.a, ans: it.ans, revealed: !!it.revealed, done: !!it.done };
     },
     trainMode(n, sub, mode) { startTraining(n, sub || 'all', mode || 'mc'); return this.train(); },
-    exam() { return EX ? { mode: EX.mode, sub: EX.sub, subs: EX.subs, n: EX.list.length, i: EX.i, done: EX.done, score: EX.score, fail: EX.fail, per: EX.per, pass: EX.pass, removed: EX.removed } : null; },
+    exam() { return EX ? { mode: EX.mode, sub: EX.sub, subs: EX.subs, n: EX.list.length, i: EX.i, done: EX.done, score: EX.score, avg: EX.avg, fail: EX.fail, per: EX.per, pass: EX.pass, removed: EX.removed } : null; },
     examStart(mode, sub) { startExam(mode || 'mixed', sub); return this.exam(); },
     wrongStart() { startWrongExam(); return this.exam(); },
     wrongList() { return wbList(); },
