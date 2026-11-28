@@ -660,13 +660,30 @@ const ART = (function () {
   function load() {
     try {
       const raw = localStorage.getItem(LS);
-      if (!raw) return null;
-      const o = JSON.parse(raw);
-      if (!o || o.v !== 6) return null;
-      o.inv = o.inv || []; o.cleared = o.cleared || {}; o.best = o.best || {};
-      o.runs = o.runs || {}; o.prac = o.prac || {}; o.equip = o.equip || {};
-      SLOTS.forEach(sl => { if (!o.equip[sl]) o.equip[sl] = null; });
-      return o;
+      if (raw) {
+        const o = JSON.parse(raw);
+        if (!o || o.v !== 6) return null;
+        o.inv = o.inv || []; o.cleared = o.cleared || {}; o.best = o.best || {};
+        o.runs = o.runs || {}; o.prac = o.prac || {}; o.equip = o.equip || {};
+        SLOTS.forEach(sl => { if (!o.equip[sl]) o.equip[sl] = null; });
+        return o;
+      }
+      // v5에서 넘어온 용사 이어가기 (이름·레벨·장비·골드 유지)
+      const old = localStorage.getItem('luden-arcade-v5');
+      if (old) {
+        const p = JSON.parse(old);
+        if (p && p.v === 5) {
+          const n = blank(p.name || '루덴');
+          ['lv', 'exp', 'gold', 'potion', 'scroll', 'equip', 'inv', 'cleared', 'best',
+            'seen', 'prac', 'correct', 'wrong', 'created'].forEach(k => { if (p[k] != null) n[k] = p[k]; });
+          n.v = 6; n.runs = {};
+          SLOTS.forEach(sl => { const it = n.equip[sl]; if (it && !itemById(it.id)) n.equip[sl] = null; });
+          n.inv = (n.inv || []).filter(x => x && itemById(x.id));
+          try { localStorage.setItem(LS, JSON.stringify(n)); } catch (e) {}
+          return n;
+        }
+      }
+      return null;
     } catch (e) { return null; }
   }
   const expNeed = lv => 60 + (lv - 1) * 45;
