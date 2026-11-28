@@ -158,7 +158,7 @@
   .job.sel{border-color:var(--gold);background:linear-gradient(160deg,rgba(72,54,30,.9),rgba(26,19,13,.95));
     box-shadow:0 0 0 1px rgba(217,178,105,.35),0 10px 24px rgba(0,0,0,.4)}
   .job .art{flex:0 0 auto;width:64px;display:grid;place-items:center;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
-  .job .art svg{width:52px;height:73px}
+  .job .art svg{width:64px;height:90px}
   .job-body{flex:1;min-width:0}
   .job-name{display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:900;color:var(--parch);
     font-family:"AppleMyungjo","Nanum Myeongjo",Georgia,serif}
@@ -178,7 +178,7 @@
     background:radial-gradient(circle,rgba(217,178,105,.16),rgba(217,178,105,0) 70%);pointer-events:none}
   .hero-top{display:flex;gap:12px;align-items:center}
   .hero-art{flex:0 0 auto;width:82px;display:grid;place-items:center}
-  .hero-art svg{width:66px;height:92px;filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}
+  .hero-art svg{width:80px;height:112px;filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}
   .hero-meta{flex:1;min-width:0}
   .hero-name{font-size:17px;font-weight:900;letter-spacing:-.01em;color:var(--parch);
     font-family:"AppleMyungjo","Nanum Myeongjo",Georgia,serif;display:flex;align-items:center;gap:6px}
@@ -245,6 +245,10 @@
   @keyframes hit{0%,100%{transform:none}20%{transform:translateX(-5px) rotate(-2deg)}55%{transform:translateX(5px) rotate(2deg)}}
   .mon-box.dead{animation:die .6s ease forwards}
   @keyframes die{to{opacity:0;transform:translateY(10px) scale(.86)}}
+  .mon-box.boss::before{content:"";position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:210px;height:210px;
+    border-radius:50%;background:radial-gradient(circle,rgba(224,90,62,.24),rgba(224,90,62,0) 66%);pointer-events:none;
+    animation:bossPulse 3s ease-in-out infinite}
+  @keyframes bossPulse{0%,100%{opacity:.6;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}
   .mon-wrap{position:relative;filter:drop-shadow(0 12px 16px rgba(0,0,0,.6))}
   .mon-wrap::after{content:"";position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);
     width:70%;height:8px;border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.65),rgba(0,0,0,0));}
@@ -512,9 +516,9 @@ const ART = (function () {
       body = `
       <defs>
         <linearGradient id="${g}s" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#e6edf5"/><stop offset=".45" stop-color="#a9b7c6"/><stop offset="1" stop-color="#68778a"/></linearGradient>
+          <stop offset="0" stop-color="#cfd9e6"/><stop offset=".42" stop-color="#8b9aae"/><stop offset="1" stop-color="#4c5a6e"/></linearGradient>
       </defs>
-      <path d="M34 58 L23 104 L35 99 L31 118 L50 105 L69 118 L65 99 L77 104 L66 58 Z" fill="#63201b" opacity=".92" ${OL}/>
+      <path d="M34 58 L23 104 L35 99 L31 118 L50 105 L69 118 L65 99 L77 104 L66 58 Z" fill="#4d1915" opacity=".95" ${OL}/>
       <rect x="37" y="88" width="12" height="30" rx="5" fill="#33291f" ${OL}/>
       <rect x="51" y="88" width="12" height="30" rx="5" fill="#2b2219" ${OL}/>
       <rect x="32" y="113" width="19" height="10" rx="3" fill="#191411" ${OL}/>
@@ -530,13 +534,14 @@ const ART = (function () {
       <path d="M50 21 q12 0 13 12 l0 9 q-13 6 -26 0 l0 -9 q1 -12 13 -12 Z" fill="url(#${g}s)" ${OL}/>
       <path d="M39 34 q11 3.5 22 0" stroke="#0a0705" stroke-width="3"/>
       <path d="M44 44 q6 2 12 0" stroke="#5d6c7e" stroke-width="1.2"/>
+      <path d="M38 27 q12 -4 24 0 l0 3 q-12 -4 -24 0 Z" fill="#c9a35e" opacity=".9"/>
       <path d="M50 12 l3.5 9 l-7 0 Z" fill="#c9a35e" ${OL}/>
       <path d="M78 12 L84 12 L82 58 L81 63 L80 58 Z" fill="#f2f7fc" ${OL}/>
       <path d="M81 13 L81 58" stroke="#b9c8d8" stroke-width="1"/>
       <rect x="71" y="58" width="20" height="4" rx="2" fill="#c9a35e" ${OL}/>
       <rect x="79" y="62" width="4" height="12" rx="2" fill="#4a3324" ${OL}/>
       <circle cx="81" cy="76" r="3" fill="#c9a35e" ${OL}/>
-      <path d="M27 63 q9 -3 9 -3 q0 23 -9 31 q-9 -8 -9 -31 q0 0 9 3 Z" fill="#7a2620" stroke="#c9a35e" stroke-width="1.6"/>
+      <path d="M27 63 q9 -3 9 -3 q0 23 -9 31 q-9 -8 -9 -31 q0 0 9 3 Z" fill="#5e1f19" stroke="#c9a35e" stroke-width="1.6"/>
       <circle cx="27" cy="75" r="3.4" fill="#c9a35e"/>
       <path d="M22 63 q5 -2 5 -2 M32 63 q-5 -2 -5 -2" stroke="#c9a35e" stroke-width="1" opacity=".7"/>
       `;
@@ -1080,7 +1085,7 @@ const ART = (function () {
       const j = JOBS[k];
       return `<button class="job${pickedJob === k ? ' sel' : ''}" data-a="pickjob" data-v="${k}">
         <span class="pick-mark">✓</span>
-        <span class="art">${ART.hero(k, { size: 52 })}</span>
+        <span class="art">${ART.hero(k, { size: 64 })}</span>
         <span class="job-body">
           <span class="job-name" style="color:${j.color}">${j.name}</span>
           <span class="job-role">${j.role}</span>
@@ -1123,7 +1128,7 @@ const ART = (function () {
     el('hubRoot').innerHTML = `
       <div class="card gild hero-card">
         <div class="hero-top">
-          <div class="hero-art">${ART.hero(S.job, { size: 66 })}</div>
+          <div class="hero-art">${ART.hero(S.job, { size: 80 })}</div>
           <div class="hero-meta">
             <div class="hero-name">${esc(S.name)} <span class="chip gold">Lv.${S.lv}</span></div>
             <div class="hero-job" style="color:${j.color}">${j.name} · ${j.role.split('·')[1].trim()}</div>
@@ -1187,7 +1192,8 @@ const ART = (function () {
           ? `<span class="badge">${ART.emblem(d.icon, '#d9b269', 14)} ${d.short}</span>`
           : `<span class="badge locked">${ART.emblem(d.icon, '#5d5244', 14)} ${d.short}</span>`).join('')}
       </div>
-      <p class="tiny" style="margin-top:14px;text-align:center">필기 ${QUESTIONS.length}문항 · 구술 ${ORAL.length} · 실기 ${MOVES.length} · 공략집 ${Object.keys(NOTES).reduce((a, k) => a + NOTES[k].length, 0)} · 용어 ${GLOSS.length}</p>
+      <div style="text-align:center;margin-top:10px"><button class="chip" data-a="reset" style="opacity:.6">모험 기록 초기화</button></div>
+      <p class="tiny" style="margin-top:10px;text-align:center">필기 ${QUESTIONS.length}문항 · 구술 ${ORAL.length} · 실기 ${MOVES.length} · 공략집 ${Object.keys(NOTES).reduce((a, k) => a + NOTES[k].length, 0)} · 용어 ${GLOSS.length}</p>
     `;
     resBar();
   }
@@ -1254,7 +1260,7 @@ const ART = (function () {
     B.q = q; B.pick = null; B.hintOn = false; B.removed = [];
     B.ultUsed = false; B.locked = false;
   }
-  function monSize() { return B.mon.kind === 'boss' ? 150 : 112; }
+  function monSize() { return B.mon.kind === 'boss' ? 170 : 118; }
 
   function renderBattle() {
     const st = stats(), d = B.d, mon = B.mon;
@@ -1269,19 +1275,19 @@ const ART = (function () {
         <div class="floor"></div>
         <div class="fighters">
           <div class="fighter hero">
-            <div class="art">${ART.hero(S.job, { size: 74 })}</div>
+            <div class="art">${ART.hero(S.job, { size: 92 })}</div>
             <span class="tag">${esc(S.name)}</span>
             <div class="hpmini">
               <div class="bar hp"><i style="width:${Math.max(0, S.hp / st.hp * 100)}%"></i></div>
             </div>
           </div>
-          <div class="mon-box" id="monBox">
+          <div class="mon-box${bossLike ? ' boss' : ''}" id="monBox">
             <div class="mon-wrap">${ART.monster(mon.art, mon.color, { size: monSize(), dark: '#120d12' })}</div>
           </div>
         </div>
         <div id="fx"></div>
         ${bossLike ? `<div class="boss-hp">
-          <div class="boss-name"><span>${mon.name}</span><span class="phase" id="phaseLab">${B.hp / B.max < .4 ? '격노' : '보통'}</span></div>
+          <div class="boss-name"><span>${mon.name}</span><span><span class="phase" id="phaseLab">${B.hp / B.max < .4 ? '격노' : '보통'}</span> <span id="monTxt">${Math.max(0, Math.round(B.hp))} / ${B.max}</span></span></div>
           <div class="bar boss"><i id="monBar" style="width:${B.hp / B.max * 100}%"></i></div>
         </div>` : `
         <div class="barlab" style="margin-top:6px"><span>${mon.name}</span><b id="monTxt">${Math.max(0, Math.round(B.hp))} / ${B.max}</b></div>
@@ -1359,7 +1365,7 @@ const ART = (function () {
   }
 
   function useSkill(k) {
-    if (!B || B.locked || B.ended) return;
+    if (!B || B.locked || B.ended || B.hp <= 0) return;
     const cost = skCost(k);
     if (S.mp < cost) { toast('MP가 부족합니다'); return; }
     if (k === 'ult' && B.ultUsed) { toast('이번 문항에서 이미 사용했습니다'); return; }
@@ -1418,6 +1424,7 @@ const ART = (function () {
     B.locked = true;
     const q = B.q, ok = i === q.a;
     const optEls = document.querySelectorAll('#opts .opt');
+    document.querySelectorAll('.sk').forEach(b => { b.disabled = true; });
     optEls.forEach((b, idx) => {
       b.disabled = true;
       if (idx === q.a) b.classList.add('right');
@@ -1485,6 +1492,7 @@ const ART = (function () {
       msg = frenzy ? 'frenzy' : 'no';
     }
     clampVitals();
+    save();
     updateMonBar(); updateHeroBars();
     resBar();
 
@@ -1499,7 +1507,7 @@ const ART = (function () {
         ${esc(q.e)}
       </div>
       ${dead ? `<div class="explain ok" style="border-color:rgba(217,178,105,.4)"><div class="lead-line" style="color:var(--gold-hi)">⚔ ${B.mon.name} 처치</div>공격이 꿰뚫었습니다.${frenzyMsg(ok)}</div>` : ''}
-      <button class="btn btn-main nextq" data-a="next">${dead ? (B.mon.kind === 'boss' ? '보스의 마지막 숨결' : '다음 몬스터') : '다음 문항'}</button>
+      <button class="btn btn-main nextq" data-a="next">${dead ? (B.mon.kind === 'boss' ? '전투 결과' : '다음 몬스터') : '다음 문항'}</button>
     `;
     ex.innerHTML = explanation;
     if (ok && B.mon.kind === 'boss') { /* noop */ }
@@ -1983,6 +1991,13 @@ const ART = (function () {
       S = s; clampVitals(); resBar(); show('hub');
     },
     newgame() { pickedJob = null; renderJobs(); show('jobs'); },
+    newconfirm() { closeModal(); S = null; try { localStorage.removeItem(LS); } catch (e) {} pickedJob = null; renderJobs(); show('jobs'); },
+    reset() {
+      modal(`<h3>모험 기록을 지울까요?</h3><p>레벨·장비·던전 정복 기록이 모두 사라집니다.</p>
+        <div class="modal-actions"><button class="btn btn-dark btn-sm" data-a="closemodal">취소</button>
+        <button class="btn btn-danger btn-sm" data-a="resetok">모두 지우기</button></div>`);
+    },
+    resetok() { try { localStorage.removeItem(LS); } catch (e) {} S = null; closeModal(); renderStart(); show('start'); },
     closemodal() { closeModal(); if (S && S.pendingLvl) { setTimeout(() => levelUpModal(S.pendingLvl), 160); } },
     go(v) {
       sfx.tap();
@@ -2099,7 +2114,15 @@ const ART = (function () {
   });
 
   /* ================= 부트 ================= */
-  el('btnNew').addEventListener('click', () => { pickedJob = null; renderJobs(); show('jobs'); });
+  el('btnNew').addEventListener('click', () => {
+    if (S) {
+      modal(`<h3>새 모험을 시작할까요?</h3><p>지금 키우던 ${esc(S.name)} Lv.${S.lv} ${JOBS[S.job].name}의 기록이 사라집니다.</p>
+        <div class="modal-actions"><button class="btn btn-dark btn-sm" data-a="closemodal">취소</button>
+        <button class="btn btn-main btn-sm" data-a="newconfirm">새로 시작</button></div>`);
+      return;
+    }
+    pickedJob = null; renderJobs(); show('jobs');
+  });
   el('btnStartGame').addEventListener('click', () => ACT.startgame());
   try { SND = localStorage.getItem('luden-snd') !== '0'; } catch (e) {}
   renderStart();
