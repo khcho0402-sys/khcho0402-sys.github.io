@@ -1,16 +1,20 @@
 {
-  "name": "루덴 피트니스 RPG · 생체2급",
-  "short_name": "피트니스RPG",
-  "description": "생활스포츠지도사 2급 보디빌딩 필기·구술·실기 퀘스트를 RPG로 클리어하는 학습 앱",
+  "name": "루덴 아케이드 RPG · 생체2급",
+  "short_name": "루덴아케이드",
+  "description": "생활스포츠지도사 2급 보디빌딩 20문제를 판타지 용사 아케이드 전투(조이스틱 회피·검기 슈팅)로 클리어하는 학습 앱",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui", "browser"],
+  "display_override": [
+    "standalone",
+    "minimal-ui",
+    "browser"
+  ],
   "orientation": "portrait-primary",
-  "theme_color": "#070b10",
-  "background_color": "#070b10",
+  "theme_color": "#07060e",
+  "background_color": "#07060e",
   "icons": [
     {
       "src": "icon-192.png",
