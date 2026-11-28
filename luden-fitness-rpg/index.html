@@ -835,6 +835,17 @@ const ART = (function () {
     STAGES.forEach(s => { if (S.cleared[s.n]) m = Math.max(m, s.n); });
     return m;
   }
+  function portraitBG(ctx, w, h, r) {
+    ctx.save();
+    rrPath(ctx, .5, .5, w - 1, h - 1, r || 12);
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, 'rgba(30,24,58,.55)');
+    g.addColorStop(1, 'rgba(14,11,28,.55)');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = 'rgba(150,140,255,.20)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+  }
+
   function drawHubHero() {
     const cv = el('hubHero'); if (!cv) return;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -843,6 +854,7 @@ const ART = (function () {
     const ctx = cv.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
+    portraitBG(ctx, w, h, 12);
     drawHero(ctx, w / 2, h * 0.94, h * 0.7, performance.now() / 1000, heroGear(), { idle: true });
   }
 
@@ -965,9 +977,10 @@ const ART = (function () {
       cv.width = Math.round(92 * dpr); cv.height = Math.round(112 * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, 92, 112);
-      const gg = ctx.createRadialGradient(46, 66, 2, 46, 66, 60);
-      gg.addColorStop(0, 'rgba(160,130,255,.3)'); gg.addColorStop(1, 'rgba(160,130,255,0)');
-      ctx.fillStyle = gg; ctx.fillRect(0, 0, 92, 112);
+      portraitBG(ctx, 92, 112, 11);
+      const gg = ctx.createRadialGradient(46, 66, 2, 46, 66, 46);
+      gg.addColorStop(0, 'rgba(160,130,255,.26)'); gg.addColorStop(1, 'rgba(160,130,255,0)');
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(46, 66, 46, 0, 7); ctx.fill();
       drawHero(ctx, 46, 105, 88, performance.now() / 1000, heroGear(), { idle: true, glow: true });
     }
   }
