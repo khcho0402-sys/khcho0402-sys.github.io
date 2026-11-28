@@ -2438,14 +2438,15 @@ const ART = (function () {
     }
     const bob = Math.sin((B.t) * 6) * (Math.hypot(joy.dx, joy.dy) > .1 ? size * .014 : size * .005);
     drawSprite(ctx, 'hero', hh.x, hh.y + bob, size, { rot: (hh.x - 50) * 0.0018, flash: hh.hurt > 0 ? .5 : 0 });
-    // 검광
+    // 검을 휘두를 때 칼끝 반짝임
     if (hh.swing > 0) {
-      ctx.globalAlpha = clamp(hh.swing * 4, 0, 1) * .9;
-      ctx.strokeStyle = mp >= 3 ? '#ffe9a8' : '#dff0ff';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(hh.x, hh.y - size * .45, size * .42, Math.PI * 1.15, Math.PI * 1.85);
-      ctx.stroke();
+      const k = clamp(hh.swing * 4, 0, 1);
+      ctx.globalAlpha = k * .9;
+      const gs = ctx.createRadialGradient(hh.x + 6, hh.y - size * .42, 0, hh.x + 6, hh.y - size * .42, size * .3);
+      gs.addColorStop(0, 'rgba(255,248,220,.9)');
+      gs.addColorStop(1, 'rgba(255,233,168,0)');
+      ctx.fillStyle = gs;
+      ctx.beginPath(); ctx.arc(hh.x + 6, hh.y - size * .42, size * .3, 0, 7); ctx.fill();
       ctx.globalAlpha = 1;
     }
     if (hh.inv > 0) {
