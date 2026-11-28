@@ -887,8 +887,8 @@ const ART = (function () {
   function audioApply() {
     if (!AC) return;
     const t = AC.currentTime;
-    const bg = (AU.bgm ? AU.bgmVol / 100 : 0) * 0.30;
-    const sx = (AU.sfx ? AU.sfxVol / 100 : 0) * 0.9;
+    const bg = (AU.bgm ? AU.bgmVol / 100 : 0) * 0.85;
+    const sx = (AU.sfx ? AU.sfxVol / 100 : 0) * 1.2;
     BGM_G.gain.cancelScheduledValues(t);
     BGM_G.gain.setTargetAtTime(bg, t, .12);
     SFX_G.gain.cancelScheduledValues(t);
@@ -958,9 +958,9 @@ const ART = (function () {
         ch.forEach((m, i) => note(midi(m), t0, 3.4, 'sine', .015 - i * .002, { atk: .5 }));
       }
       const m = ch[this.arp[k]] + 12;
-      note(midi(m), t0, 1.25, 'triangle', .055, { atk: .006, cut: 4200 });
+      note(midi(m), t0, 1.25, 'triangle', .07, { atk: .006, cut: 4200 });
       note(midi(m + 12), t0, .5, 'sine', .012, { atk: .004 });
-      if (k === 0 || k === 4) note(midi(this.mel[bar] + 12), t0, 1.7, 'triangle', .028, { atk: .03 });
+      if (k === 0 || k === 4) note(midi(this.mel[bar] + 12), t0, 1.7, 'triangle', .034, { atk: .03 });
       if (k === 6 && bar % 2 === 1) note(midi(ch[1] + 24), t0, .8, 'sine', .012, { atk: .02 });
     }
   };
@@ -3652,7 +3652,7 @@ const ART = (function () {
     train(v) { const p = String(v).split(':'); startTraining(parseInt(p[0], 10), p[1] || 'all'); },
     trainpick(v) { trainPicker(parseInt(v, 10)); },
     trainAgain(v) { closeModal(); trainPicker(parseInt(v, 10)); },
-    exam5setup() { EX = null; renderExam(); show('exam'); toast('실전 5과목을 선택하세요'); },
+    exam5setup() { closeModal(); EX = null; renderExam(); show('exam'); toast('실전 5과목을 선택하세요'); },
     toBattle(v) { closeModal(); startBattle(parseInt(v, 10)); },
     retry(v) { closeModal(); startBattle(parseInt(v, 10)); },
     nextStage(v) {
@@ -3893,7 +3893,26 @@ const ART = (function () {
       return this.exam();
     },
     examsetsubs(v) { EX_SUBS = v.slice(); if (!EX) renderExam(); return EX_SUBS.slice(); },
-    audio() { return { bgm: AU.bgm, sfx: AU.sfx, bgmVol: AU.bgmVol, sfxVol: AU.sfxVol, mode: BGM.mode, running: !!BGM.timer, state: AC ? AC.state : 'none' }; }
+    audio() { return { bgm: AU.bgm, sfx: AU.sfx, bgmVol: AU.bgmVol, sfxVol: AU.sfxVol, mode: BGM.mode, running: !!BGM.timer, state: AC ? AC.state : 'none' }; },
+    audioLevel(ms, bus) {
+      return new Promise(res => {
+        const node = bus === 'sfx' ? SFX_G : BGM_G;
+        if (!AC || !node) { res(null); return; }
+        const an = AC.createAnalyser(); an.fftSize = 2048;
+        node.connect(an);
+        const buf = new Float32Array(an.fftSize);
+        let peak = 0, sum = 0, n = 0;
+        const t0 = performance.now();
+        const tick = () => {
+          an.getFloatTimeDomainData(buf);
+          for (let i = 0; i < buf.length; i++) { const v = Math.abs(buf[i]); if (v > peak) peak = v; sum += v * v; n++; }
+          if (performance.now() - t0 < (ms || 1200)) requestAnimationFrame(tick);
+          else { try { node.disconnect(an); } catch (e) {} res({ peak: +peak.toFixed(4), rms: +Math.sqrt(sum / Math.max(1, n)).toFixed(4) }); }
+        };
+        tick();
+      });
+    },
+    sfxTest() { sfx.slash(); sfx.throw(); sfx.hit(); sfx.correct(); return true; }
   };
 
   /* ================= 부트 ================= */
