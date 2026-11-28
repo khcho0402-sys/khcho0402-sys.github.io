@@ -457,6 +457,27 @@
   .pips i.lock{background:repeating-linear-gradient(45deg,#241f3d,#241f3d 2px,#1a1630 2px,#1a1630 4px)}
   .btn.lock{opacity:.62}
 
+  /* 과목 선택 그리드 · 시험 성적표 */
+  .subjgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .subjbtn{display:flex;flex-direction:column;gap:1px;align-items:flex-start;padding:8px 9px;border-radius:10px;
+    border:1px solid var(--line);background:rgba(255,255,255,.04);text-align:left}
+  .subjbtn b{font-size:11.5px;color:#ded9ff;font-weight:800;line-height:1.3}
+  .subjbtn span{font-size:9px;color:var(--muted2)}
+  .subjbtn:active{background:rgba(255,255,255,.09)}
+  .subjbtn.on{border-color:rgba(255,203,92,.55);background:rgba(255,203,92,.12)}
+  .subjbtn.on b{color:var(--gold-hi)}
+  .subjbtn.on span{color:var(--gold)}
+  .scorecard{display:flex;flex-direction:column;gap:1px;text-align:left}
+  .score-row{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);
+    padding:5px 2px;border-bottom:1px dashed rgba(255,255,255,.07)}
+  .score-row span{flex:1;min-width:0;color:#ded9ff;font-weight:700}
+  .score-row b{font-variant-numeric:tabular-nums;color:var(--muted2)}
+  .score-row em{font-style:normal;font-weight:900;min-width:52px;text-align:right;color:#ded9ff}
+  .score-row em.ok{color:var(--heal)}
+  .score-row em.warn{color:var(--gold-hi)}
+  .score-row em.bad{color:#ff8a7a}
+  .score-row.bad span{color:#ffb0a2}
+
   /* 고객센터 */
   .sv-types{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}
   .sv-type{padding:8px 3px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.04);
@@ -605,7 +626,7 @@ const FULL = {"q":138,"oral":27,"moves":8,"notes":56};
 </script>
 <script>
 /* =========================================================
-   루덴 아케이드 v5 · 아트 (외부 라이브러리 없음, 순수 SVG 아이콘)
+   루덴 아케이드 아트 v7 (외부 라이브러리 없음, 순수 SVG 아이콘)
    스테이지 문장 · 장비 아이콘 · 메뉴 아이콘
    ========================================================= */
 const ART = (function () {
@@ -760,6 +781,7 @@ const ART = (function () {
       v: 7, name: name || '규희', cls: cls || 'sword', lv: 1, exp: 0, gold: 150, potion: 3, scroll: 3,
       equip: { helm: null, body: null, legs: null, feet: null },
       inv: [], cleared: {}, best: {}, runs: {}, prac: {}, seen: {}, support: [],
+      bestExam: 0, best5: 0,
       correct: 0, wrong: 0, sound: true, created: Date.now()
     };
   }
@@ -1201,7 +1223,7 @@ const ART = (function () {
     const c = clsOf();
     setTimeout(() => modal(`<h3>정복 시작!</h3>
       <p><b style="color:#ffcb5c">${esc(S.name)}</b> · <b>${c.name}</b> (${c.hab})<br>
-      스테이지를 고르고 <b>20문제 수련</b>으로 힘을 기르세요.<br>
+      스테이지를 고르고 <b>수련(20문제·과목 선택)</b>으로 힘을 기르세요.<br>
       장비를 강화해 아케이드에 입장합니다. <b>Lv.${MAXLV}</b>이 만렙입니다.</p>
       <div class="modal-actions"><button class="btn btn-main btn-sm" data-a="closemodal">홈으로</button></div>`), 260);
   }
@@ -1268,7 +1290,7 @@ const ART = (function () {
         <button class="menu" data-a="go" data-v="gear"><span class="ic">${ART.icon('anvil', '#ffcb5c', 24)}</span><b>인벤토리 및 상점</b><span>강화 +${capPlus(S.lv)}</span></button>
         <button class="menu" data-a="go" data-v="notes"><span class="ic">${ART.icon('scroll', '#c8ff3d', 24)}</span><b>공략집</b><span>${fullNotes()}장</span></button>
         <button class="menu" data-a="go" data-v="gloss"><span class="ic">${ART.icon('book', '#54d9ff', 24)}</span><b>용어 사전</b><span>${GLOSS.length}개</span></button>
-        <button class="menu" data-a="go" data-v="exam"><span class="ic">${ART.icon('exam', '#ff6ba8', 24)}</span><b>모의고사</b><span>20문항</span></button>
+        <button class="menu" data-a="go" data-v="exam"><span class="ic">${ART.icon('exam', '#ff6ba8', 24)}</span><b>모의고사</b><span>과목별 · 100문항</span></button>
         <button class="menu" data-a="go" data-v="oral"><span class="ic">${ART.icon('speech', '#b6a6ff', 24)}</span><b>구술 연습</b><span>${ORAL.length}문항</span></button>
         <button class="menu" data-a="go" data-v="support"><span class="ic">${ART.icon('speech', '#54d9ff', 24)}</span><b>건의사항 · 고객센터</b><span>문의 · 고지</span></button>
       </div>
@@ -1332,7 +1354,7 @@ const ART = (function () {
       <p class="tiny" style="margin-top:8px">내 공격력 <b style="color:${ok ? 'var(--heal)' : '#ff9a8c'}">${s.atk}</b> · ${ok ? '충분히 싸울 수 있습니다' : (near ? '조금 부족합니다 — 강화를 권장' : '역부족입니다 — 수련으로 장비를 맞추세요')}</p>
       <div class="modal-actions">
         <button class="btn btn-dark btn-sm" data-a="closemodal">닫기</button>
-        <button class="btn btn-main btn-sm" data-a="train" data-v="${n}">20문제 수련</button>
+        <button class="btn btn-main btn-sm" data-a="trainpick" data-v="${n}">수련 과목 선택</button>
       </div>
       <div style="margin-top:7px">
         <button class="btn btn-dark" style="min-height:42px;font-size:12.5px" data-a="toBattle" data-v="${n}">아케이드 전투 입장 ⚔</button>
@@ -1340,26 +1362,53 @@ const ART = (function () {
       ${ok ? '' : `<p class="tiny" style="margin-top:6px;color:#ff9a8c">이 상태로 입장하면 제한 시간 안에 몬스터를 쓰러뜨리지 못할 수 있습니다.</p>`}`);
   }
 
-  /* ================= 수련 (20문제) ================= */
+  /* ================= 수련 (과목 선택 · 20문제) ================= */
   let T = null;
-  function buildQuestions() {
-    const qs = [];
-    const take = [3, 3, 3, 3, 3, 3, 2];
-    SUBJECTS.forEach((s, i) => {
-      const pool = QUESTIONS.filter(q => q.s === s.id);
-      const shuffled = pool.slice().sort(() => Math.random() - .5);
-      for (let k = 0; k < take[i] && k < shuffled.length; k++) qs.push(shuffled[k]);
-    });
-    while (qs.length < 20) { const q = pick(QUESTIONS); if (qs.indexOf(q) < 0) qs.push(q); }
-    return qs.sort(() => Math.random() - .5).slice(0, 20).map(q => {
+  const subjectById = id => SUBJECTS.find(s => s.id === id);
+  const qCount = id => QUESTIONS.filter(q => q.s === id).length;
+  const tierNeed = n => [Math.ceil(n * 0.4), Math.ceil(n * 0.6), Math.ceil(n * 0.8), n];
+
+  function buildQuestions(sub) {
+    let qs;
+    if (sub) {
+      qs = QUESTIONS.filter(q => q.s === sub).slice().sort(() => Math.random() - .5).slice(0, 20);
+    } else {
+      qs = [];
+      const take = [3, 3, 3, 3, 3, 3, 2];
+      SUBJECTS.forEach((s, i) => {
+        const pool = QUESTIONS.filter(q => q.s === s.id).sort(() => Math.random() - .5);
+        for (let k = 0; k < take[i] && k < pool.length; k++) qs.push(pool[k]);
+      });
+      while (qs.length < 20) { const q = pick(QUESTIONS); if (qs.indexOf(q) < 0) qs.push(q); }
+      qs = qs.sort(() => Math.random() - .5).slice(0, 20);
+    }
+    return qs.map(q => {
       const order = q.o.map((_, i) => i).sort(() => Math.random() - .5);
       return { q: q, order: order, pick: null, done: false, ok: false };
     });
   }
-  function startTraining(n) {
+
+  /* 수련 과목 선택 */
+  function trainPicker(n) {
+    modal(`<div class="kicker">STAGE ${n} · 수련</div>
+      <h3>수련 과목 선택</h3>
+      <p class="tiny" style="margin-bottom:9px">전체 랜덤 20문제 또는 원하는 과목만 집중 수련</p>
+      <button class="btn btn-main btn-sm" data-a="train" data-v="${n}:all">전체 모의고사 · 20문제 랜덤</button>
+      <div class="subjgrid">
+        ${SUBJECTS.map(s => `<button class="subjbtn" data-a="train" data-v="${n}:${s.id}">
+          <b>${s.name}</b><span>${qCount(s.id)}문항</span></button>`).join('')}
+      </div>
+      <button class="btn btn-dark btn-sm" style="margin-top:9px" data-a="exam5setup" data-v="${n}">실전 5과목 모의고사 시작</button>
+      <p class="tiny" style="margin-top:8px;line-height:1.6">보상 기준(정답률) · 40% 강화 주문서 / 60% 포션 / 80% 일반 장비 / 100% 고급 장비</p>
+      <div class="modal-actions"><button class="btn btn-dark btn-sm" data-a="closemodal">닫기</button></div>`);
+  }
+
+  function startTraining(n, sub) {
     const st = stByN(n);
-    T = { n: n, st: st, qs: buildQuestions(), i: 0, correct: 0, wrong: 0, gold: 0, exp: 0,
+    const sid = (sub && sub !== 'all' && subjectById(sub)) ? sub : null;
+    T = { n: n, st: st, sub: sid, qs: buildQuestions(sid), i: 0, correct: 0, wrong: 0, gold: 0, exp: 0,
       answered: 0, lock: false, done: false, tiers: null, rewards: null, advSlot: null, advDone: false };
+    T.total = T.qs.length;
     closeModal();
     renderTrain();
     show('train');
@@ -1371,8 +1420,8 @@ const ART = (function () {
     el('trainRoot').innerHTML = `
       <div class="train-top">
         <div class="mon"><img src="${SPRIMG(st.img)}" alt=""></div>
-        <div class="tt"><b>${st.n}. ${st.name} · 수련</b><span>${esc(st.mon)} 대비 20문제 · 정답마다 골드·EXP</span></div>
-        <span class="chip gold" style="flex:0 0 auto">${T.i + 1} / 20</span>
+        <div class="tt"><b>${st.n}. ${st.name} · ${T.sub ? (subjectById(T.sub) || {}).name + ' 집중' : '전체 랜덤'}</b><span>${esc(st.mon)} 대비 ${T.total}문제 · 정답마다 골드·EXP</span></div>
+        <span class="chip gold" style="flex:0 0 auto">${T.i + 1} / ${T.total}</span>
       </div>
       <div class="dots20">${T.qs.map((x, i) => `<i class="${x.done ? (x.ok ? 'ok' : 'no') : (i === T.i ? 'now' : '')}"></i>`).join('')}</div>
       <div class="qcard">
@@ -1386,7 +1435,7 @@ const ART = (function () {
         </div>
         <div class="qflash" id="qFlash"></div>
       </div>
-      <p class="tiny" style="text-align:center;margin-top:10px">8 / 12 / 16 / 20개 티어 보상 · 틀려도 정답 해설을 확인하고 넘어갑니다</p>`;
+      <p class="tiny" style="text-align:center;margin-top:10px">${tierNeed(T.total).slice(0, 3).join(' / ')} / ${T.total}개 티어 보상(40·60·80·100%) · 틀려도 정답 해설을 확인하고 넘어갑니다</p>`;
   }
   function answerTrain(i) {
     if (!T || T.lock || T.done) return;
@@ -1430,8 +1479,9 @@ const ART = (function () {
   function finishTrain() {
     if (!T) return;
     T.done = true;
-    const n = T.n, c = T.correct;
-    const tiers = { t1: c >= 8, t2: c >= 12, t3: c >= 16, t4: c >= 20 };
+    const n = T.n, c = T.correct, tot = (T.total || T.qs.length || 20);
+    const need = tierNeed(tot);
+    const tiers = { t1: c >= need[0], t2: c >= need[1], t3: c >= need[2], t4: c >= need[3] };
     const rewards = [];
     if (tiers.t1) { S.scroll += 2; rewards.push('강화 주문서 +2'); }
     if (tiers.t2) { S.potion += 3; rewards.push('회복 포션 +3'); }
@@ -1454,18 +1504,19 @@ const ART = (function () {
     sfx.win();
   }
   function renderTrainResult() {
-    const n = T.n, c = T.correct, tiers = T.tiers, st = T.st;
+    const n = T.n, c = T.correct, tiers = T.tiers, st = T.st, tot = (T.total || 20);
+    const need = tierNeed(tot);
     const advTier = n >= 6 ? 4 : 3;
     modal(`
       <div class="kicker">TRAINING RESULT · STAGE ${n}</div>
-      <h3>수련 완료</h3>
-      <div class="result-big">${c} <span style="font-size:17px">/ 20</span></div>
-      <p style="margin-top:-2px">정답 ${c}개 · 정답률 ${Math.round(c / 20 * 100)}% · 획득 골드 ${num(T.gold + 120 + 20 * n)}G · EXP +${T.exp + (60 + 10 * n)}</p>
+      <h3>수련 완료${T.sub ? ' · ' + esc((subjectById(T.sub) || {}).name || '') : ''}</h3>
+      <div class="result-big">${c} <span style="font-size:17px">/ ${tot}</span></div>
+      <p style="margin-top:-2px">정답 ${c}개 · 정답률 ${Math.round(c / tot * 100)}% · 획득 골드 ${num(T.gold + 120 + 20 * n)}G · EXP +${T.exp + (60 + 10 * n)}</p>
       <div style="margin-top:10px;text-align:left">
-        <div class="reward-line${tiers.t1 ? ' hit' : ''}"><span class="ic">✦</span><span style="flex:1"><b>8개 이상 · 과락 면제</b><span>강화 주문서 +2</span></span><em style="font-style:normal;font-size:10px;color:${tiers.t1 ? 'var(--lime)' : 'var(--muted2)'}">${tiers.t1 ? '획득' : '미달'}</em></div>
-        <div class="reward-line${tiers.t2 ? ' hit' : ''}"><span class="ic">✚</span><span style="flex:1"><b>12개 이상 · 합격권</b><span>회복 포션 +3</span></span><em style="font-style:normal;font-size:10px;color:${tiers.t2 ? 'var(--lime)' : 'var(--muted2)'}">${tiers.t2 ? '획득' : '미달'}</em></div>
-        <div class="reward-line${tiers.t3 ? ' hit' : ''}"><span class="ic">⚔</span><span style="flex:1"><b>16개 이상 · 고득점</b><span>일반 장비 1개</span></span><em style="font-style:normal;font-size:10px;color:${tiers.t3 ? 'var(--lime)' : 'var(--muted2)'}">${tiers.t3 ? '획득' : '미달'}</em></div>
-        <div class="reward-line${tiers.t4 ? ' hit' : ''}"><span class="ic">★</span><span style="flex:1"><b>20개 · 100점</b><span>${advTier === 4 ? '전설' : '고급'} 장비 1개 (부위 선택)</span></span><em style="font-style:normal;font-size:10px;color:${tiers.t4 ? 'var(--lime)' : 'var(--muted2)'}">${tiers.t4 ? '획득' : '미달'}</em></div>
+        <div class="reward-line${tiers.t1 ? ' hit' : ''}"><span class="ic">✦</span><span style="flex:1"><b>${need[0]}개 이상 · 정답률 40%</b><span>강화 주문서 +2</span></span><em style="font-style:normal;font-size:10px;color:${tiers.t1 ? 'var(--lime)' : 'var(--muted2)'}">${tiers.t1 ? '획득' : '미달'}</em></div>
+        <div class="reward-line${tiers.t2 ? ' hit' : ''}"><span class="ic">✚</span><span style="flex:1"><b>${need[1]}개 이상 · 정답률 60%</b><span>회복 포션 +3</span></span><em style="font-style:normal;font-size:10px;color:${tiers.t2 ? 'var(--lime)' : 'var(--muted2)'}">${tiers.t2 ? '획득' : '미달'}</em></div>
+        <div class="reward-line${tiers.t3 ? ' hit' : ''}"><span class="ic">⚔</span><span style="flex:1"><b>${need[2]}개 이상 · 정답률 80%</b><span>일반 장비 1개</span></span><em style="font-style:normal;font-size:10px;color:${tiers.t3 ? 'var(--lime)' : 'var(--muted2)'}">${tiers.t3 ? '획득' : '미달'}</em></div>
+        <div class="reward-line${tiers.t4 ? ' hit' : ''}"><span class="ic">★</span><span style="flex:1"><b>${tot}개 · 정답률 100%</b><span>${advTier === 4 ? '전설' : '고급'} 장비 1개 (부위 선택)</span></span><em style="font-style:normal;font-size:10px;color:${tiers.t4 ? 'var(--lime)' : 'var(--muted2)'}">${tiers.t4 ? '획득' : '미달'}</em></div>
       </div>
       ${tiers.t4 && !T.advDone ? `
         <p class="tiny" style="margin-top:10px;color:var(--gold-hi)">고급 장비 부위를 선택하세요</p>
@@ -1477,6 +1528,7 @@ const ART = (function () {
         <button class="btn btn-dark btn-sm" data-a="goGear">인벤토리 및 상점</button>
         <button class="btn btn-main btn-sm" data-a="toBattle" data-v="${n}">전투 입장 ⚔</button>
       </div>
+      <div style="margin-top:6px"><button class="btn btn-dark btn-sm" data-a="toguild">홈으로</button></div>
       <p class="tiny" style="margin-top:8px">권장 ATK ${st.rec} · 내 ATK ${stats().atk}${stats().atk >= st.rec ? ' <span style="color:var(--heal)">충분</span>' : ' <span style="color:#ff9a8c">부족</span>'}</p>`);
   }
   function addItem(slot, tier) {
@@ -2604,7 +2656,7 @@ const ART = (function () {
         <p>${esc(st.mon)}의 남은 HP <b style="color:#ffb3c8">${num(Math.max(0, B.e.hp))}</b> (${pct}%)<br>
         <span class="tiny">${tip}</span></p>
         <div class="modal-actions">
-          <button class="btn btn-dark btn-sm" data-a="trainAgain" data-v="${st.n}">20문제 수련</button>
+          <button class="btn btn-dark btn-sm" data-a="trainAgain" data-v="${st.n}">수련 과목 선택</button>
           <button class="btn btn-main btn-sm" data-a="retry" data-v="${st.n}">재도전</button>
         </div>
         <div style="margin-top:6px"><button class="btn btn-dark btn-sm" data-a="toguild">홈으로</button></div>`);
@@ -3286,19 +3338,36 @@ const ART = (function () {
         <span>${esc(g.d)}</span></div>`).join('');
   }
   let EX = null;
-  function startExam() {
-    const qs = [];
-    SUBJECTS.forEach((s, i) => {
-      const take = i < 6 ? 3 : 2;
-      const pool = QUESTIONS.filter(q => q.s === s.id).sort(() => Math.random() - .5).slice(0, take);
-      qs.push(...pool);
-    });
-    while (qs.length < 20) { const extra = pick(QUESTIONS); if (qs.indexOf(extra) < 0) qs.push(extra); }
-    const list = qs.sort(() => Math.random() - .5).slice(0, 20).map(q => {
-      const order = q.o.map((_, i) => i).sort(() => Math.random() - .5);
-      return { q: q, order: order, pick: null };
-    });
-    EX = { list: list, i: 0, t0: Date.now(), limit: 20 * 60, timer: null, done: false };
+  let EX_SUBS = RECOMMEND.slice();          // 실전 5과목 기본 선택
+
+  function startExam(mode, sub) {
+    mode = mode || 'mixed';
+    let list = [], subs = [];
+    if (mode === 'subject' && subjectById(sub)) {
+      subs = [sub];
+      list = QUESTIONS.filter(q => q.s === sub).slice().sort(() => Math.random() - .5).slice(0, 20);
+    } else if (mode === 'full5') {
+      subs = EX_SUBS.slice();
+      subs.forEach(id => {
+        list.push(...QUESTIONS.filter(q => q.s === id).slice().sort(() => Math.random() - .5).slice(0, 20));
+      });
+      list = list.sort(() => Math.random() - .5);
+    } else {
+      mode = 'mixed';
+      subs = SUBJECTS.map(s => s.id);
+      const take = [3, 3, 3, 3, 3, 3, 2];
+      SUBJECTS.forEach((s, i) => {
+        list.push(...QUESTIONS.filter(q => q.s === s.id).slice().sort(() => Math.random() - .5).slice(0, take[i]));
+      });
+      while (list.length < 20) { const x = pick(QUESTIONS); if (list.indexOf(x) < 0) list.push(x); }
+      list = list.sort(() => Math.random() - .5).slice(0, 20);
+    }
+    if (!list.length) { toast('출제할 문항이 없습니다'); return; }
+    const items = list.map(q => ({ q: q, order: q.o.map((_, i) => i).sort(() => Math.random() - .5), pick: null }));
+    EX = { mode: mode, sub: (mode === 'subject' ? sub : null), subs: subs, list: items, i: 0,
+      t0: Date.now(), limit: items.length * 60, timer: null, done: false };
+    closeModal();
+    show('exam');
     renderExam();
     clearInterval(EX.timer);
     EX.timer = setInterval(() => {
@@ -3310,22 +3379,37 @@ const ART = (function () {
     }, 1000);
   }
   function fmt(sec) { const m = Math.floor(Math.max(0, sec) / 60), s = Math.max(0, sec) % 60; return m + ':' + String(s).padStart(2, '0'); }
+
   function renderExam() {
     if (!EX) {
+      const sel = EX_SUBS.slice();
+      const n5 = sel.reduce((a, id) => a + Math.min(20, qCount(id)), 0);
       el('examRoot').innerHTML = `
-        <div class="card gild" style="text-align:center">
+        <div class="card gild">
           <div class="kicker">MOCK EXAM</div>
-          <h3 class="serif" style="font-size:20px;color:var(--gold-hi)">실전 모의고사</h3>
-          <p class="tiny" style="margin-top:6px">7과목에서 고르게 20문항 · 제한시간 20분<br>60점 이상이면 합격선입니다.${S.bestExam ? `<br>내 최고 기록 <b style="color:var(--gold-hi)">${S.bestExam}점</b>` : ''}</p>
-          <button class="btn btn-main" style="margin-top:14px" data-a="exstart">시험 시작</button>
+          <h3 class="serif" style="font-size:19px;color:var(--gold-hi);text-align:left">모의고사</h3>
+          <p class="tiny" style="margin-top:5px;text-align:left">전체 랜덤 · 과목별 집중 · 실전 5과목 중에서 고르세요.${S.bestExam ? `<br>최고 기록 <b style="color:var(--gold-hi)">${S.bestExam}점</b>` : ''}${S.best5 ? ` · 실전 5과목 <b style="color:var(--gold-hi)">${S.best5}점</b>` : ''}</p>
+          <button class="btn btn-main btn-sm" style="margin-top:11px" data-a="exstart" data-v="mixed">전체 모의고사 · 20문항 / 20분</button>
+        </div>
+        <div class="sec"><span class="orn"></span><h3>과목별 모의고사</h3><span class="line"></span></div>
+        <div class="subjgrid">${SUBJECTS.map(s => `<button class="subjbtn" data-a="exsub" data-v="${s.id}">
+          <b>${s.name}</b><span>${qCount(s.id)}문항 · ${qCount(s.id)}분</span></button>`).join('')}</div>
+        <div class="sec"><span class="orn"></span><h3>실전 5과목 모의고사</h3><span class="line"></span><span class="side">${sel.length} / 5 선택</span></div>
+        <div class="card">
+          <p class="tiny" style="text-align:left">실제 필기처럼 7과목 중 <b>5과목</b>을 골라 과목당 20문항씩 풉니다. 과목별 <b>40점 미만은 과락</b>, 평균 <b>60점 이상</b>이면 합격입니다.</p>
+          <div class="subjgrid" style="margin-top:9px">${SUBJECTS.map(s => `<button class="subjbtn${sel.indexOf(s.id) >= 0 ? ' on' : ''}" data-a="exsel" data-v="${s.id}">
+            <b>${s.name}</b><span>${sel.indexOf(s.id) >= 0 ? '✓ 선택' : '선택'}</span></button>`).join('')}</div>
+          <button class="btn btn-main btn-sm" style="margin-top:10px" data-a="exstart" data-v="full5" ${sel.length === 5 ? '' : 'disabled'}>실전 시작 · ${n5}문항 / ${n5}분</button>
+          <p class="tiny" style="margin-top:6px">문항이 20개 미만인 과목은 있는 문항만 출제됩니다</p>
         </div>`;
       return;
     }
     if (EX.done) { renderExamResult(); return; }
     const it = EX.list[EX.i], q = it.q;
     const left = EX.limit - Math.floor((Date.now() - EX.t0) / 1000);
+    const modeLab = EX.mode === 'full5' ? '실전 5과목' : EX.mode === 'subject' ? ((subjectById(EX.sub) || {}).name || '과목') : '전체';
     el('examRoot').innerHTML = `
-      <div class="qbar"><span>문제 <b>${EX.i + 1}</b> / ${EX.list.length}</span><span id="exTimer">${fmt(left)}</span></div>
+      <div class="qbar"><span>${modeLab} · 문제 <b>${EX.i + 1}</b> / ${EX.list.length}</span><span id="exTimer">${fmt(left)}</span></div>
       <div class="bar exp" style="margin-bottom:10px"><i style="width:${(EX.i + 1) / EX.list.length * 100}%"></i></div>
       <div class="card">
         <span class="chip gold">${(SUBJECTS.find(s => s.id === q.s) || {}).name || ''}</span>
@@ -3340,41 +3424,63 @@ const ART = (function () {
         <button class="btn btn-main btn-sm" data-a="exnext" ${it.pick == null ? 'disabled' : ''}>${EX.i === EX.list.length - 1 ? '제출' : '다음'}</button>
       </div>`;
   }
+  function examPer() {
+    const per = {};
+    EX.list.forEach(x => {
+      const s = x.q.s; per[s] = per[s] || { n: 0, ok: 0 };
+      per[s].n++; if (x.pick === x.q.a) per[s].ok++;
+    });
+    Object.keys(per).forEach(k => { per[k].score = Math.round(per[k].ok / per[k].n * 100); });
+    return per;
+  }
   function finishExam() {
     if (!EX || EX.done) return;
     EX.done = true; clearInterval(EX.timer);
     const right = EX.list.filter(x => x.pick === x.q.a).length;
     const score = Math.round(right / EX.list.length * 100);
     EX.score = score; EX.right = right;
+    EX.per = examPer();
+    EX.fail = Object.keys(EX.per).filter(k => EX.per[k].score < 40);
+    EX.pass = score >= 60 && !EX.fail.length;
     gainExp(30 + right * 3);
     S.gold += 20 + right * 2;
-    if (!S.bestExam || score > S.bestExam) S.bestExam = score;
+    if (EX.mode === 'full5') { if (!S.best5 || score > S.best5) S.best5 = score; }
+    else if (EX.mode === 'mixed') { if (!S.bestExam || score > S.bestExam) S.bestExam = score; }
     save(); resBar(); renderExam();
   }
   function renderExamResult() {
-    const per = {};
-    EX.list.forEach(x => {
-      const s = x.q.s; per[s] = per[s] || { n: 0, ok: 0 };
-      per[s].n++; if (x.pick === x.q.a) per[s].ok++;
-    });
+    const per = EX.per || examPer();
+    const fail = EX.fail || [];
     const wrongs = EX.list.filter(x => x.pick !== x.q.a);
+    const rows = EX.subs.filter(id => per[id]).map(id => {
+      const p = per[id], s = subjectById(id), bad = p.score < 40;
+      return `<div class="score-row${bad ? ' bad' : ''}">
+        <span>${s ? s.name : id}</span><b>${p.ok}/${p.n}</b>
+        <em class="${bad ? 'bad' : (p.score >= 60 ? 'ok' : 'warn')}">${p.score}점${bad ? ' 과락' : ''}</em></div>`;
+    }).join('');
+    const verdict = EX.mode === 'full5'
+      ? (fail.length
+        ? `<b style="color:#ffb0a2">불합격</b> · ${fail.map(id => (subjectById(id) || {}).name || id).join(', ')} 과락`
+        : EX.score >= 60 ? '<b style="color:var(--heal)">합격</b> · 평균 60점 이상 · 과락 없음'
+          : '<b style="color:#ffb0a2">불합격</b> · 평균 60점 미달')
+      : (EX.score >= 60 ? '합격선을 넘었습니다' : '합격선 60점에 아직 부족합니다');
+    const modeLab = EX.mode === 'full5' ? '실전 5과목' : EX.mode === 'subject' ? ((subjectById(EX.sub) || {}).name || '과목별') : '전체 모의고사';
     el('examRoot').innerHTML = `
       <div class="card gild" style="text-align:center">
-        <div class="kicker">RESULT</div>
+        <div class="kicker">RESULT · ${modeLab}</div>
         <div class="result-big">${EX.score}점</div>
-        <p style="margin-top:4px">${EX.score >= 60 ? '합격선을 넘었습니다' : '합격선 60점에 아직 부족합니다'} · ${EX.right} / ${EX.list.length}</p>
-        <div class="drop" style="flex-direction:column;align-items:stretch;gap:2px;margin-top:10px">
-          ${SUBJECTS.map(s => per[s.id] ? `<div class="lvlup-line"><span>${s.name}</span><b>${per[s.id].ok}/${per[s.id].n}</b></div>` : '').join('')}
-        </div>
+        <p style="margin-top:4px">${verdict} · ${EX.right} / ${EX.list.length}</p>
+        <div class="scorecard" style="margin-top:10px">${rows}</div>
         <div class="row" style="margin-top:12px">
           <button class="btn btn-dark btn-sm" data-a="exclose">닫기</button>
-          <button class="btn btn-main btn-sm" data-a="exstart">다시 응시</button>
+          <button class="btn btn-main btn-sm" data-a="exretry">다시 응시</button>
         </div>
       </div>
-      ${wrongs.length ? `<div class="sec"><span class="orn"></span><h3>틀린 문항 ${wrongs.length}</h3><span class="line"></span></div>
-        ${wrongs.map(x => `<div class="note"><h4 style="color:#ffb3a6">${esc(x.q.q)}</h4>
+      ${wrongs.length ? `<div class="sec"><span class="orn"></span><h3>틀린 문항 ${wrongs.length}</h3><span class="line"></span>${wrongs.length > 12 ? '<span class="side">최근 12문항</span>' : ''}</div>
+        ${wrongs.slice(0, 12).map(x => `<div class="note"><h4 style="color:#ffb3a6">${esc(x.q.q)}</h4>
           <p class="tiny" style="color:var(--heal);margin-bottom:4px">정답: ${esc(x.q.o[x.q.a])}</p>
-          <p class="tiny">${esc(x.q.e)}</p></div>`).join('')}` : ''}
+          <p class="tiny">${esc(x.q.e)}</p></div>`).join('')}
+        ${wrongs.length > 12 ? `<p class="tiny" style="text-align:center;margin-top:8px">외 ${wrongs.length - 12}문항은 공략집에서 같은 과목을 복습하세요</p>` : ''}` : ''}
       <p class="tiny" style="text-align:center;margin-top:10px">보상 · EXP +${30 + EX.right * 3} · 골드 +${20 + EX.right * 2}</p>`;
   }
   let OR = null;
@@ -3543,8 +3649,10 @@ const ART = (function () {
       else if (v === 'support') { renderSupport(); show('support'); }
     },
     dg(v) { stageModal(parseInt(v, 10)); },
-    train(v) { startTraining(parseInt(v, 10)); },
-    trainAgain(v) { closeModal(); startTraining(parseInt(v, 10)); },
+    train(v) { const p = String(v).split(':'); startTraining(parseInt(p[0], 10), p[1] || 'all'); },
+    trainpick(v) { trainPicker(parseInt(v, 10)); },
+    trainAgain(v) { closeModal(); trainPicker(parseInt(v, 10)); },
+    exam5setup() { EX = null; renderExam(); show('exam'); toast('실전 5과목을 선택하세요'); },
     toBattle(v) { closeModal(); startBattle(parseInt(v, 10)); },
     retry(v) { closeModal(); startBattle(parseInt(v, 10)); },
     nextStage(v) {
@@ -3571,7 +3679,21 @@ const ART = (function () {
     dism(v) { dismantle(v); },
     buy(v) { buy(v); },
     ntab(v) { noteSub = v; renderNotes(); },
-    exstart() { closeModal(); startExam(); },
+    exstart(v) { closeModal(); startExam(v === 'full5' ? 'full5' : 'mixed'); },
+    exsub(v) { closeModal(); startExam('subject', v); },
+    exsel(v) {
+      const i = EX_SUBS.indexOf(v);
+      if (i >= 0) EX_SUBS.splice(i, 1);
+      else {
+        if (EX_SUBS.length >= 5) { sfx.block(); toast('실전은 5과목까지만 선택할 수 있습니다'); return; }
+        EX_SUBS.push(v);
+      }
+      sfx.tap(); renderExam();
+    },
+    exretry() {
+      const m = EX ? EX.mode : 'mixed', s = EX ? EX.sub : null;
+      EX = null; startExam(m, s);
+    },
     expick(v) { if (!EX || EX.done) return; EX.list[EX.i].pick = parseInt(v, 10); sfx.tap(); renderExam(); },
     exnext() {
       if (!EX) return;
@@ -3758,6 +3880,19 @@ const ART = (function () {
     place(x, y) { if (B) { B.h.x = x; B.h.y = y; } return B ? [+B.h.x.toFixed(1), +B.h.y.toFixed(1)] : null; },
     monPos() { return B ? { x: +B.e.x.toFixed(1), y: +B.e.y.toFixed(1), r: +B.e.r.toFixed(1) } : null; },
     enh() { return { lv: S.lv, cap: capPlus(S.lv) }; },
+    train() { return T ? { stage: T.n, sub: T.sub, total: T.total, i: T.i, correct: T.correct, done: T.done } : null; },
+    exam() { return EX ? { mode: EX.mode, sub: EX.sub, subs: EX.subs, n: EX.list.length, i: EX.i, done: EX.done, score: EX.score, fail: EX.fail, per: EX.per, pass: EX.pass } : null; },
+    examAuto(rate) {
+      if (!EX || EX.done) return null;
+      const r = rate == null ? 1 : rate;
+      EX.list.forEach((x, i) => {
+        x.pick = (i < Math.round(EX.list.length * r)) ? x.q.a : x.q.o.findIndex((_, k) => k !== x.q.a);
+      });
+      EX.i = EX.list.length - 1;
+      finishExam();
+      return this.exam();
+    },
+    examsetsubs(v) { EX_SUBS = v.slice(); if (!EX) renderExam(); return EX_SUBS.slice(); },
     audio() { return { bgm: AU.bgm, sfx: AU.sfx, bgmVol: AU.bgmVol, sfxVol: AU.sfxVol, mode: BGM.mode, running: !!BGM.timer, state: AC ? AC.state : 'none' }; }
   };
 
