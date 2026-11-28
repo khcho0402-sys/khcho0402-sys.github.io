@@ -3030,8 +3030,8 @@ const ART = (function () {
   /* 캐릭터 머리 위 미니 HP 바 */
   function drawHeroHpBar(ctx, hh, size) {
     const ratio = clamp(B.hp / B.maxHp, 0, 1);
-    const bw = 30, bh = 3.4;
-    const x = hh.x - bw / 2, y = hh.y - size * 0.96 - 7.2;
+    const bw = 27, bh = 3.2;
+    const x = hh.x - bw / 2, y = hh.y - size * 0.92 - 4.6;
     ctx.save();
     ctx.globalAlpha = 1;
     // 바탕
