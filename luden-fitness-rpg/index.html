@@ -176,10 +176,11 @@
 
   /* ---------- 허브 ---------- */
   .hero-card{position:relative;overflow:hidden;padding:14px}
-  .scene-wrap{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;opacity:.5}
-  .scene-wrap svg{position:absolute;right:-6%;bottom:0;width:78%;height:auto;max-width:none}
-  .arena-scene{opacity:.42}
-  .arena-scene svg{width:100%;right:0;bottom:-6px}
+  .scene-wrap{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;
+    -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.95),rgba(0,0,0,0) 82%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.95),rgba(0,0,0,0) 82%)}
+  .scene-wrap svg{position:absolute;right:-8%;top:-6px;width:72%;height:auto;max-width:none;opacity:.5}
+  .arena .scene-wrap{mask-image:linear-gradient(to top,rgba(0,0,0,.9),rgba(0,0,0,0) 72%);-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.9),rgba(0,0,0,0) 72%)}
+  .arena .scene-wrap svg{width:100%;right:0;top:auto;bottom:-4px;opacity:.4}
   .hero-card::after{content:"";position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;
     background:radial-gradient(circle,rgba(217,178,105,.16),rgba(217,178,105,0) 70%);pointer-events:none}
   .hero-top{display:flex;gap:12px;align-items:center}
@@ -210,8 +211,8 @@
   .dg-sub{font-size:10px;color:var(--muted2);margin-top:2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
   .dg.right{flex:0 0 auto;text-align:right;font-size:10px;color:var(--muted2)}
   .dg.cleared{border-color:rgba(217,178,105,.5);background:linear-gradient(150deg,rgba(58,44,24,.92),rgba(22,17,11,.94))}
-  .dg .dot{width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.85}
-  .dg .dot.off{background:#4a4034}
+  .dg .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px rgba(217,178,105,.5)}
+  .dg .dot.off{background:#3a332a;box-shadow:none;opacity:.7}
 
   .menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .menu{display:flex;flex-direction:column;align-items:center;gap:5px;padding:13px 6px;border-radius:12px;
