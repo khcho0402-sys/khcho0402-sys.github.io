@@ -323,8 +323,8 @@
   .opt.right .n{background:var(--heal);color:#0c1f14;border-color:var(--heal)}
   .opt.wrong{border-color:rgba(192,57,43,.65);background:rgba(192,57,43,.14);color:#ffd7d0}
   .opt.wrong .n{background:var(--blood);color:#fff;border-color:var(--blood)}
-  .opt.gone{opacity:.25;text-decoration:line-through}
-  .opt:disabled{opacity:.55}
+  .opt.gone{opacity:.3;text-decoration:line-through}
+  .opt:disabled{opacity:.78}
   .skills{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
   .sk{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:9px;
     border:1px solid var(--line);background:linear-gradient(180deg,rgba(143,123,240,.12),rgba(30,22,40,.5));
@@ -1558,7 +1558,7 @@ const ART = (function () {
         <div class="lead-line">${ok ? '✔ 정답' : '✘ 오답 — 정답은 ' + 'ABCD'[q.a]}</div>
         ${esc(q.e)}
       </div>
-      ${dead ? `<div class="explain ok" style="border-color:rgba(217,178,105,.4)"><div class="lead-line" style="color:var(--gold-hi)">⚔ ${B.mon.name} 처치</div>공격이 꿰뚫었습니다.${frenzyMsg(ok)}</div>` : ''}
+      ${dead ? `<div class="explain ok" style="border-color:rgba(217,178,105,.4)"><div class="lead-line" style="color:var(--gold-hi)">◆ ${B.mon.name} 처치</div>공격이 꿰뚫었습니다.${frenzyMsg(ok)}</div>` : ''}
       <button class="btn btn-main nextq" data-a="next">${dead ? (B.mon.kind === 'boss' ? '전투 결과' : '다음 몬스터') : '다음 문항'}</button>
     `;
     ex.innerHTML = explanation;
