@@ -937,7 +937,7 @@ const ART = (function () {
           const cleared = !!S.cleared[s.n];
           const unlocked = s.n <= maxClear + 1;
           const isCur = unlocked && !cleared;
-          const best = S.best[s.n];
+          const best = S.runs[s.n] != null ? S.runs[s.n] : S.best[s.n];
           const enough = st.atk >= s.rec;
           return `<button class="dg${cleared ? ' cleared' : ''}${isCur ? ' cur' : ''}${unlocked ? '' : ' locked'}"
               data-a="dg" data-v="${s.n}" ${unlocked ? '' : 'disabled'}>
@@ -950,7 +950,7 @@ const ART = (function () {
             </span>
             <span class="dg-right">
               <span class="rec ${enough ? '' : 'low'}">권장 ATK ${s.rec}</span>
-              ${best != null ? `최고 <b>${best}점</b>` : (unlocked ? '<b>도전</b>' : '잠김')}
+              ${best != null ? `수련 <b>${best}/20</b>` : (unlocked ? '<b>도전</b>' : '잠김')}
             </span>
           </button>`;
         }).join('')}
@@ -1140,6 +1140,7 @@ const ART = (function () {
     gainExp(bonusExp);
     const prev = S.runs[n] || 0;
     if (c > prev) S.runs[n] = c;
+    if (c > (S.best[n] || 0)) S.best[n] = c;
     T.tiers = tiers; T.rewards = rewards; T.normalItem = normal;
     save(); resBar();
     renderTrainResult();
