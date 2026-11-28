@@ -176,6 +176,10 @@
 
   /* ---------- 허브 ---------- */
   .hero-card{position:relative;overflow:hidden;padding:14px}
+  .scene-wrap{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;opacity:.5}
+  .scene-wrap svg{position:absolute;right:-6%;bottom:0;width:78%;height:auto;max-width:none}
+  .arena-scene{opacity:.42}
+  .arena-scene svg{width:100%;right:0;bottom:-6px}
   .hero-card::after{content:"";position:absolute;right:-30px;top:-40px;width:150px;height:150px;border-radius:50%;
     background:radial-gradient(circle,rgba(217,178,105,.16),rgba(217,178,105,0) 70%);pointer-events:none}
   .hero-top{display:flex;gap:12px;align-items:center}
@@ -757,7 +761,33 @@ const ART = (function () {
     return `<svg viewBox="0 0 100 100" width="${s}" height="${s}" aria-hidden="true">${P[name] || P.star}</svg>`;
   }
 
-  return { hero, monster, emblem, item, icon };
+
+  /* ---------- 배경 풍경 (던전/길드) ---------- */
+  function scene(color, o) {
+    o = o || {};
+    const c = color || '#d9b269';
+    const w = o.w || 420, h = o.h || 150;
+    return `<svg class="art-scene" viewBox="0 0 420 150" width="${w}" height="${h}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="sc${uid}m"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
+        <linearGradient id="sc${uid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".22"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>
+      </defs>
+      <circle cx="330" cy="42" r="46" fill="url(#sc${uid}m)"/>
+      <circle cx="330" cy="42" r="20" fill="${c}" opacity=".22"/>
+      <path d="M0 118 L60 96 L96 110 L140 78 L178 104 L220 88 L258 108 L300 84 L344 104 L420 92 L420 150 L0 150 Z" fill="#080604" opacity=".55"/>
+      <path d="M0 130 L52 118 L104 126 L150 108 L206 124 L262 112 L318 126 L368 116 L420 124 L420 150 L0 150 Z" fill="#050403" opacity=".7"/>
+      <!-- 폐허 아치 -->
+      <path d="M44 128 L44 82 q0 -16 16 -16 q16 0 16 16 L76 128" fill="none" stroke="${c}" stroke-width="2.4" opacity=".28"/>
+      <path d="M60 66 L60 50 M52 58 L68 58" stroke="${c}" stroke-width="2" opacity=".22"/>
+      <!-- 성벽 -->
+      <path d="M236 128 L236 96 L246 96 L246 88 L254 88 L254 96 L264 96 L264 88 L272 88 L272 96 L282 96 L282 86 L290 86 L290 96 L300 96 L300 128 Z" fill="none" stroke="${c}" stroke-width="2" opacity=".26"/>
+      <!-- 안개 -->
+      <rect x="0" y="112" width="420" height="38" fill="url(#sc${uid}g)"/>
+      <path d="M0 118 q70 -8 140 0 q70 8 140 0 q70 -8 140 0" stroke="${c}" stroke-width="1" fill="none" opacity=".18"/>
+    </svg>`;
+  }
+
+  return { hero, monster, emblem, item, icon, scene };
 })();
 
 </script>
@@ -1130,6 +1160,7 @@ const ART = (function () {
     const hp = Math.round(S.hp), mp = Math.round(S.mp);
     el('hubRoot').innerHTML = `
       <div class="card gild hero-card">
+        <div class="scene-wrap">${ART.scene('#d9b269', { w: 420, h: 150 })}</div>
         <div class="hero-top">
           <div class="hero-art">${ART.hero(S.job, { size: 90 })}</div>
           <div class="hero-meta">
@@ -1275,6 +1306,7 @@ const ART = (function () {
           <span class="arena-name">${d.name}</span>
           <span class="arena-stage">${bossLike ? 'BOSS' : 'WAVE ' + (B.ei + 1) + ' / 3'}</span>
         </div>
+        <div class="scene-wrap arena-scene">${ART.scene(d.color, { w: 420, h: 150 })}</div>
         <div class="floor"></div>
         <div class="fighters">
           <div class="fighter hero">
