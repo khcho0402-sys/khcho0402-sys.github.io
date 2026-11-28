@@ -2087,9 +2087,15 @@ const ART = (function () {
       }
     }
     if (e.flash > 0) {
-      ctx.globalAlpha = clamp(e.flash * 3, 0, .85);
-      ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(0, 0, 12, 0, 7); ctx.fill();
+      // 피격 링 (몸 전체를 덮지 않게)
+      const p = clamp(1 - e.flash / .28, 0, 1);
+      ctx.globalAlpha = (1 - p) * .85;
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = .8;
+      ctx.beginPath(); ctx.arc(0, 0, 8 + p * 9, 0, 7); ctx.stroke();
+      ctx.globalAlpha = (1 - p) * .35;
+      ctx.strokeStyle = st.color;
+      ctx.beginPath(); ctx.arc(0, 0, 6 + p * 12, 0, 7); ctx.stroke();
       ctx.globalAlpha = 1;
     }
     ctx.restore();
