@@ -194,6 +194,11 @@
     background:linear-gradient(180deg,#0b0818,#07060e);height:100dvh}
   #scr-battle.on{display:flex;animation:none}
   #battleRoot{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;height:100%}
+  @media (min-width:620px){
+    #scr-battle{left:50%;right:auto;width:560px;transform:translateX(-50%);
+      border-left:1px solid rgba(150,140,255,.18);border-right:1px solid rgba(150,140,255,.18);
+      box-shadow:0 0 80px rgba(0,0,0,.75)}
+  }
   .bt-hud{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:calc(6px + env(safe-area-inset-top)) 10px 5px}
   .bt-hud .ico{width:30px;height:30px;font-size:15px}
   .bt-stage{flex:1;min-width:0}
