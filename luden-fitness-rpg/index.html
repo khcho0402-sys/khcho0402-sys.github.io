@@ -1512,11 +1512,8 @@ const ART = (function () {
         <button class="subjbtn" data-a="trainmode" data-v="${n}:gloss:all"><b>용어 뜻 맞히기</b><span>${GLOSS.length}개 용어</span></button>
         <button class="subjbtn" data-a="trainmode" data-v="${n}:oral:all"><b>구술 핵심</b><span>${ORAL.length}문항 자기점검</span></button>
       </div>
-      <p class="tiny" style="margin:11px 2px 0;font-weight:800;color:var(--gold-hi)">과목별 객관식</p>
-      <div class="subjgrid">
-        ${SUBJECTS.map(s => `<button class="subjbtn" data-a="train" data-v="${n}:${s.id}">
-          <b>${s.name}</b><span>${qCount(s.id)}문항</span></button>`).join('')}
-      </div>
+      <p class="tiny" style="margin:11px 2px 5px;font-weight:800;color:var(--gold-hi)">과목별 객관식</p>
+      <div class="tabs">${SUBJECTS.map(s => `<button class="tab" data-a="train" data-v="${n}:${s.id}">${s.name} <span style="opacity:.6">${qCount(s.id)}</span></button>`).join('')}</div>
       <button class="btn btn-dark btn-sm" style="margin-top:9px" data-a="exam5setup" data-v="${n}">실전 5과목 모의고사 시작</button>
       <p class="tiny" style="margin-top:8px;line-height:1.6">보상 기준(정답률) · 40% 강화 주문서 / 60% 포션 / 80% 일반 장비 / 100% 고급 장비</p>
       <div class="modal-actions"><button class="btn btn-dark btn-sm" data-a="closemodal">닫기</button></div>`);
