@@ -184,7 +184,7 @@
     font-family:"AppleMyungjo","Nanum Myeongjo",Georgia,serif;display:flex;align-items:center;gap:6px}
   .hero-job{font-size:11px;color:var(--gold);letter-spacing:.08em;margin-top:2px;font-weight:700}
   .hero-xp{margin-top:9px}
-  .hero-bars{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .hero-bars{display:grid;gap:7px;margin-top:11px}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:11px}
   .stat{padding:6px 4px;border-radius:8px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.04);text-align:center}
   .stat span{display:block;font-size:9px;letter-spacing:.1em;color:var(--muted2)}
@@ -210,7 +210,7 @@
   .menu{display:flex;flex-direction:column;align-items:center;gap:5px;padding:13px 6px;border-radius:12px;
     border:1px solid var(--line);background:linear-gradient(170deg,rgba(42,33,25,.85),rgba(18,14,10,.9));}
   .menu:active{background:#33281f}
-  .menu .ic{font-size:19px;line-height:1}
+  .menu .ic{display:grid;place-items:center;height:26px;opacity:.92}
   .menu b{font-size:11.5px;font-weight:800;color:var(--parch2)}
   .menu span{font-size:9px;color:var(--muted2)}
 
@@ -228,6 +228,9 @@
     padding:10px 12px 12px;min-height:196px}
   .arena::before{content:"";position:absolute;inset:0;background-image:
     repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 34px);opacity:.6;pointer-events:none}
+  .floor{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);width:86%;height:58px;border-radius:50%;
+    background:radial-gradient(ellipse at 50% 50%,rgba(217,178,105,.16),rgba(217,178,105,.03) 62%,rgba(0,0,0,0) 72%);
+    border-top:1px solid rgba(217,178,105,.16);pointer-events:none}
   .arena-top{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative;z-index:2}
   .arena-name{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.04em}
   .arena-stage{font-size:10px;color:var(--muted2);letter-spacing:.12em}
@@ -491,239 +494,217 @@ const FULL = {"q":138,"oral":27,"moves":8,"notes":56};
 <script>
 /* =========================================================
    루덴 크로니클 v4 · 아트 (외부 라이브러리 없음, 순수 SVG)
-   직업 캐릭터 4종 · 몬스터 4계열 · 보스 · 던전 문장 · 아이템 아이콘
+   직업 캐릭터 4종 · 몬스터 4계열 · 던전 문장 · 아이템 · UI 아이콘
    ========================================================= */
 const ART = (function () {
   let uid = 0;
-  const id = () => 'a' + (++uid);
+  const nid = () => 'a' + (++uid);
+  const OL = 'stroke="#0a0705" stroke-width="1.3" stroke-linejoin="round"';
 
   /* ---------- 직업 캐릭터 ---------- */
   function hero(job, o) {
     o = o || {};
-    const s = o.size || 132;
-    const W = 100, H = 140;
-    const g = id();
-    const common = `
-      <ellipse cx="50" cy="134" rx="27" ry="5" fill="#000" opacity=".45"/>
-    `;
+    const w = o.size || 132, H = 140;
+    const g = nid();
     let body = '';
+
     if (job === 'warrior') {
       body = `
       <defs>
-        <linearGradient id="${g}m" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#dfe6ee"/><stop offset=".45" stop-color="#9fadbd"/><stop offset="1" stop-color="#5c6a7a"/>
-        </linearGradient>
-        <linearGradient id="${g}c" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#c8483c"/><stop offset="1" stop-color="#7e241d"/>
-        </linearGradient>
+        <linearGradient id="${g}s" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#e6edf5"/><stop offset=".45" stop-color="#a9b7c6"/><stop offset="1" stop-color="#68778a"/></linearGradient>
       </defs>
-      <!-- 다리 -->
-      <rect x="36" y="88" width="12" height="34" rx="5" fill="#3a2c24"/>
-      <rect x="52" y="88" width="12" height="34" rx="5" fill="#332620"/>
-      <rect x="31" y="116" width="19" height="9" rx="4" fill="#241a15"/>
-      <rect x="50" y="116" width="19" height="9" rx="4" fill="#201713"/>
-      <!-- 망토 -->
-      <path d="M34 58 L22 108 L34 104 L30 122 L46 112 Z" fill="${g && '#6d2620'}" opacity=".85"/>
-      <path d="M66 58 L78 108 L66 104 L70 122 L54 112 Z" fill="#5c1f1a" opacity=".8"/>
-      <!-- 몸통 -->
-      <path d="M36 54 L64 54 L68 92 L32 92 Z" fill="url(#${g}m)"/>
-      <path d="M36 54 L64 54 L65 66 L35 66 Z" fill="url(#${g}c)"/>
-      <path d="M50 62 L56 74 L50 88 L44 74 Z" fill="#e8c274" opacity=".9"/>
-      <!-- 어깨 -->
-      <path d="M34 52 q-13 2 -13 14 q0 8 8 8 q9 -1 9 -12 Z" fill="#b6c1cd"/>
-      <path d="M66 52 q13 2 13 14 q0 8 -8 8 q-9 -1 -9 -12 Z" fill="#aab6c3"/>
-      <!-- 팔 -->
-      <rect x="20" y="70" width="10" height="26" rx="5" fill="#8d9aa8"/>
-      <rect x="70" y="60" width="10" height="26" rx="5" fill="#8d9aa8"/>
-      <!-- 머리 -->
-      <path d="M50 24 q13 0 14 14 q1 12 -14 12 q-15 0 -14 -12 q1 -14 14 -14 Z" fill="#cdd6e0"/>
-      <path d="M38 36 q12 5 24 0 l0 6 q-12 5 -24 0 Z" fill="#1b222c"/>
-      <path d="M50 12 q3 5 5 9 l-10 0 q2 -4 5 -9 Z" fill="#c8483c"/>
-      <circle cx="45" cy="38" r="1.6" fill="#ffd98a"/><circle cx="55" cy="38" r="1.6" fill="#ffd98a"/>
-      <!-- 검 -->
-      <path d="M78 12 L84 12 L82 62 L81 66 L80 62 Z" fill="#e7eef6"/>
-      <path d="M78 12 L81 12 L81 62 L80 66 Z" fill="#fff" opacity=".5"/>
-      <rect x="71" y="62" width="20" height="4" rx="2" fill="#e0bb72"/>
-      <rect x="79" y="66" width="4" height="12" rx="2" fill="#5a3a24"/>
-      <circle cx="81" cy="80" r="3" fill="#e0bb72"/>
-      <!-- 방패 -->
-      <path d="M26 66 q9 -2 9 -2 q0 2 0 2 q0 22 -9 30 q-9 -8 -9 -30 q0 0 0 -2 q0 0 9 2 Z" fill="#8f3a30" stroke="#e0bb72" stroke-width="1.4"/>
-      <circle cx="26" cy="78" r="4" fill="#e0bb72"/>
+      <path d="M34 58 L23 104 L35 99 L31 118 L50 105 L69 118 L65 99 L77 104 L66 58 Z" fill="#63201b" opacity=".92" ${OL}/>
+      <rect x="37" y="88" width="12" height="30" rx="5" fill="#33291f" ${OL}/>
+      <rect x="51" y="88" width="12" height="30" rx="5" fill="#2b2219" ${OL}/>
+      <rect x="32" y="113" width="19" height="10" rx="3" fill="#191411" ${OL}/>
+      <rect x="49" y="113" width="19" height="10" rx="3" fill="#151110" ${OL}/>
+      <rect x="30" y="58" width="10" height="25" rx="5" fill="#9aa8b8" ${OL}/>
+      <rect x="60" y="58" width="10" height="25" rx="5" fill="#9aa8b8" ${OL}/>
+      <path d="M36 54 L64 54 L67 91 L33 91 Z" fill="url(#${g}s)" ${OL}/>
+      <path d="M40 55 L38 90 M60 55 L62 90" stroke="#5d6c7e" stroke-width=".9" opacity=".55"/>
+      <path d="M42 60 q8 7 16 0 l0 6 q-8 5 -16 0 Z" fill="#b08a3f"/>
+      <path d="M50 72 L57 84 L50 96 L43 84 Z" fill="#e6c580" ${OL}/>
+      <path d="M33 51 q-10 0 -11 10 q-1 7 6 8 q7 1 8 -9 Z" fill="url(#${g}s)" ${OL}/>
+      <path d="M67 51 q10 0 11 10 q1 7 -6 8 q-7 1 -8 -9 Z" fill="url(#${g}s)" ${OL}/>
+      <path d="M50 21 q12 0 13 12 l0 9 q-13 6 -26 0 l0 -9 q1 -12 13 -12 Z" fill="url(#${g}s)" ${OL}/>
+      <path d="M39 34 q11 3.5 22 0" stroke="#0a0705" stroke-width="3"/>
+      <path d="M44 44 q6 2 12 0" stroke="#5d6c7e" stroke-width="1.2"/>
+      <path d="M50 12 l3.5 9 l-7 0 Z" fill="#c9a35e" ${OL}/>
+      <path d="M78 12 L84 12 L82 58 L81 63 L80 58 Z" fill="#f2f7fc" ${OL}/>
+      <path d="M81 13 L81 58" stroke="#b9c8d8" stroke-width="1"/>
+      <rect x="71" y="58" width="20" height="4" rx="2" fill="#c9a35e" ${OL}/>
+      <rect x="79" y="62" width="4" height="12" rx="2" fill="#4a3324" ${OL}/>
+      <circle cx="81" cy="76" r="3" fill="#c9a35e" ${OL}/>
+      <path d="M27 63 q9 -3 9 -3 q0 23 -9 31 q-9 -8 -9 -31 q0 0 9 3 Z" fill="#7a2620" stroke="#c9a35e" stroke-width="1.6"/>
+      <circle cx="27" cy="75" r="3.4" fill="#c9a35e"/>
+      <path d="M22 63 q5 -2 5 -2 M32 63 q-5 -2 -5 -2" stroke="#c9a35e" stroke-width="1" opacity=".7"/>
       `;
     } else if (job === 'mage') {
       body = `
       <defs>
         <linearGradient id="${g}r" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#6a5acd"/><stop offset=".5" stop-color="#3b2f7a"/><stop offset="1" stop-color="#221a49"/>
-        </linearGradient>
-        <radialGradient id="${g}o"><stop offset="0" stop-color="#e8fbff"/><stop offset=".5" stop-color="#6fd9ff"/><stop offset="1" stop-color="#2a7fb0" stop-opacity="0"/></radialGradient>
+          <stop offset="0" stop-color="#6a5ad6"/><stop offset=".45" stop-color="#3d3190"/><stop offset="1" stop-color="#1b1546"/></linearGradient>
+        <radialGradient id="${g}o"><stop offset="0" stop-color="#eaffff"/><stop offset=".45" stop-color="#79dcff"/><stop offset="1" stop-color="#2a7fb0" stop-opacity="0"/></radialGradient>
       </defs>
-      <circle cx="50" cy="66" r="44" fill="url(#${g}o)" opacity=".18"/>
-      <!-- 로브 -->
-      <path d="M50 44 C40 60 34 100 24 128 q26 8 52 0 C66 100 60 60 50 44 Z" fill="url(#${g}r)"/>
-      <path d="M50 50 C45 66 43 100 40 126 q10 4 20 0 C57 100 55 66 50 50 Z" fill="#4b3d99" opacity=".8"/>
-      <path d="M31 104 q19 7 38 0 l2 6 q-21 8 -42 0 Z" fill="#e0bb72" opacity=".85"/>
-      <!-- 팔 -->
-      <path d="M38 58 q-14 6 -18 30 q6 4 10 2 q6 -18 12 -24 Z" fill="#3b2f7a"/>
-      <path d="M62 58 q14 6 18 30 q-6 4 -10 2 q-6 -18 -12 -24 Z" fill="#332970"/>
-      <!-- 후드 -->
-      <path d="M50 20 q-16 0 -18 22 q2 6 8 8 q10 -6 20 0 q6 -2 8 -8 q-2 -22 -18 -22 Z" fill="#41328c"/>
-      <path d="M50 26 q-11 0 -12 16 q12 -5 24 0 q-1 -16 -12 -16 Z" fill="#12102a"/>
-      <circle cx="45" cy="38" r="2" fill="#9ee9ff"/><circle cx="55" cy="38" r="2" fill="#9ee9ff"/>
-      <!-- 지팡이 -->
-      <path d="M78 26 L74 126" stroke="#7a5a34" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="78" cy="22" r="9" fill="url(#${g}o)"/>
-      <circle cx="78" cy="22" r="4.5" fill="#bff4ff"/>
-      <path d="M62 66 q6 -4 8 4" stroke="#e0bb72" stroke-width="1.6" fill="none"/>
+      <circle cx="50" cy="60" r="40" fill="url(#${g}o)" opacity=".14"/>
+      <path d="M50 44 C40 58 33 100 25 129 q25 7 50 0 C67 100 60 58 50 44 Z" fill="url(#${g}r)" ${OL}/>
+      <path d="M50 52 C46 68 44 104 42 128 q8 3 16 0 C54 104 52 68 50 52 Z" fill="#4b3fa3" opacity=".75"/>
+      <path d="M33 104 q17 7 34 0 l2 6 q-19 8 -38 0 Z" fill="#d9b269" ${OL}/>
+      <path d="M41 118 q9 4 18 0" stroke="#d9b269" stroke-width="1.6" fill="none" opacity=".8"/>
+      <path d="M38 57 q-13 7 -17 30 q6 3 10 1 q5 -17 11 -23 Z" fill="#352b7c" ${OL}/>
+      <path d="M62 57 q13 7 17 30 q-6 3 -10 1 q-5 -17 -11 -23 Z" fill="#2e2570" ${OL}/>
+      <path d="M50 20 q-15 1 -17 22 q1 7 8 9 q9 -6 18 0 q7 -2 8 -9 q-2 -21 -17 -22 Z" fill="#4a3ba8" ${OL}/>
+      <path d="M50 27 q-10 0 -11 15 q11 -5 22 0 q-1 -15 -11 -15 Z" fill="#0e0b22"/>
+      <circle cx="45" cy="38" r="2.1" fill="#a9ecff"/><circle cx="55" cy="38" r="2.1" fill="#a9ecff"/>
+      <circle cx="45" cy="38" r="5" fill="#7fe0ff" opacity=".22"/><circle cx="55" cy="38" r="5" fill="#7fe0ff" opacity=".22"/>
+      <path d="M50 20 l0 -5" stroke="#d9b269" stroke-width="2"/>
+      <circle cx="50" cy="13" r="2.4" fill="#d9b269"/>
+      <path d="M77 24 L73 128" stroke="#4a3324" stroke-width="4.4" stroke-linecap="round"/>
+      <path d="M77 24 L73 128" stroke="#7a5a34" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+      <circle cx="78" cy="20" r="11" fill="url(#${g}o)"/>
+      <circle cx="78" cy="20" r="5.4" fill="#c8f6ff" ${OL}/>
+      <path d="M78 12 q-7 8 0 16" stroke="#d9b269" stroke-width="1.4" fill="none"/>
       `;
     } else if (job === 'rogue') {
       body = `
       <defs>
         <linearGradient id="${g}k" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#2f4a3d"/><stop offset="1" stop-color="#16231c"/>
-        </linearGradient>
+          <stop offset="0" stop-color="#33543f"/><stop offset="1" stop-color="#0e1a13"/></linearGradient>
       </defs>
-      <!-- 망토 -->
-      <path d="M50 40 C32 46 24 78 22 126 l10 -6 l-2 10 l9 -8 l-1 9 l9 -8 l1 8 l9 -8 l2 8 l8 -10 l3 8 l4 -14 C64 78 60 46 50 40 Z" fill="url(#${g}k)"/>
-      <!-- 다리 -->
-      <rect x="38" y="92" width="10" height="32" rx="4" fill="#241f1a"/>
-      <rect x="53" y="92" width="10" height="32" rx="4" fill="#1e1a16"/>
-      <rect x="34" y="120" width="16" height="8" rx="3" fill="#15120f"/>
-      <rect x="51" y="120" width="16" height="8" rx="3" fill="#12100d"/>
-      <!-- 몸통 -->
-      <path d="M38 58 L62 58 L64 96 L36 96 Z" fill="#3c5a49"/>
-      <path d="M36 84 q14 6 28 0 l0 8 q-14 5 -28 0 Z" fill="#5a4330"/>
-      <rect x="47" y="84" width="6" height="8" rx="1" fill="#d9b269"/>
-      <!-- 팔 -->
-      <rect x="28" y="62" width="9" height="26" rx="4" fill="#2f4a3d"/>
-      <rect x="63" y="62" width="9" height="26" rx="4" fill="#2f4a3d"/>
-      <!-- 후드 -->
-      <path d="M50 22 q-15 2 -16 22 q0 8 6 10 q10 -6 20 0 q6 -2 6 -10 q-1 -20 -16 -22 Z" fill="#2b4136"/>
-      <path d="M50 30 q-9 0 -10 12 q10 -3 20 0 q-1 -12 -10 -12 Z" fill="#0e1512"/>
-      <path d="M40 44 q10 4 20 0 l0 6 q-10 4 -20 0 Z" fill="#1a2620"/>
-      <circle cx="46" cy="40" r="1.8" fill="#9ff0c0"/><circle cx="54" cy="40" r="1.8" fill="#9ff0c0"/>
-      <!-- 단검 -->
-      <path d="M24 62 L20 96 L26 96 Z" fill="#e7eef6" transform="rotate(-12 24 80)"/>
-      <rect x="19" y="58" width="10" height="4" rx="2" fill="#c9a35e" transform="rotate(-12 24 60)"/>
-      <path d="M76 62 L80 96 L74 96 Z" fill="#e7eef6" transform="rotate(12 76 80)"/>
-      <rect x="71" y="58" width="10" height="4" rx="2" fill="#c9a35e" transform="rotate(12 76 60)"/>
+      <path d="M50 39 C31 45 23 78 20 127 l10 -7 l-2 11 l9 -9 l-1 10 l9 -9 l1 9 l9 -9 l2 9 l8 -11 l3 9 l4 -15 C64 78 60 45 50 39 Z" fill="url(#${g}k)" ${OL}/>
+      <rect x="38" y="92" width="11" height="30" rx="5" fill="#241f19" ${OL}/>
+      <rect x="53" y="92" width="11" height="30" rx="5" fill="#1e1a15" ${OL}/>
+      <rect x="34" y="119" width="17" height="9" rx="3" fill="#14110e" ${OL}/>
+      <rect x="51" y="119" width="17" height="9" rx="3" fill="#11100d" ${OL}/>
+      <rect x="28" y="62" width="9" height="25" rx="4" fill="#2c4a38" ${OL}/>
+      <rect x="63" y="62" width="9" height="25" rx="4" fill="#2c4a38" ${OL}/>
+      <path d="M38 57 L62 57 L64 97 L36 97 Z" fill="#3c5a49" ${OL}/>
+      <path d="M38 57 q12 -5 24 0 l-2 7 q-10 -4 -20 0 Z" fill="#557a63" opacity=".8"/>
+      <path d="M36 84 q14 6 28 0 l0 8 q-14 5 -28 0 Z" fill="#5d4530" ${OL}/>
+      <rect x="47" y="83" width="6" height="9" rx="1.4" fill="#d9b269" ${OL}/>
+      <path d="M50 22 q-14 1 -16 21 q0 8 6 10 q10 -6 20 0 q6 -2 6 -10 q-2 -20 -16 -21 Z" fill="#2f4a3b" ${OL}/>
+      <path d="M50 30 q-9 0 -10 11 q10 -3 20 0 q-1 -11 -10 -11 Z" fill="#0b120e"/>
+      <path d="M39 44 q11 5 22 0 l0 6 q-11 4 -22 0 Z" fill="#1c2a22" ${OL}/>
+      <circle cx="46" cy="40" r="1.9" fill="#9ff0c0"/><circle cx="54" cy="40" r="1.9" fill="#9ff0c0"/>
+      <g transform="rotate(-20 24 78)">
+        <path d="M24 56 L27 58 L26 94 L24 98 L22 94 L21 58 Z" fill="#eef4fa" ${OL}/>
+        <rect x="17" y="54" width="14" height="3.6" rx="1.8" fill="#c9a35e" ${OL}/>
+        <rect x="23" y="57.5" width="3" height="9" rx="1.4" fill="#3d2a1c"/>
+      </g>
+      <g transform="rotate(20 76 78)">
+        <path d="M76 56 L79 58 L78 94 L76 98 L74 94 L73 58 Z" fill="#eef4fa" ${OL}/>
+        <rect x="69" y="54" width="14" height="3.6" rx="1.8" fill="#c9a35e" ${OL}/>
+        <rect x="75" y="57.5" width="3" height="9" rx="1.4" fill="#3d2a1c"/>
+      </g>
       `;
     } else {
       body = `
       <defs>
         <linearGradient id="${g}e" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#5f7a4a"/><stop offset="1" stop-color="#2b3a24"/>
-        </linearGradient>
+          <stop offset="0" stop-color="#6b8a52"/><stop offset=".5" stop-color="#3d5530"/><stop offset="1" stop-color="#1c2817"/></linearGradient>
       </defs>
-      <!-- 화살통 -->
-      <g transform="rotate(-14 66 70)">
-        <rect x="60" y="44" width="10" height="34" rx="4" fill="#5a3a24"/>
-        <path d="M62 44 l3 -10 M65 44 l3 -10 M68 44 l3 -10" stroke="#d9c9a8" stroke-width="1.4"/>
-        <path d="M63 34 l-2 -4 l4 0 Z M66 34 l-2 -4 l4 0 Z M69 34 l-2 -4 l4 0 Z" fill="#9ec27a"/>
+      <g transform="rotate(-16 66 70)">
+        <rect x="59" y="42" width="11" height="36" rx="4" fill="#5a3a24" ${OL}/>
+        <path d="M61 44 l3 -11 M64.5 44 l3 -11 M68 44 l3 -11" stroke="#d9c9a8" stroke-width="1.5"/>
+        <path d="M62 33 l-2 -4 l4 0 Z M65.5 33 l-2 -4 l4 0 Z M69 33 l-2 -4 l4 0 Z" fill="#9ec27a"/>
       </g>
-      <!-- 망토 -->
-      <path d="M50 42 C34 48 28 84 26 126 q24 6 48 0 C72 84 66 48 50 42 Z" fill="url(#${g}e)"/>
-      <path d="M50 52 C46 70 44 100 43 122 q7 2 14 0 C56 100 54 70 50 52 Z" fill="#47603a" opacity=".9"/>
-      <!-- 다리 -->
-      <rect x="38" y="96" width="10" height="28" rx="4" fill="#3a3227"/>
-      <rect x="53" y="96" width="10" height="28" rx="4" fill="#332b22"/>
-      <rect x="34" y="120" width="16" height="8" rx="3" fill="#231d17"/>
-      <rect x="51" y="120" width="16" height="8" rx="3" fill="#1f1a14"/>
-      <!-- 몸통 -->
-      <path d="M38 58 L62 58 L64 96 L36 96 Z" fill="#5a7048"/>
-      <path d="M36 58 q14 -6 28 0 l-2 8 q-12 -5 -24 0 Z" fill="#3f5233"/>
-      <path d="M36 86 q14 5 28 0 l0 7 q-14 4 -28 0 Z" fill="#6b4a2c"/>
-      <!-- 활 -->
-      <path d="M76 34 q22 34 0 68" stroke="#8a6238" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-      <path d="M76 34 q-10 34 0 68" stroke="#e7dfc8" stroke-width="1" fill="none"/>
-      <!-- 팔 -->
-      <rect x="28" y="62" width="9" height="26" rx="4" fill="#4a5f3b"/>
-      <rect x="63" y="62" width="9" height="26" rx="4" fill="#465a38"/>
-      <!-- 후드 -->
-      <path d="M50 24 q-14 1 -16 20 q0 8 6 10 q10 -6 20 0 q6 -2 6 -10 q-2 -19 -16 -20 Z" fill="#4a6b3d"/>
-      <path d="M50 31 q-9 0 -10 11 q10 -3 20 0 q-1 -11 -10 -11 Z" fill="#111a10"/>
-      <path d="M36 22 q6 -8 12 -6" stroke="#c9a35e" stroke-width="2" fill="none"/>
-      <circle cx="46" cy="39" r="1.8" fill="#e8ffb0"/><circle cx="54" cy="39" r="1.8" fill="#e8ffb0"/>
+      <path d="M50 42 C34 48 28 84 25 127 q25 7 50 0 C72 84 66 48 50 42 Z" fill="url(#${g}e)" ${OL}/>
+      <path d="M50 52 C46 70 44 102 43 124 q7 2 14 0 C56 102 54 70 50 52 Z" fill="#4c673c" opacity=".85"/>
+      <path d="M31 96 q19 8 38 0 l1 7 q-20 8 -40 0 Z" fill="#6b4a2c" ${OL}/>
+      <rect x="38" y="96" width="11" height="26" rx="5" fill="#3a3226" ${OL}/>
+      <rect x="53" y="96" width="11" height="26" rx="5" fill="#332b21" ${OL}/>
+      <rect x="34" y="119" width="17" height="9" rx="3" fill="#221c16" ${OL}/>
+      <rect x="51" y="119" width="17" height="9" rx="3" fill="#1e1914" ${OL}/>
+      <path d="M38 57 L62 57 L64 97 L36 97 Z" fill="#5c7350" ${OL}/>
+      <path d="M36 57 q14 -6 28 0 l-2 8 q-12 -5 -24 0 Z" fill="#415732" ${OL}/>
+      <rect x="28" y="62" width="9" height="25" rx="4" fill="#4a5f3b" ${OL}/>
+      <rect x="63" y="62" width="9" height="25" rx="4" fill="#455a37" ${OL}/>
+      <path d="M50 23 q-14 1 -16 20 q0 8 6 10 q10 -6 20 0 q6 -2 6 -10 q-2 -19 -16 -20 Z" fill="#4e7040" ${OL}/>
+      <path d="M50 31 q-9 0 -10 11 q10 -3 20 0 q-1 -11 -10 -11 Z" fill="#0f180e"/>
+      <circle cx="46" cy="39" r="1.9" fill="#e8ffb0"/><circle cx="54" cy="39" r="1.9" fill="#e8ffb0"/>
+      <path d="M37 21 q6 -8 13 -6" stroke="#c9a35e" stroke-width="2.2" fill="none"/>
+      <path d="M37 21 q-2 5 1 7 q3 -4 3 -8 Z" fill="#c9a35e"/>
+      <path d="M74 30 q23 35 0 70" stroke="#8a6238" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+      <path d="M74 30 q-11 35 0 70" stroke="#efe6cc" stroke-width="1.1" fill="none"/>
+      <path d="M74 65 l-10 0" stroke="#efe6cc" stroke-width="1.8"/>
+      <path d="M64 65 l6 -3 l-1.4 3 l1.4 3 Z" fill="#c9a35e"/>
       `;
     }
-    return `<svg class="art-hero" viewBox="0 0 ${W} ${H}" width="${s}" height="${Math.round(s * H / W)}" aria-hidden="true">${common}${body}</svg>`;
+    return `<svg class="art-hero" viewBox="0 0 100 ${H}" width="${w}" height="${Math.round(w * H / 100)}" aria-hidden="true">
+      <ellipse cx="50" cy="134" rx="26" ry="4.6" fill="#000" opacity=".4"/>${body}</svg>`;
   }
 
-  /* ---------- 몬스터 4계열 ---------- */
+  /* ---------- 몬스터 ---------- */
   function monster(kind, color, o) {
     o = o || {};
     const s = o.size || 120;
-    const g = id();
+    const g = nid();
     const c1 = color || '#7c5cff';
-    const dark = o.dark || '#141018';
-    let body = '';
-    if (kind === 'beast') {
-      body = `
-      <ellipse cx="50" cy="90" rx="30" ry="4" fill="#000" opacity=".4"/>
-      <defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="${c1}"/><stop offset=".6" stop-color="${dark}"/><stop offset="1" stop-color="#0b0910"/></linearGradient></defs>
-      <path d="M22 84 q-6 -20 8 -26 q16 -6 30 -2 q8 2 12 -6 q4 -8 12 -6 q7 2 4 10 q-4 9 -8 12 q6 8 2 18 q-4 8 -18 8 q-24 2 -42 -8 Z" fill="url(#${g})"/>
-      <path d="M30 58 l-6 -14 l12 6 Z M62 50 l2 -16 l8 12 Z" fill="${dark}"/>
-      <path d="M30 58 l-3 -8 l7 4 Z M63 50 l2 -9 l4 7 Z" fill="${c1}" opacity=".7"/>
-      <circle cx="80" cy="58" r="3.4" fill="#ff5a4a"/><circle cx="80" cy="58" r="7" fill="#ff5a4a" opacity=".25"/>
-      <path d="M78 66 l-4 6 l4 -1 l2 4 l2 -5 l4 1 Z" fill="#e8e2d0"/>
-      <path d="M24 80 q-10 4 -12 -4" stroke="${dark}" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <path d="M32 84 l-2 12 M44 86 l0 12 M58 86 l2 11 M70 82 l3 10" stroke="${dark}" stroke-width="4" stroke-linecap="round"/>
-      `;
-    } else if (kind === 'wraith') {
-      body = `
-      <ellipse cx="50" cy="92" rx="26" ry="4" fill="#000" opacity=".35"/>
-      <defs><radialGradient id="${g}"><stop offset="0" stop-color="${c1}" stop-opacity=".85"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></radialGradient></defs>
-      <circle cx="50" cy="52" r="38" fill="url(#${g})" opacity=".22"/>
-      <path d="M50 14 q-22 0 -24 30 q0 12 6 18 q-6 20 4 34 q6 -8 8 -2 q4 12 10 2 q3 6 8 -2 q4 8 8 -2 q4 -10 6 -30 q6 -6 6 -18 Q74 14 50 14 Z" fill="${c1}" opacity=".92"/>
-      <path d="M50 20 q-16 0 -18 24 q18 -8 36 0 q-2 -24 -18 -24 Z" fill="#0c0a14"/>
-      <circle cx="43" cy="42" r="3" fill="#fff3c4"/><circle cx="57" cy="42" r="3" fill="#fff3c4"/>
-      <circle cx="43" cy="42" r="8" fill="#ffdc8a" opacity=".25"/><circle cx="57" cy="42" r="8" fill="#ffdc8a" opacity=".25"/>
-      <path d="M30 60 q-14 6 -16 22 q6 2 10 -2 q2 8 6 8 q2 -14 6 -20 Z" fill="${c1}" opacity=".8"/>
-      <path d="M70 60 q14 6 16 22 q-6 2 -10 -2 q-2 8 -6 8 q-2 -14 -6 -20 Z" fill="${c1}" opacity=".8"/>
-      `;
-    } else if (kind === 'golem') {
-      body = `
-      <ellipse cx="50" cy="93" rx="32" ry="5" fill="#000" opacity=".45"/>
-      <defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#8d8577"/><stop offset=".5" stop-color="#4b463e"/><stop offset="1" stop-color="#211f1b"/></linearGradient></defs>
-      <path d="M34 34 q16 -8 32 0 l4 14 l-6 40 l-28 0 l-6 -40 Z" fill="url(#${g})"/>
-      <path d="M28 36 q-12 4 -14 22 q0 10 8 10 q8 0 8 -12 Z" fill="#5b554b"/>
-      <path d="M72 36 q12 4 14 22 q0 10 -8 10 q-8 0 -8 -12 Z" fill="#544e44"/>
-      <rect x="40" y="16" width="20" height="18" rx="5" fill="#6b6459"/>
-      <path d="M44 26 l12 0" stroke="${c1}" stroke-width="3" stroke-linecap="round"/>
-      <path d="M50 46 l-2 26 l6 -6 l4 8 l3 -22" stroke="${c1}" stroke-width="2.6" fill="none" opacity=".9"/>
-      <path d="M36 88 l0 6 M50 90 l0 6 M64 88 l0 6" stroke="#2a2721" stroke-width="6" stroke-linecap="round"/>
-      <circle cx="50" cy="52" r="20" fill="${c1}" opacity=".12"/>
-      `;
-    } else {
-      body = `
-      <ellipse cx="50" cy="92" rx="30" ry="4" fill="#000" opacity=".35"/>
-      <defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="${c1}"/><stop offset=".6" stop-color="#2a1512"/><stop offset="1" stop-color="#0d0709"/></linearGradient></defs>
-      <path d="M22 46 q-14 -16 -14 -30 q18 6 28 20 Z" fill="${c1}" opacity=".5"/>
-      <path d="M78 46 q14 -16 14 -30 q-18 6 -28 20 Z" fill="${c1}" opacity=".5"/>
-      <path d="M50 24 q-14 6 -16 28 q-2 22 12 34 q18 -4 22 -24 q3 -18 -4 -30 q-6 -10 -14 -8 Z" fill="url(#${g})"/>
-      <path d="M50 18 q-8 0 -10 10 q10 -5 20 0 q-2 -10 -10 -10 Z" fill="${c1}"/>
-      <path d="M40 26 l-4 -12 l8 6 Z M60 26 l4 -12 l-8 6 Z" fill="#e8dcc0"/>
-      <circle cx="44" cy="34" r="2.6" fill="#ffe14a"/><circle cx="56" cy="34" r="2.6" fill="#ffe14a"/>
-      <path d="M44 42 q6 4 12 0" stroke="#ffcf6a" stroke-width="2" fill="none"/>
-      <path d="M40 58 q-14 10 -16 26 q10 2 16 -6 Z" fill="${c1}" opacity=".75"/>
-      <path d="M60 58 q14 10 16 26 q-10 2 -16 -6 Z" fill="${c1}" opacity=".75"/>
-      <path d="M50 84 q-8 6 -10 10 q10 4 20 0 q-2 -4 -10 -10 Z" fill="${c1}" opacity=".6"/>
-      `;
-    }
+    const dark = o.dark || '#0d0a12';
+    const body = (() => {
+      if (kind === 'beast') return `
+        <defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="${c1}"/><stop offset=".55" stop-color="#2a2020"/><stop offset="1" stop-color="#0b0808"/></linearGradient></defs>
+        <path d="M22 82 q-7 -20 7 -27 q16 -7 31 -3 q8 2 12 -6 q4 -8 12 -5 q7 3 3 11 q-4 8 -9 11 q6 8 1 18 q-4 9 -19 8 q-24 2 -38 -7 Z" fill="url(#${g})" ${OL}/>
+        <path d="M29 56 l-6 -15 l13 7 Z" fill="#20181a" ${OL}/>
+        <path d="M62 48 l2 -17 l9 13 Z" fill="#20181a" ${OL}/>
+        <path d="M31 57 l-3 -8 l7 4 Z" fill="${c1}" opacity=".65"/>
+        <path d="M80 52 q5 -3 8 2 q2 4 -3 6" fill="${c1}" opacity=".25"/>
+        <circle cx="79" cy="57" r="3.2" fill="#ff5a4a"/><circle cx="79" cy="57" r="7" fill="#ff5a4a" opacity=".26"/>
+        <path d="M77 65 l-4 6 l4 -1.5 l2 4.5 l2 -5 l4 1.5 Z" fill="#efe9d6"/>
+        <path d="M22 78 q-9 5 -12 -3" stroke="#20181a" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M33 82 l-2 12 M45 85 l0 12 M59 85 l2 11 M70 81 l3 10" stroke="#20181a" stroke-width="4.4" stroke-linecap="round"/>
+        <path d="M38 62 q8 4 16 1" stroke="${c1}" stroke-width="1.2" fill="none" opacity=".5"/>`;
+      if (kind === 'wraith') return `
+        <defs><radialGradient id="${g}g"><stop offset="0" stop-color="${c1}" stop-opacity=".5"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></radialGradient>
+        <linearGradient id="${g}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset=".55" stop-color="#3a2a4a"/><stop offset="1" stop-color="#120d1c"/></linearGradient></defs>
+        <circle cx="50" cy="50" r="38" fill="url(#${g}g)" opacity=".5"/>
+        <path d="M50 15 q-21 0 -23 29 q0 12 6 18 q-7 20 3 34 q6 -8 8 -2 q4 12 10 2 q3 6 8 -2 q4 8 8 -2 q4 -10 6 -30 q6 -6 6 -18 Q72 15 50 15 Z" fill="url(#${g}r)" ${OL}/>
+        <path d="M50 21 q-15 0 -17 23 q17 -8 34 0 q-2 -23 -17 -23 Z" fill="#0a0710"/>
+        <circle cx="43" cy="41" r="2.8" fill="#fff6cf"/><circle cx="57" cy="41" r="2.8" fill="#fff6cf"/>
+        <circle cx="43" cy="41" r="8" fill="#ffdc8a" opacity=".2"/><circle cx="57" cy="41" r="8" fill="#ffdc8a" opacity=".2"/>
+        <path d="M29 60 q-13 6 -15 22 q6 3 10 -1 q2 8 6 8 q2 -14 6 -20 Z" fill="${c1}" opacity=".75" ${OL}/>
+        <path d="M71 60 q13 6 15 22 q-6 3 -10 -1 q-2 8 -6 8 q-2 -14 -6 -20 Z" fill="${c1}" opacity=".75" ${OL}/>
+        <path d="M36 96 q6 6 14 6 q8 0 14 -6" stroke="${c1}" stroke-width="1" fill="none" opacity=".35"/>`;
+      if (kind === 'golem') return `
+        <defs><linearGradient id="${g}s" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#9a9384"/><stop offset=".45" stop-color="#565047"/><stop offset="1" stop-color="#1e1c18"/></linearGradient></defs>
+        <path d="M34 33 q16 -8 32 0 l4 15 l-6 41 l-28 0 l-6 -41 Z" fill="url(#${g}s)" ${OL}/>
+        <path d="M40 42 l20 0 M38 56 l24 0 M37 70 l26 0" stroke="#2c2924" stroke-width="1.2" opacity=".7"/>
+        <path d="M50 45 l-2 27 l6 -6 l4 8 l3 -23" stroke="${c1}" stroke-width="2.6" fill="none" opacity=".9"/>
+        <path d="M27 35 q-11 4 -13 21 q0 10 8 10 q8 0 8 -12 Z" fill="#5e584e" ${OL}/>
+        <path d="M73 35 q11 4 13 21 q0 10 -8 10 q-8 0 -8 -12 Z" fill="#565047" ${OL}/>
+        <rect x="40" y="15" width="20" height="18" rx="5" fill="#6f6859" ${OL}/>
+        <path d="M44 25 l12 0" stroke="${c1}" stroke-width="3" stroke-linecap="round"/>
+        <path d="M36 87 l0 7 M50 89 l0 7 M64 87 l0 7" stroke="#292620" stroke-width="6.4" stroke-linecap="round"/>
+        <circle cx="50" cy="52" r="21" fill="${c1}" opacity=".1"/>
+        <path d="M31 30 l4 -5 l4 5 M61 30 l4 -5 l4 5" stroke="#3a362f" stroke-width="2" fill="none"/>`;
+      return `
+        <defs><linearGradient id="${g}d" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="${c1}"/><stop offset=".55" stop-color="#3a1712"/><stop offset="1" stop-color="#0c0608"/></linearGradient></defs>
+        <path d="M22 44 q-15 -16 -15 -31 q19 6 29 21 Z" fill="${c1}" opacity=".45" ${OL}/>
+        <path d="M78 44 q15 -16 15 -31 q-19 6 -29 21 Z" fill="${c1}" opacity=".45" ${OL}/>
+        <path d="M50 22 q-14 6 -16 28 q-2 22 12 35 q18 -4 22 -25 q3 -18 -4 -30 q-6 -10 -14 -8 Z" fill="url(#${g}d)" ${OL}/>
+        <path d="M50 17 q-8 0 -10 10 q10 -5 20 0 q-2 -10 -10 -10 Z" fill="${c1}" ${OL}/>
+        <path d="M40 24 l-4 -13 l9 6 Z" fill="#e8dcc0" ${OL}/>
+        <path d="M60 24 l4 -13 l-9 6 Z" fill="#e8dcc0" ${OL}/>
+        <circle cx="44" cy="33" r="2.5" fill="#ffe14a"/><circle cx="56" cy="33" r="2.5" fill="#ffe14a"/>
+        <path d="M44 41 q6 4 12 0" stroke="#ffcf6a" stroke-width="1.8" fill="none"/>
+        <path d="M40 56 q-14 10 -16 27 q10 2 16 -6 Z" fill="${c1}" opacity=".7" ${OL}/>
+        <path d="M60 56 q14 10 16 27 q-10 2 -16 -6 Z" fill="${c1}" opacity=".7" ${OL}/>
+        <path d="M50 83 q-8 6 -10 11 q10 4 20 0 q-2 -5 -10 -11 Z" fill="${c1}" opacity=".55" ${OL}/>`;
+    })();
     return `<svg class="art-mon" viewBox="0 0 100 100" width="${s}" height="${s}" aria-hidden="true">${body}</svg>`;
   }
 
   /* ---------- 던전 문장 ---------- */
   function emblem(icon, color, size) {
-    const s = size || 34;
-    const c = color || '#d9b269';
+    const s = size || 34, c = color || '#d9b269';
     const P = {
       scales: `<path d="M50 16 L50 74" stroke="${c}" stroke-width="3"/><path d="M28 28 L72 28" stroke="${c}" stroke-width="3"/><path d="M28 28 L18 52 L38 52 Z" fill="none" stroke="${c}" stroke-width="3"/><path d="M72 28 L62 52 L82 52 Z" fill="none" stroke="${c}" stroke-width="3"/><path d="M38 78 L62 78" stroke="${c}" stroke-width="3"/><circle cx="50" cy="14" r="4" fill="${c}"/>`,
       leaf: `<path d="M70 20 C44 22 26 38 24 76 C52 78 74 58 70 20 Z" fill="none" stroke="${c}" stroke-width="3"/><path d="M70 20 L30 70" stroke="${c}" stroke-width="3"/><path d="M40 60 q6 -14 22 -18" stroke="${c}" stroke-width="2" fill="none"/>`,
-      temple: `<path d="M22 34 L50 16 L78 34 Z" fill="none" stroke="${c}" stroke-width="3"/><path d="M28 40 L28 76 M42 40 L42 76 M58 40 L58 76 M72 40 L72 76" stroke="${c}" stroke-width="3"/><path d="M22 80 L78 80" stroke="${c}" stroke-width="3"/>`,
+      temple: `<path d="M22 34 L50 14 L78 34 Z" fill="none" stroke="${c}" stroke-width="3"/><path d="M28 40 L28 76 M42 40 L42 76 M58 40 L58 76 M72 40 L72 76" stroke="${c}" stroke-width="3"/><path d="M22 80 L78 80" stroke="${c}" stroke-width="3"/>`,
       spiral: `<path d="M50 50 m-2 0 a2 2 0 1 1 4 0 a6 6 0 1 1 -12 0 a12 12 0 1 1 24 0 a20 20 0 1 1 -40 0" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,
       pillar: `<path d="M36 18 L64 18 L60 30 L40 30 Z" fill="none" stroke="${c}" stroke-width="3"/><path d="M42 34 L58 34 L56 74 L44 74 Z" fill="none" stroke="${c}" stroke-width="3"/><path d="M32 80 L68 80" stroke="${c}" stroke-width="3"/><path d="M46 44 L54 52 L46 60" stroke="${c}" stroke-width="2" fill="none"/>`,
       flame: `<path d="M50 14 C58 30 70 38 70 54 C70 68 61 80 50 80 C39 80 30 68 30 54 C30 44 36 40 40 34 C42 44 46 46 48 42 C50 36 48 24 50 14 Z" fill="none" stroke="${c}" stroke-width="3"/><path d="M50 50 C54 58 56 60 56 66 C56 72 53 74 50 74 C47 74 44 72 44 66 C44 60 47 58 50 50 Z" fill="${c}" opacity=".65"/>`,
@@ -732,26 +713,43 @@ const ART = (function () {
     return `<svg viewBox="0 0 100 100" width="${s}" height="${s}" aria-hidden="true">${P[icon] || P.scales}</svg>`;
   }
 
-  /* ---------- 아이템 아이콘 ---------- */
+  /* ---------- 아이템 ---------- */
   function item(kind, color, size) {
-    const s = size || 34;
-    const c = color || '#d9b269';
+    const s = size || 34, c = color || '#d9b269';
     const P = {
       sword: `<path d="M50 10 L58 26 L54 66 L46 66 L42 26 Z" fill="${c}" opacity=".92"/><rect x="34" y="66" width="32" height="6" rx="3" fill="${c}"/><rect x="47" y="72" width="6" height="16" rx="3" fill="#7a5a34"/><circle cx="50" cy="90" r="5" fill="${c}"/>`,
-      staff: `<path d="M46 26 L52 26 L56 92 L42 92 Z" fill="#7a5a34"/><circle cx="49" cy="22" r="12" fill="${c}" opacity=".35"/><circle cx="49" cy="22" r="6" fill="${c}"/>`,
+      staff: `<rect x="46" y="26" width="6" height="66" rx="3" fill="#7a5a34"/><circle cx="49" cy="22" r="12" fill="${c}" opacity=".35"/><circle cx="49" cy="22" r="6" fill="${c}"/>`,
       dagger: `<path d="M50 12 L57 26 L54 58 L46 58 L43 26 Z" fill="${c}"/><rect x="38" y="58" width="24" height="5" rx="2.5" fill="${c}" opacity=".8"/><rect x="47" y="63" width="6" height="14" rx="3" fill="#6b4a2c"/>`,
       bow: `<path d="M64 12 q26 38 0 76" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M64 12 q-16 38 0 76" stroke="#efe6cc" stroke-width="1.6" fill="none"/><path d="M28 50 L62 50" stroke="#efe6cc" stroke-width="2"/><path d="M28 50 l10 -5 l-2 5 l2 5 Z" fill="${c}"/>`,
-      armor: `<path d="M50 12 L78 24 L72 60 L50 84 L28 60 L22 24 Z" fill="${c}" opacity=".85"/><path d="M50 24 L64 30 L60 56 L50 70 L40 56 L36 30 Z" fill="#1a140f" opacity=".55"/><path d="M50 12 L50 84" stroke="#1a140f" stroke-width="1.6" opacity=".5"/>`,
+      armor: `<path d="M50 12 L78 24 L72 60 L50 84 L28 60 L22 24 Z" fill="${c}" opacity=".85"/><path d="M50 24 L64 30 L60 56 L50 70 L40 56 L36 30 Z" fill="#1a140f" opacity=".55"/>`,
       robe: `<path d="M50 14 L34 26 L38 44 L30 84 L70 84 L62 44 L66 26 Z" fill="${c}" opacity=".85"/><path d="M50 20 L50 84" stroke="#1a140f" stroke-width="1.6" opacity=".4"/><path d="M38 60 q12 6 24 0" stroke="#1a140f" stroke-width="2" fill="none" opacity=".4"/>`,
       ring: `<circle cx="50" cy="58" r="20" fill="none" stroke="${c}" stroke-width="6"/><path d="M50 30 L58 40 L50 50 L42 40 Z" fill="${c}"/>`,
-      amulet: `<path d="M32 24 q18 22 36 0" stroke="${c}" stroke-width="3" fill="none"/><circle cx="50" cy="62" r="18" fill="${c}" opacity=".9"/><circle cx="50" cy="62" r="9" fill="#1a140f" opacity=".5"/>`,
-      potion: `<path d="M42 20 L58 20 L58 36 L66 74 q2 8 -6 8 L40 82 q-8 0 -6 -8 L42 36 Z" fill="${c}" opacity=".8"/><rect x="42" y="14" width="16" height="8" rx="3" fill="#8a6238"/>`,
-      stone: `<path d="M50 14 L76 34 L68 72 L50 86 L30 72 L24 34 Z" fill="${c}" opacity=".85"/><path d="M50 24 L64 38 L58 64 L50 72 L40 62 L36 38 Z" fill="#0f0d12" opacity=".45"/>`
+      amulet: `<path d="M32 24 q18 22 36 0" stroke="${c}" stroke-width="3" fill="none"/><circle cx="50" cy="62" r="18" fill="${c}" opacity=".9"/><circle cx="50" cy="62" r="9" fill="#1a140f" opacity=".5"/>`
     };
     return `<svg viewBox="0 0 100 100" width="${s}" height="${s}" aria-hidden="true">${P[kind] || P.sword}</svg>`;
   }
 
-  return { hero, monster, emblem, item };
+  /* ---------- UI 아이콘 (금선) ---------- */
+  function icon(name, color, size) {
+    const s = size || 22, c = color || '#d9b269';
+    const st = `fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"`;
+    const P = {
+      scroll: `<path d="M26 20 q0 -6 6 -6 l42 0 q6 0 6 6 l0 60 q0 6 -6 6 l-42 0 q-6 0 -6 -6 Z" ${st}/><path d="M38 34 l26 0 M38 46 l26 0 M38 58 l18 0" ${st}/><path d="M26 26 l-6 0 q-4 0 -4 4 q0 4 4 4 l6 0" ${st}/>`,
+      book: `<path d="M50 26 q-16 -8 -30 -4 l0 52 q14 -4 30 4 q16 -8 30 -4 l0 -52 q-14 -4 -30 4 Z" ${st}/><path d="M50 26 l0 52" ${st}/>`,
+      potion: `<path d="M42 18 l16 0 l0 12 l10 32 q3 12 -9 12 l-18 0 q-12 0 -9 -12 l10 -32 Z" ${st}/><path d="M36 56 q14 6 28 0" ${st}/><path d="M40 14 l20 0" ${st}/>`,
+      speech: `<path d="M22 30 q0 -8 8 -8 l40 0 q8 0 8 8 l0 26 q0 8 -8 8 l-22 0 l-14 12 l0 -12 l-4 0 q-8 0 -8 -8 Z" ${st}/><path d="M36 40 l28 0 M36 50 l18 0" ${st}/>`,
+      dumbbell: `<path d="M34 50 l32 0" ${st}/><rect x="14" y="36" width="10" height="28" rx="3" ${st}/><rect x="76" y="36" width="10" height="28" rx="3" ${st}/><rect x="26" y="42" width="8" height="16" rx="2" ${st}/><rect x="66" y="42" width="8" height="16" rx="2" ${st}/>`,
+      forge: `<path d="M26 46 l48 -18 l0 34 Z" ${st}/><path d="M26 62 l44 0" ${st}/><path d="M62 20 l16 8" ${st}/><path d="M38 70 l0 8 M58 70 l0 8" ${st}/>`,
+      tent: `<path d="M50 22 L22 76 L78 76 Z" ${st}/><path d="M50 22 L50 76" ${st}/><path d="M42 76 q8 -12 8 -12 q0 0 8 12" ${st}/>`,
+      coin: `<circle cx="50" cy="50" r="28" ${st}/><path d="M50 34 l0 32 M42 42 q8 -6 16 0 q-8 8 -16 0 q0 8 16 8" ${st}/>`,
+      gem: `<path d="M50 16 L74 38 L50 86 L26 38 Z" ${st}/><path d="M26 38 L74 38 M50 16 L50 86" ${st}/>`,
+      star: `<path d="M50 14 L58 38 L84 40 L64 56 L70 82 L50 68 L30 82 L36 56 L16 40 L42 38 Z" ${st} fill="${c}" fill-opacity=".18"/>`,
+      map: `<path d="M18 30 L38 22 L62 30 L82 22 L82 70 L62 78 L38 70 L18 78 Z" ${st}/><path d="M38 22 L38 70 M62 30 L62 78" ${st}/>`
+    };
+    return `<svg viewBox="0 0 100 100" width="${s}" height="${s}" aria-hidden="true">${P[name] || P.star}</svg>`;
+  }
+
+  return { hero, monster, emblem, item, icon };
 })();
 
 </script>
@@ -1152,8 +1150,8 @@ const ART = (function () {
           <div class="stat"><span>정복</span><b>${cleared}/7</b></div>
         </div>
         <div class="row" style="margin-top:10px">
-          <button class="btn btn-dark btn-sm" data-a="rest">🏕 여관에서 쉬기 (30G)</button>
-          <button class="btn btn-dark btn-sm" data-a="go" data-v="gear">⚒ 장비·강화</button>
+          <button class="btn btn-dark btn-sm" data-a="rest">${ART.icon('tent', '#d9b269', 17)} 여관에서 쉬기 (30G)</button>
+          <button class="btn btn-dark btn-sm" data-a="go" data-v="gear">${ART.icon('forge', '#d9b269', 17)} 장비·강화</button>
         </div>
       </div>
 
@@ -1175,12 +1173,12 @@ const ART = (function () {
 
       <div class="sec"><span class="orn"></span><h3>모험가의 서재</h3><span class="line"></span></div>
       <div class="menu-grid">
-        <button class="menu" data-a="go" data-v="notes"><span class="ic">📜</span><b>공략집</b><span>암기카드 56</span></button>
-        <button class="menu" data-a="go" data-v="gloss"><span class="ic">📖</span><b>용어 사전</b><span>310개</span></button>
-        <button class="menu" data-a="go" data-v="exam"><span class="ic">🧪</span><b>모의고사</b><span>20문항</span></button>
-        <button class="menu" data-a="go" data-v="oral"><span class="ic">🗣</span><b>구술 연습</b><span>27문항</span></button>
-        <button class="menu" data-a="go" data-v="practical"><span class="ic">🏋</span><b>실기 연습</b><span>8동작</span></button>
-        <button class="menu" data-a="go" data-v="gear"><span class="ic">⚒</span><b>장비·강화</b><span>대장간</span></button>
+        <button class="menu" data-a="go" data-v="notes"><span class="ic">${ART.icon('scroll', '#d9b269', 24)}</span><b>공략집</b><span>암기카드 56</span></button>
+        <button class="menu" data-a="go" data-v="gloss"><span class="ic">${ART.icon('book', '#d9b269', 24)}</span><b>용어 사전</b><span>310개</span></button>
+        <button class="menu" data-a="go" data-v="exam"><span class="ic">${ART.icon('star', '#d9b269', 24)}</span><b>모의고사</b><span>20문항</span></button>
+        <button class="menu" data-a="go" data-v="oral"><span class="ic">${ART.icon('speech', '#d9b269', 24)}</span><b>구술 연습</b><span>27문항</span></button>
+        <button class="menu" data-a="go" data-v="practical"><span class="ic">${ART.icon('dumbbell', '#d9b269', 24)}</span><b>실기 연습</b><span>8동작</span></button>
+        <button class="menu" data-a="go" data-v="gear"><span class="ic">${ART.icon('forge', '#d9b269', 24)}</span><b>장비·강화</b><span>대장간</span></button>
       </div>
 
       <div class="sec"><span class="orn"></span><h3>정복의 휘장</h3><span class="line"></span><span class="side">${S.badges.length}/7</span></div>
@@ -1254,7 +1252,7 @@ const ART = (function () {
     const q = pick(pool);
     S.seen[q.id] = 1;
     B.q = q; B.pick = null; B.hintOn = false; B.removed = [];
-    B.ultUsed = false;
+    B.ultUsed = false; B.locked = false;
   }
   function monSize() { return B.mon.kind === 'boss' ? 150 : 112; }
 
@@ -1268,6 +1266,7 @@ const ART = (function () {
           <span class="arena-name">${d.name}</span>
           <span class="arena-stage">${bossLike ? 'BOSS' : 'WAVE ' + (B.ei + 1) + ' / 3'}</span>
         </div>
+        <div class="floor"></div>
         <div class="fighters">
           <div class="fighter hero">
             <div class="art">${ART.hero(S.job, { size: 74 })}</div>
@@ -1291,7 +1290,7 @@ const ART = (function () {
       <div class="qslab" id="qslab">
         <div class="qmeta">
           <span class="chip gold">${SUBJECTS.find(s => s.id === B.q.s).name}</span>
-          <span class="chip ${B.streak >= 3 ? 'blood' : 'arcane'}">${B.streak >= 3 ? '연격 ' + B.streak : '콤보 ' + B.streak}</span>
+          <span class="chip ${B.streak >= 3 ? 'blood' : 'arcane'}" id="comboChip">${B.streak >= 3 ? '연격 ' + B.streak : '콤보 ' + B.streak}</span>
         </div>
         <div class="qtext">${esc(B.q.q)}</div>
         <div class="opts" id="opts">
@@ -1463,12 +1462,16 @@ const ART = (function () {
       if (S.stoneAcc >= 3) { S.stoneAcc = 0; S.stone += 1; }
       const cl = el('comboLab');
       if (cl) { cl.textContent = B.streak >= 2 ? '콤보 ' + B.streak : ''; cl.classList.toggle('on', B.streak >= 2); }
+      const cc = el('comboChip');
+      if (cc) { cc.textContent = B.streak >= 3 ? '연격 ' + B.streak : '콤보 ' + B.streak; cc.className = 'chip ' + (B.streak >= 3 ? 'blood' : 'arcane'); }
       if (S.job === 'rogue' && crit) { S.gold += 3 + B.d.idx; S.stone += 1; }
       msg = 'ok';
       resBar();
     } else {
       S.wrong++;
       B.streak = 0; B.breakReady = true;
+      const cc0 = el('comboChip'); if (cc0) { cc0.textContent = '콤보 0'; cc0.className = 'chip arcane'; }
+      const cl0 = el('comboLab'); if (cl0) cl0.classList.remove('on');
       let dmg = Math.max(1, Math.round(B.mon.atk * rnd(.85, 1.15) - st.def * .45));
       let frenzy = false;
       if (B.mon.kind === 'boss') {
@@ -1724,7 +1727,7 @@ const ART = (function () {
         · 몬스터·보스를 잡으면 장비가 드랍됩니다. 보스는 희귀 이상 확정.</p>
       </div>
       <div class="row" style="margin-top:10px">
-        <button class="btn btn-dark btn-sm" data-a="rest">🏕 여관 (30G · 전체 회복)</button>
+        <button class="btn btn-dark btn-sm" data-a="rest">${ART.icon('tent', '#d9b269', 17)} 여관 (30G · 전체 회복)</button>
         <button class="btn btn-dark btn-sm" data-a="toguild">길드로</button>
       </div>
     `;
