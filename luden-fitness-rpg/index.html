@@ -2295,7 +2295,7 @@ const ART = (function () {
         const n = st.hp * 0.4 > e.hp ? 2 : 1;
         for (let i = 0; i < n; i++) {
           const x = i === 0 ? B.h.x : clamp(B.h.x + rnd(-26, 26), 10, 90);
-          B.cols.push({ x: x, w: 7.5, t: 0, warn: 0.62, struck: null, dmg: st.dmg });
+          B.cols.push({ x: x, w: 7.5, t: 0, warn: 0.85, struck: null, dmg: st.dmg });
         }
         break;
       }
@@ -2303,7 +2303,7 @@ const ART = (function () {
         const n = 5;
         for (let i = 0; i < n; i++) {
           const a = Math.PI / 2 + (i - (n - 1) / 2) * 0.26 + rnd(-.03, .03);
-          B.bullets.push({ x: e.x, y: e.y + 2, vx: Math.cos(a) * 34, vy: Math.sin(a) * 34, r: 1.7, dmg: st.dmg * .85,
+          B.bullets.push({ x: e.x, y: e.y + 2, vx: Math.cos(a) * 30, vy: Math.sin(a) * 30, r: 1.7, dmg: st.dmg * .85,
             kind: 'note', t: 0, seed: rnd(0, 6), glyph: Math.random() < .5 ? '♪' : '♫', rot: 0 });
         }
         break;
@@ -2311,7 +2311,7 @@ const ART = (function () {
       case 'book': {
         for (let i = 0; i < 3; i++) {
           const a = aim + (i - 1) * 0.12;
-          B.bullets.push({ x: e.x, y: e.y + 4, vx: Math.cos(a) * 62, vy: Math.sin(a) * 62, r: 1.5, dmg: st.dmg * .9,
+          B.bullets.push({ x: e.x, y: e.y + 4, vx: Math.cos(a) * 55, vy: Math.sin(a) * 55, r: 1.5, dmg: st.dmg * .9,
             kind: 'pencil', t: 0, rot: a, spin: 8 });
         }
         break;
@@ -2319,7 +2319,7 @@ const ART = (function () {
       case 'mini': {
         for (let i = 0; i < 3; i++) {
           const a = aim + (i - 1) * 0.2;
-          B.bullets.push({ x: e.x, y: e.y + 6, vx: Math.cos(a) * 46, vy: Math.sin(a) * 46, r: 2.1, dmg: st.dmg,
+          B.bullets.push({ x: e.x, y: e.y + 6, vx: Math.cos(a) * 40, vy: Math.sin(a) * 40, r: 2.1, dmg: st.dmg,
             kind: 'fire', t: 0, rot: 0, trail: true });
         }
         break;
@@ -2338,7 +2338,7 @@ const ART = (function () {
         } else {
           for (let i = 0; i < 2; i++) {
             const a = aim + (i ? 0.16 : -0.16);
-            B.bullets.push({ x: e.x, y: e.y + 4, vx: Math.cos(a) * 60, vy: Math.sin(a) * 60, r: 1.4, dmg: st.dmg * .8,
+            B.bullets.push({ x: e.x, y: e.y + 4, vx: Math.cos(a) * 53, vy: Math.sin(a) * 53, r: 1.4, dmg: st.dmg * .8,
               kind: 'tooth', t: 0, rot: a, spin: 5 });
           }
         }
@@ -2347,7 +2347,7 @@ const ART = (function () {
       case 'ninja': {
         for (let i = 0; i < 5; i++) {
           const a = aim + (i - 2) * 0.19;
-          B.bullets.push({ x: e.x, y: e.y + 3, vx: Math.cos(a) * 55, vy: Math.sin(a) * 55, r: 1.7, dmg: st.dmg * .8,
+          B.bullets.push({ x: e.x, y: e.y + 3, vx: Math.cos(a) * 48, vy: Math.sin(a) * 48, r: 1.7, dmg: st.dmg * .8,
             kind: 'shuriken', t: 0, rot: 0, spin: 16 });
         }
         break;
@@ -2355,17 +2355,17 @@ const ART = (function () {
       case 'ogre': {
         for (let i = 0; i < 2; i++) {
           const a = aim + (i ? 0.14 : -0.14);
-          B.bullets.push({ x: e.x, y: e.y + 6, vx: Math.cos(a) * 44, vy: Math.sin(a) * 44, r: 2.6, dmg: st.dmg,
+          B.bullets.push({ x: e.x, y: e.y + 6, vx: Math.cos(a) * 39, vy: Math.sin(a) * 39, r: 2.6, dmg: st.dmg,
             kind: 'axe', t: 0, rot: rnd(0, 6), spin: 9 });
         }
-        if (Math.random() < 0.4) addZone(clamp(B.h.x, 8, 92), clamp(B.h.y, cv.H * .4, cv.H * .9), 11, 1.0, st.dmg * 1.3, 'circle');
+        if (Math.random() < 0.4) addZone(clamp(B.h.x, 8, 92), clamp(B.h.y, cv.H * .4, cv.H * .9), 11, 1.3, st.dmg * 1.3, 'circle');
         break;
       }
       case 'dragon': {
         if (B.breath && B.breath.phase === 'charge') break;
         for (let i = 0; i < 3; i++) {
           const a = aim + (i - 1) * 0.16;
-          B.bullets.push({ x: e.x, y: e.y + 10, vx: Math.cos(a) * 42, vy: Math.sin(a) * 42, r: 2.2, dmg: st.dmg,
+          B.bullets.push({ x: e.x, y: e.y + 10, vx: Math.cos(a) * 37, vy: Math.sin(a) * 37, r: 2.2, dmg: st.dmg,
             kind: 'fire', t: 0, rot: 0, trail: true });
         }
         if (!B.breath) startBreath();
@@ -2378,7 +2378,7 @@ const ART = (function () {
     const tx = clamp(B.h.x + rnd(-6, 6), 8, 92);
     const ty = clamp(B.h.y + rnd(-4, 4), cv.H * 0.35, cv.H * 0.92);
     const dx = tx - x, dy = ty - y;
-    const tFlight = 0.95;
+    const tFlight = 1.1;
     B.bullets.push({ x: x, y: y, vx: dx / tFlight, vy: dy / tFlight - 0.5 * 78 * tFlight, g: 78,
       r: 1.8, dmg: dmg, kind: 'cheese', t: 0, rot: 0, spin: 6, landX: tx, land: ty });
   }
@@ -2386,7 +2386,7 @@ const ART = (function () {
     const tx = clamp(B.h.x + rnd(-8, 8), 8, 92);
     const ty = clamp(B.h.y + rnd(-5, 5), cv.H * 0.4, cv.H * 0.92);
     const dx = tx - x, dy = ty - y;
-    const tFlight = 1.05;
+    const tFlight = 1.2;
     B.bullets.push({ x: x, y: y, vx: dx / tFlight, vy: dy / tFlight - 0.5 * 70 * tFlight, g: 70,
       r: 2.0, dmg: dmg, kind: 'ooze', t: 0, rot: 0, spin: 5, landX: tx, land: ty });
   }
