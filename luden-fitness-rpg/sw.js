@@ -1,5 +1,5 @@
-/* 루덴 피트니스 RPG · 생체2급 — 오프라인 캐싱 서비스 워커 */
-const CACHE = 'luden-fantasy-rpg-v5';
+/* 루덴 아케이드 v6 · 생체2급 — 오프라인 캐싱 서비스 워커 */
+const CACHE = 'luden-fantasy-rpg-v6';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon-32.png'];
 
 self.addEventListener('install', (event) => {
@@ -25,7 +25,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // 페이지 이동: 네트워크 우선, 실패하면 캐시된 index.html
   if (req.mode === 'navigate') {
     event.respondWith(
       fetch(req)
@@ -41,7 +40,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 정적 자산: 캐시 우선, 없으면 네트워크 후 캐시
   event.respondWith(
     caches.match(req).then((hit) => {
       if (hit) return hit;
