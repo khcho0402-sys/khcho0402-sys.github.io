@@ -142,6 +142,11 @@
     filter:drop-shadow(0 4px 18px rgba(217,178,105,.18))}
   .title-sub{font-size:11px;letter-spacing:.24em;color:var(--muted);margin-top:9px;font-weight:700}
   .lead{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.7;padding:0 8px}
+  .start-heroes{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin-top:14px}
+  .start-heroes .sh{position:relative;display:grid;place-items:center;opacity:.92}
+  .start-heroes .sh svg{width:46px;height:64px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.6))}
+  .start-heroes .sh::after{content:"";position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);width:36px;height:4px;
+    border-radius:50%;background:radial-gradient(ellipse,rgba(217,178,105,.35),rgba(217,178,105,0))}
   .start-card{margin-top:16px}
   .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}
   .feat div{padding:8px 6px;border-radius:10px;border:1px solid var(--line);background:rgba(217,178,105,.04);text-align:center}
@@ -442,6 +447,7 @@
         <h1 class="title serif">루덴 크로니클</h1>
         <div class="title-sub">생체 2급 보디빌딩 · 정통 판타지 RPG</div>
         <p class="lead">일곱 개의 시련 던전에 봉인된 시험의 지식을 깨우고,<br>자격의 성검을 얻어 아카데미의 마스터가 되어라.</p>
+        <div class="start-heroes" id="startHeroes"></div>
         <div class="feat">
           <div><b id="featQ">138</b><span>시련 문항</span></div>
           <div><b>7</b><span>던전</span></div>
@@ -1100,6 +1106,8 @@ const ART = (function () {
   /* ================= 시작 ================= */
   function renderStart() {
     el('featQ').textContent = QUESTIONS.length;
+    const sh = el('startHeroes');
+    if (sh) sh.innerHTML = Object.keys(JOBS).map(k => `<span class="sh" title="${JOBS[k].name}">${ART.hero(k, { size: 46 })}</span>`).join('');
     const save = load();
     const btn = el('btnResume');
     if (save) {
