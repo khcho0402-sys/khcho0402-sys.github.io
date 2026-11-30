@@ -712,8 +712,10 @@
       state.timer = setInterval(tick, 1000);
       bindGlobal();
       bindRegister();
-      var lotParam = new URLSearchParams(location.search).get('lot');
+      var params = new URLSearchParams(location.search);
+      var lotParam = params.get('lot');
       if (lotParam) openDetail(lotParam);
+      if (params.get('sell') === '1') openRegister();
       if (DB.isSupabase) {
         console.info('[LUDEN] Supabase 실시간 DB 모드로 동작 중입니다.');
       } else {
