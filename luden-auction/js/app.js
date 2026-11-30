@@ -83,13 +83,19 @@
   /* ---------------- data helpers ---------------- */
   function bidsOf(id) { return state.bids[id] || []; }
 
+  // 운영자가 수동 마감한 매물(status='ended')도 마감으로 본다.
+  function remainOf(a) {
+    if (a.ended || a.status === 'ended') return { text: '마감', ended: true };
+    return fmtRemain(remainMs(a.endAt));
+  }
+
   function decorate(a) {
     var bids = bidsOf(a.id);
     var current = bids.length ? bids[bids.length - 1].amount : a.currentPrice;
     return Object.assign({}, a, {
       bidCount: Math.max(a.bidCount || 0, bids.length),
       currentPrice: current,
-      ended: new Date(a.endAt).getTime() <= Date.now()
+      ended: a.status === 'ended' || new Date(a.endAt).getTime() <= Date.now()
     });
   }
 
@@ -124,7 +130,7 @@
   }
 
   function cardHTML(a) {
-    var r = fmtRemain(remainMs(a.endAt));
+    var r = remainOf(a);
     var urgent = !r.ended && remainMs(a.endAt) < 1000 * 60 * 60 * 3;
     return [
       '<button class="card' + (r.ended ? ' is-ended' : '') + '" type="button" data-open-lot="' + a.id + '" aria-label="' + esc(a.brand + ' ' + a.title) + ' 상세 보기">',
@@ -183,7 +189,7 @@
     }
     var live = list.filter(function (a) { return !a.ended; });
     var featured = (live.length ? live : list).slice().sort(function (x, y) { return y.currentPrice - x.currentPrice; })[0];
-    var r = fmtRemain(remainMs(featured.endAt));
+    var r = remainOf(featured);
 
     $('#heroBoard').innerHTML = [
       '<div class="board-img">',
@@ -245,7 +251,7 @@
   function detailHTML(a, opts) {
     opts = opts || {};
     var bids = bidsOf(a.id).slice().reverse();
-    var r = fmtRemain(remainMs(a.endAt));
+    var r = remainOf(a);
     var range = DB.bidRange(a.currentPrice);
     var id = state.identity;
 
