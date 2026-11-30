@@ -270,7 +270,7 @@ s{color:var(--muted-2)}
 /* ============================================================
    SECTIONS
    ============================================================ */
-.section{padding:clamp(64px,8vw,112px) 0;position:relative}
+.section{padding:clamp(64px,8vw,112px) 0;position:relative;scroll-margin-top:86px}
 .section-alt{
   background:linear-gradient(180deg,#080B12 0%,#0B111C 40%,#080B12 100%);
   border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);
