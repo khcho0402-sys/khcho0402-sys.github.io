@@ -500,6 +500,16 @@
     var form = $('#registerForm');
     var photoInput = $('#regPhoto');
     var priceInput = $('#regStart');
+    var brandSelect = $('#regBrand');
+    var brandCustomWrap = $('#regBrandCustomWrap');
+    var brandCustom = $('#regBrandCustom');
+
+    brandSelect.addEventListener('change', function () {
+      var isCustom = brandSelect.value === '__custom__';
+      brandCustomWrap.hidden = !isCustom;
+      if (isCustom) brandCustom.focus();
+      else brandCustom.value = '';
+    });
 
     photoInput.addEventListener('change', function () {
       var file = photoInput.files && photoInput.files[0];
@@ -537,6 +547,7 @@
       e.preventDefault();
       regError('');
       var brand = $('#regBrand').value;
+      if (brand === '__custom__') brand = ($('#regBrandCustom').value || '').trim();
       var name = $('#regName').value.trim();
       var grade = $('#regGrade').value;
       var start = Number(String($('#regStart').value).replace(/[^0-9]/g, '')) || 0;
@@ -545,7 +556,7 @@
       var agree = $('#regAgree').checked;
 
       if (!photoData) return regError('상품 사진을 올려주세요.');
-      if (!brand) return regError('브랜드를 선택해 주세요.');
+      if (!brand) return regError('브랜드를 선택하거나 직접 입력해 주세요.');
       if (name.length < 2) return regError('상품명을 입력해 주세요.');
       if (!grade) return regError('컨디션 등급을 선택해 주세요.');
       if (start < 10000) return regError('시작가는 10,000원 이상으로 입력해 주세요.');
@@ -581,6 +592,7 @@
         $('#regDoneView').hidden = false;
         $('#registerModal .modal-panel').scrollTop = 0;
         form.reset();
+        $('#regBrandCustomWrap').hidden = true;
         photoData = null; photoName = '';
         $('#uploadPreview').hidden = true;
         $('#uploadEmpty').hidden = false;

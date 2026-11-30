@@ -267,7 +267,7 @@ s{color:var(--muted-2)}
 .chip.is-on{color:var(--ink);border-bottom-color:var(--gold)}
 
 /* ---------- auction grid ---------- */
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.5vw,20px)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,1.6vw,22px)}
 .card{
   position:relative;display:flex;flex-direction:column;
   background:var(--card);

@@ -4,7 +4,7 @@
    ※ 모든 매물·입찰 내역은 사이트 구조를 보여드리기 위한 가상 데이터입니다.
    ============================================================ */
 window.LUDEN_SEED = {
-  version: 1,
+  version: 2,
   auctions: [
     {
       id: 'lot-001',
@@ -126,6 +126,62 @@ window.LUDEN_SEED = {
         { name: '명**', amount: 4400000, minAgo: 112 },
         { name: '기**', amount: 4550000, minAgo: 78 },
         { name: '반**', amount: 4750000, minAgo: 7 }
+      ]
+    },
+    {
+      id: 'lot-005',
+      brand: 'STONE ISLAND',
+      name: '컴포트 다운 오버셔츠 (네이비)',
+      sub: '퀼팅 다운 오버셔츠 · 스냅 버튼 · 탈착 와펜',
+      category: 'outer',
+      image: 'assets/item-05.jpg',
+      startPrice: 390000,
+      condition: 'A',
+      conditionNote: '깃 안쪽 생활감 · 와펜 상태 양호',
+      size: 'M (100) / 실측 어깨 46 · 가슴 58 · 총장 70 cm',
+      purchase: '신세계백화점 본점',
+      receipt: true,
+      warranty: false,
+      extras: '탈착 와펜 · 여분 스냅 1개',
+      trade: '직거래 · 택배 (아산)',
+      desc: '2024년 겨울 백화점에서 구매해 두 시즌 입었습니다. 퀼팅 눌림이 거의 없고 다운 빠짐이나 보풀 없습니다. 깃 안쪽에 착용감이 살짝 있고, 탈착 와펜은 변색 없이 그대로입니다. 겨울 아우터 위에 오버셔츠로 입기 좋은 M 사이즈입니다.',
+      endInMin: 1287,
+      bids: [
+        { name: '김**', amount: 390000, minAgo: 205 },
+        { name: '오**', amount: 405000, minAgo: 168 },
+        { name: '배**', amount: 420000, minAgo: 132 },
+        { name: '유**', amount: 440000, minAgo: 96 },
+        { name: '추**', amount: 460000, minAgo: 61 },
+        { name: '진**', amount: 485000, minAgo: 33 },
+        { name: '탁**', amount: 510000, minAgo: 12 }
+      ]
+    },
+    {
+      id: 'lot-006',
+      brand: 'C.P. COMPANY',
+      name: '고글 후드 셸 자켓 (다크 올리브)',
+      sub: 'M.T.t.N 셸 · 고글 렌즈 내장 후드 · 방풍 플랩',
+      category: 'outer',
+      image: 'assets/item-06.jpg',
+      startPrice: 520000,
+      condition: 'A',
+      conditionNote: '셸 광택 유지 · 렌즈 스크래치 없음',
+      size: 'L (105) / 실측 어깨 49 · 가슴 61 · 총장 74 cm',
+      purchase: '해외 면세 (밀라노)',
+      receipt: false,
+      warranty: false,
+      extras: '전용 더스트백',
+      trade: '직거래 · 택배',
+      desc: '2023년 밀라노 면세점 구매. 고글 렌즈에 스크래치 없고 후드 지퍼도 부드럽게 작동합니다. 소매 커프스 벨크로와 지퍼 플랩 모두 정상이며, 셸 특유의 광택도 살아 있습니다. 영수증은 분실했고 더스트백만 있습니다. L 사이즈로 안에 두꺼운 니트까지 입습니다.',
+      endInMin: 2242,
+      bids: [
+        { name: '남**', amount: 520000, minAgo: 260 },
+        { name: '석**', amount: 545000, minAgo: 214 },
+        { name: '노**', amount: 570000, minAgo: 172 },
+        { name: '피**', amount: 600000, minAgo: 130 },
+        { name: '하**', amount: 630000, minAgo: 84 },
+        { name: '변**', amount: 665000, minAgo: 46 },
+        { name: '제**', amount: 690000, minAgo: 18 }
       ]
     }
   ]

@@ -98,7 +98,7 @@
     var listeners = [];
 
     function seed() {
-      var s = { auctions: [], bids: {}, listings: [] };
+      var s = { seedVersion: (global.LUDEN_SEED && global.LUDEN_SEED.version) || 1, auctions: [], bids: {}, listings: [] };
       (global.LUDEN_SEED ? global.LUDEN_SEED.auctions : []).forEach(function (a) {
         var item = clone(a);
         delete item.bids;
@@ -128,7 +128,11 @@
         var raw = global.localStorage.getItem(CONFIG.STORAGE_KEY);
         if (raw) {
           var parsed = JSON.parse(raw);
-          if (parsed && parsed.auctions && parsed.bids) { state = parsed; return state; }
+          var seedV = (global.LUDEN_SEED && global.LUDEN_SEED.version) || 1;
+          if (parsed && parsed.auctions && parsed.bids && parsed.seedVersion === seedV) {
+            state = parsed; return state;
+          }
+          // 시드 데이터 버전이 올라가면 새 출품작이 보이도록 다시 심는다 (입찰 기록도 초기화)
         }
       } catch (e) { /* ignore corrupted storage */ }
       state = seed();

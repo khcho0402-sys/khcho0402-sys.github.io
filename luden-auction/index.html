@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>루덴 옥션 LUDEN AUCTION | 명품 중개 경매 · 실명 입찰</title>
-<meta name="description" content="루덴 옥션은 개인 간 명품 경매를 중개하는 게시판입니다. 샤넬·보테가·루이비통 등 진행 중인 경매의 현재 호가와 남은 시간을 실시간으로 확인하고, 실명·연락처 인증만으로 현재가 대비 1%~10% 범위에서 입찰하세요. 판매 등록 오픈 특가 2,000원.">
-<meta name="keywords" content="루덴 옥션, 명품 경매, 명품 중고 경매, 개인 간 명품 거래, 샤넬 경매, 보테가 경매, 루이비통 경매, 명품 입찰, 판매 등록, 경매 게시판">
+<meta name="description" content="루덴 옥션은 개인 간 명품·하이엔드 스트릿 경매를 중개하는 게시판입니다. 샤넬·루이비통·스톤아일랜드·C.P.컴퍼니·몽클레르 등 진행 중인 경매의 현재 호가와 남은 시간을 실시간으로 확인하고, 실명·연락처 인증만으로 현재가 대비 1%~10% 범위에서 입찰하세요. 판매 등록 오픈 특가 2,000원.">
+<meta name="keywords" content="루덴 옥션, 명품 경매, 명품 중고 경매, 하이엔드 스트릿 경매, 개인 간 명품 거래, 샤넬 경매, 보테가 경매, 루이비통 경매, 스톤아일랜드 경매, C.P. 컴퍼니 경매, 몽클레르 경매, 명품 입찰, 판매 등록, 경매 게시판">
 <meta name="author" content="루덴">
 <meta name="theme-color" content="#FAF8F5">
 <meta name="robots" content="index,follow">
@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261130h">
+<link rel="stylesheet" href="css/style.css?v=20261130i">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -124,8 +124,9 @@
         </div>
         <div class="filters" id="filters" role="group" aria-label="카테고리 필터">
           <button class="chip is-on" type="button" data-filter="all" aria-pressed="true">전체</button>
+          <button class="chip" type="button" data-filter="outer" aria-pressed="false">의류·아우터</button>
           <button class="chip" type="button" data-filter="bag" aria-pressed="false">가방</button>
-          <button class="chip" type="button" data-filter="watch" aria-pressed="false">시계</button>
+          <button class="chip" type="button" data-filter="watch" aria-pressed="false">시계·잡화</button>
         </div>
       </div>
 
@@ -300,22 +301,46 @@
               <span class="field-label">브랜드 <i>*</i></span>
               <select id="regBrand" required>
                 <option value="">선택</option>
-                <option>샤넬 CHANEL</option>
-                <option>루이비통 LOUIS VUITTON</option>
-                <option>에르메스 HERMÈS</option>
-                <option>보테가 베네타 BOTTEGA VENETA</option>
-                <option>구찌 GUCCI</option>
-                <option>프라다 PRADA</option>
-                <option>디올 DIOR</option>
-                <option>까르띠에 CARTIER</option>
-                <option>롤렉스 ROLEX</option>
-                <option>오메가 OMEGA</option>
-                <option>기타 브랜드</option>
+                <optgroup label="의류 · 아우터 (하이엔드 스트릿)">
+                  <option>스톤 아일랜드 STONE ISLAND</option>
+                  <option>C.P. 컴퍼니 C.P. COMPANY</option>
+                  <option>몽클레르 MONCLER</option>
+                  <option>크롬하츠 CHROME HEARTS</option>
+                  <option>메종 마르지엘라 MAISON MARGIELA</option>
+                  <option>톰브라운 THOM BROWNE</option>
+                  <option>발렌시아가 BALENCIAGA</option>
+                  <option>아미 AMI</option>
+                  <option>메종 키츠네 MAISON KITSUNÉ</option>
+                </optgroup>
+                <optgroup label="가방 · 명품">
+                  <option>샤넬 CHANEL</option>
+                  <option>루이비통 LOUIS VUITTON</option>
+                  <option>에르메스 HERMÈS</option>
+                  <option>구찌 GUCCI</option>
+                  <option>프라다 PRADA</option>
+                  <option>디올 DIOR</option>
+                  <option>보테가 베네타 BOTTEGA VENETA</option>
+                </optgroup>
+                <optgroup label="시계 · 주얼리">
+                  <option>롤렉스 ROLEX</option>
+                  <option>까르띠에 CARTIER</option>
+                  <option>오메가 OMEGA</option>
+                </optgroup>
+                <optgroup label="직접 입력">
+                  <option value="__custom__">기타 브랜드 (직접 입력)</option>
+                </optgroup>
               </select>
             </label>
             <label class="field">
               <span class="field-label">상품명 <i>*</i></span>
               <input type="text" id="regName" maxlength="60" placeholder="예: 클래식 미디엄 플랩백 캐비어" required>
+            </label>
+          </div>
+
+          <div class="form-row" id="regBrandCustomWrap" hidden>
+            <label class="field">
+              <span class="field-label">브랜드 직접 입력 <i>*</i></span>
+              <input type="text" id="regBrandCustom" maxlength="30" placeholder="예: 노스페이스 · 폴로 랄프로렌" autocomplete="off">
             </label>
           </div>
 
@@ -445,8 +470,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/data.js?v=20261130h"></script>
-<script src="js/db.js?v=20261130h"></script>
-<script src="js/app.js?v=20261130h"></script>
+<script src="js/data.js?v=20261130i"></script>
+<script src="js/db.js?v=20261130i"></script>
+<script src="js/app.js?v=20261130i"></script>
 </body>
 </html>
