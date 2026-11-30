@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>루덴 옥션 운영자 | LUDEN AUCTION ADMIN</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#FAF8F5">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/style.css?v=20261201">
+<link rel="stylesheet" href="css/admin.css?v=20261201">
+</head>
+<body class="admin-body">
+
+<header class="admin-head">
+  <div class="admin-wrap admin-head-inner">
+    <a class="brand" href="index.html" aria-label="루덴 옥션으로 이동">
+      <span class="brand-mark" aria-hidden="true">L</span>
+      <span class="brand-text"><b>LUDEN</b><i>AUCTION · ADMIN</i></span>
+    </a>
+    <div class="admin-head-actions">
+      <span class="admin-mode" id="modeLabel">—</span>
+      <button class="admin-btn" type="button" id="refreshBtn" hidden>새로고침</button>
+      <button class="admin-btn" type="button" id="pwBtn" hidden>비밀번호 변경</button>
+      <button class="admin-btn" type="button" id="logoutBtn" hidden>로그아웃</button>
+      <a class="admin-btn" href="index.html">사이트로</a>
+    </div>
+  </div>
+</header>
+
+<main class="admin-wrap admin-main">
+
+  <!-- 로그인 -->
+  <section class="admin-card" id="loginCard">
+    <p class="admin-eyebrow">Operator Only</p>
+    <h1 class="admin-h1">운영자 로그인</h1>
+    <p class="admin-lead">등록 매물 승인과 낙찰자 연락처 확인은 운영자만 할 수 있습니다.</p>
+    <form id="loginForm" class="admin-form" novalidate>
+      <label class="admin-field">
+        <span>운영자 비밀번호</span>
+        <input type="password" id="pwInput" autocomplete="current-password" placeholder="비밀번호" required>
+      </label>
+      <p class="admin-error" id="loginError" role="alert" hidden></p>
+      <button class="admin-btn admin-btn-primary" type="submit" id="loginBtn">로그인</button>
+    </form>
+    <p class="admin-note" id="modeNote"></p>
+  </section>
+
+  <!-- 스테이터스 -->
+  <section id="dash" hidden>
+    <div class="admin-stats">
+      <div><span>승인 대기</span><b id="stPending">0</b></div>
+      <div><span>진행 중</span><b id="stActive">0</b></div>
+      <div><span>마감</span><b id="stEnded">0</b></div>
+    </div>
+
+    <section class="admin-section">
+      <div class="admin-sec-head">
+        <h2>승인 대기 <span class="admin-count" id="cPending">0</span></h2>
+        <p>등록비 입금을 확인한 매물만 <b>승인</b>하세요. 승인하면 즉시 경매에 노출됩니다.</p>
+      </div>
+      <div class="admin-list" id="pendingList"></div>
+    </section>
+
+    <section class="admin-section">
+      <div class="admin-sec-head">
+        <h2>진행 중 <span class="admin-count" id="cActive">0</span></h2>
+        <p>입찰자 연락처는 <b>입찰 내역 보기</b>에서 확인할 수 있습니다.</p>
+      </div>
+      <div class="admin-list" id="activeList"></div>
+    </section>
+
+    <section class="admin-section">
+      <div class="admin-sec-head">
+        <h2>마감 <span class="admin-count" id="cEnded">0</span></h2>
+        <p>최고가 입찰자가 낙찰자입니다. 판매자·낙찰자 연락처로 거래를 연결해 주세요.</p>
+      </div>
+      <div class="admin-list" id="endedList"></div>
+    </section>
+  </section>
+
+</main>
+
+<!-- 상세(입찰 내역) 모달 -->
+<div class="admin-modal" id="lotModal" hidden>
+  <div class="admin-modal-back" data-close-lot></div>
+  <div class="admin-modal-panel">
+    <button class="admin-modal-x" type="button" data-close-lot aria-label="닫기">✕</button>
+    <div id="lotBody"></div>
+  </div>
+</div>
+
+<!-- 비밀번호 변경 모달 -->
+<div class="admin-modal" id="pwModal" hidden>
+  <div class="admin-modal-back" data-close-pw></div>
+  <div class="admin-modal-panel admin-modal-sm">
+    <button class="admin-modal-x" type="button" data-close-pw aria-label="닫기">✕</button>
+    <h2 class="admin-h2">운영자 비밀번호 변경</h2>
+    <form class="admin-form" id="pwForm" novalidate>
+      <label class="admin-field">
+        <span>현재 비밀번호</span>
+        <input type="password" id="pwOld" autocomplete="current-password" required>
+      </label>
+      <label class="admin-field">
+        <span>새 비밀번호 (8자 이상)</span>
+        <input type="password" id="pwNew" autocomplete="new-password" minlength="8" required>
+      </label>
+      <p class="admin-error" id="pwError" role="alert" hidden></p>
+      <button class="admin-btn admin-btn-primary" type="submit">변경하기</button>
+    </form>
+  </div>
+</div>
+
+<div class="admin-toast" id="adminToast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js?v=20261201"></script>
+<script src="js/db.js?v=20261201"></script>
+<script src="js/admin.js?v=20261201"></script>
+</body>
+</html>

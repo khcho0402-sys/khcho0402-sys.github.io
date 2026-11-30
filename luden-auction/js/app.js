@@ -1,10 +1,11 @@
 /* ============================================================
-   LUDEN AUCTION — 앱 로직
+   LUDEN AUCTION — 앱 로직 (app.js) v2
    ============================================================ */
 (function () {
   'use strict';
 
   var DB = window.LudenDB;
+  var CFG = DB.config;
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
@@ -19,15 +20,17 @@
 
   var state = {
     auctions: [],
-    bids: {},          // auctionId → [bid...]
+    bids: {},
     filter: 'all',
     activeLot: null,
     identity: loadIdentity(),
+    myBids: loadMyBids(),
     lastBidAt: 0,
-    timer: null
+    timer: null,
+    pollTimer: null
   };
 
-  /* ---------------- identity memory ---------------- */
+  /* ---------------- identity / my bids memory ---------------- */
   function loadIdentity() {
     try {
       var raw = localStorage.getItem('luden.identity');
@@ -38,6 +41,19 @@
   function saveIdentity(id) {
     state.identity = id;
     try { localStorage.setItem('luden.identity', JSON.stringify(id)); } catch (e) {}
+  }
+  function loadMyBids() {
+    try {
+      var raw = localStorage.getItem('luden.mybids');
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) { return []; }
+  }
+  function rememberMyBid(id) {
+    state.myBids = (state.myBids || []).concat([id]).slice(-40);
+    try { localStorage.setItem('luden.mybids', JSON.stringify(state.myBids)); } catch (e) {}
+  }
+  function isMine(b) {
+    return !!(b && (b.mine || (state.myBids || []).indexOf(b.id) !== -1));
   }
 
   /* ---------------- time ---------------- */
@@ -67,17 +83,13 @@
   /* ---------------- data helpers ---------------- */
   function bidsOf(id) { return state.bids[id] || []; }
 
-  function currentOf(a) {
-    var b = bidsOf(a.id);
-    return b.length ? b[b.length - 1].amount : a.startPrice;
-  }
-
   function decorate(a) {
     var bids = bidsOf(a.id);
+    var current = bids.length ? bids[bids.length - 1].amount : a.currentPrice;
     return Object.assign({}, a, {
-      bidCount: bids.length,
-      currentPrice: currentOf(a),
-      ended: remainMs(a.endAt) <= 0
+      bidCount: Math.max(a.bidCount || 0, bids.length),
+      currentPrice: current,
+      ended: new Date(a.endAt).getTime() <= Date.now()
     });
   }
 
@@ -103,9 +115,10 @@
   }
 
   /* ---------------- card rendering ---------------- */
-  function lotNoOf(id) {
+  function lotNoOf(a) {
+    if (a && a.lotNo) return pad(a.lotNo);
     for (var i = 0; i < state.auctions.length; i++) {
-      if (state.auctions[i].id === id) return pad(i + 1);
+      if (state.auctions[i].id === a.id) return pad(i + 1);
     }
     return '01';
   }
@@ -114,17 +127,18 @@
     var r = fmtRemain(remainMs(a.endAt));
     var urgent = !r.ended && remainMs(a.endAt) < 1000 * 60 * 60 * 3;
     return [
-      '<button class="card' + (r.ended ? ' is-ended' : '') + '" type="button" data-open-lot="' + a.id + '" aria-label="' + esc(a.brand + ' ' + a.name) + ' 상세 보기">',
+      '<button class="card' + (r.ended ? ' is-ended' : '') + '" type="button" data-open-lot="' + a.id + '" aria-label="' + esc(a.brand + ' ' + a.title) + ' 상세 보기">',
         '<div class="card-head">',
-          '<span class="lot-no"><span>LOT</span>' + lotNoOf(a.id) + '</span>',
+          '<span class="lot-no"><span>LOT</span>' + lotNoOf(a) + '</span>',
           '<span class="grade">등급 <b>' + esc(a.condition) + '</b></span>',
         '</div>',
         '<div class="card-media">',
-          '<img src="' + esc(a.image) + '" alt="' + esc(a.brand + ' ' + a.name) + ' 상품 사진" loading="lazy" width="1200" height="900">',
+          '<img src="' + esc(a.image || 'assets/item-01.jpg') + '" alt="' + esc(a.brand + ' ' + a.title) + ' 상품 사진" loading="lazy" width="1200" height="900">',
+          a.isDemo ? '<span class="demo-flag">예시</span>' : '',
         '</div>',
         '<div class="card-body">',
           '<p class="card-brand">' + esc(a.brand) + '</p>',
-          '<h3 class="card-name">' + esc(a.name) + '</h3>',
+          '<h3 class="card-name">' + esc(a.title) + '</h3>',
           '<div class="card-price-row">',
             '<div>',
               '<p class="card-price-label">' + (r.ended ? '낙찰가' : '현재 호가') + '</p>',
@@ -150,7 +164,7 @@
       return state.filter === 'all' || a.category === state.filter;
     });
     if (!list.length) {
-      grid.innerHTML = '<p class="history-empty">해당 카테고리에 진행 중인 경매가 없습니다.</p>';
+      grid.innerHTML = '<p class="history-empty">지금은 이 카테고리에 진행 중인 경매가 없습니다. 새 매물이 승인되면 바로 표시됩니다.</p>';
       return;
     }
     grid.innerHTML = list.map(cardHTML).join('');
@@ -159,25 +173,32 @@
   /* ---------------- hero board & stats ---------------- */
   function renderHero() {
     var list = state.auctions.map(decorate);
-    if (!list.length) return;
+    if (!list.length) {
+      $('#heroBoard').innerHTML = '<div class="board-skeleton">지금은 진행 중인 경매가 없습니다.<br>새 매물이 승인되면 이 자리에 표시됩니다.</div>';
+      $('#statLive').textContent = '0건';
+      $('#statBids').textContent = '0회';
+      $('#statTop').textContent = '0원';
+      $('#headLiveCount').textContent = '0';
+      return;
+    }
     var live = list.filter(function (a) { return !a.ended; });
     var featured = (live.length ? live : list).slice().sort(function (x, y) { return y.currentPrice - x.currentPrice; })[0];
     var r = fmtRemain(remainMs(featured.endAt));
 
     $('#heroBoard').innerHTML = [
       '<div class="board-img">',
-        '<img src="' + esc(featured.image) + '" alt="' + esc(featured.brand + ' ' + featured.name) + '" width="1200" height="900">',
+        '<img src="' + esc(featured.image || 'assets/item-01.jpg') + '" alt="' + esc(featured.brand + ' ' + featured.title) + '" width="1200" height="900">',
       '</div>',
       '<div class="board-body">',
         '<div class="board-eyebrow">',
-          '<span>Featured · Lot ' + lotNoOf(featured.id) + '</span>',
+          '<span>Featured · Lot ' + lotNoOf(featured) + '</span>',
           '<span class="board-live"><span class="live-dot"></span>' + (r.ended ? 'Closed' : 'Live') + '</span>',
         '</div>',
         '<p class="board-brand">' + esc(featured.brand) + '</p>',
-        '<p class="board-name">' + esc(featured.name) + '</p>',
+        '<p class="board-name">' + esc(featured.title) + '</p>',
         '<div class="board-meta">',
           '<div>',
-            '<p class="board-price-label">현재 호가</p>',
+            '<p class="board-price-label">' + (r.ended ? '낙찰가' : '현재 호가') + '</p>',
             '<p class="board-price">' + money(featured.currentPrice) + '<small>원</small></p>',
           '</div>',
           '<div class="board-clock">',
@@ -205,16 +226,16 @@
     var nodes = $$('[data-end]');
     var now = Date.now();
     nodes.forEach(function (el) {
-      var r = fmtRemain(new Date(el.getAttribute('data-end')).getTime() - now);
+      var end = new Date(el.getAttribute('data-end')).getTime();
+      var r = fmtRemain(end - now);
       if (el.textContent !== r.text) el.textContent = r.text;
       var clock = el.closest('.card-clock, .detail-clock');
-      if (clock) clock.classList.toggle('urgent', !r.ended && new Date(el.getAttribute('data-end')).getTime() - now < 1000 * 60 * 60 * 3);
+      if (clock) clock.classList.toggle('urgent', !r.ended && end - now < 1000 * 60 * 60 * 3);
     });
-    // 경매가 끝난 카드/보드가 있으면 상태 갱신 (1분에 한 번만)
     if (now - (tick._lastCheck || 0) > 60000) {
       tick._lastCheck = now;
       var anyEnded = state.auctions.some(function (a) { return remainMs(a.endAt) <= 0; });
-      if (anyEnded) { renderGrid(); }
+      if (anyEnded) renderGrid();
     }
   }
 
@@ -227,12 +248,13 @@
     var r = fmtRemain(remainMs(a.endAt));
     var range = DB.bidRange(a.currentPrice);
     var id = state.identity;
-    var contactValue = id.type === 'kakao' ? id.contact : id.contact;
+
     var history = bids.length
-      ? bids.map(function (b, i) {
+      ? bids.map(function (b) {
+          var mine = isMine(b);
           return [
-            '<li class="' + (b.mine ? 'is-mine' : '') + '">',
-              '<span class="history-who"><span class="dotmark"></span>' + esc(b.name) + (b.mine ? ' <span class="history-mine-tag">내 입찰</span>' : '') + '</span>',
+            '<li class="' + (mine ? 'is-mine' : '') + '">',
+              '<span class="history-who"><span class="dotmark"></span>' + esc(b.name) + (mine ? ' <span class="history-mine-tag">내 입찰</span>' : '') + '</span>',
               '<span class="history-amount">' + money(b.amount) + '원</span>',
               '<span class="history-time">' + timeAgo(b.createdAt) + '</span>',
             '</li>'
@@ -266,7 +288,7 @@
               '</label>',
               '<label class="field">',
                 '<span class="field-label" id="contactLabel">' + (id.type === 'kakao' ? '카카오톡 ID' : '휴대폰 번호') + ' <i>*</i></span>',
-                '<input type="' + (id.type === 'kakao' ? 'text' : 'tel') + '" id="bidContact" maxlength="20" placeholder="' + (id.type === 'kakao' ? 'kakao id' : '010-0000-0000') + '" value="' + esc(contactValue) + '" autocomplete="tel">',
+                '<input type="' + (id.type === 'kakao' ? 'text' : 'tel') + '" id="bidContact" maxlength="20" placeholder="' + (id.type === 'kakao' ? 'kakao id' : '010-0000-0000') + '" value="' + esc(id.contact) + '" autocomplete="tel">',
               '</label>',
               '<div class="contact-toggle" role="group" aria-label="연락 수단 선택">',
                 '<button type="button" data-contact="phone" class="' + (id.type !== 'kakao' ? 'is-on' : '') + '">휴대폰 번호</button>',
@@ -278,23 +300,27 @@
               '<span>루덴 옥션은 <b>개인 간 명품 경매 게시판 중개 서비스</b>이며, 정품 감정·에스크로·대금 결제를 대행하지 않습니다. 입찰은 취소할 수 없고, 낙찰 후 연락 두절 시 이용이 제한될 수 있음에 동의합니다.</span>',
             '</label>',
             '<button type="button" class="btn btn-gold btn-block btn-lg bid-submit" id="bidSubmit">' + money(range.min) + '원으로 입찰하기</button>',
-            '<p class="bid-foot">입찰 시 실명·연락처가 판매자에게 전달됩니다. 데모 환경에서는 이 브라우저에만 기록됩니다.</p>',
+            '<p class="bid-foot">입찰 시 실명·연락처가 판매자에게 전달되며, 공개 화면에는 마스킹되어 표시됩니다.</p>',
           '</div>'
         ].join('');
+
+    var badge = a.isDemo
+      ? '<span class="badge badge-demo">예시 매물 · 실제 거래 아님</span>'
+      : '<span class="badge badge-live">' + (r.ended ? '마감' : '진행 중') + '</span>';
 
     return [
       '<div class="detail-grid">',
         '<div class="detail-media">',
-          '<span class="badge badge-demo">데모 매물 · 실제 거래 아님</span>',
-          '<img src="' + esc(a.image) + '" alt="' + esc(a.brand + ' ' + a.name) + '">',
-          '<div class="detail-media-note">사진은 이미지 생성 AI로 만든 데모용 연출컷입니다.</div>',
+          badge,
+          '<img src="' + esc(a.image || 'assets/item-01.jpg') + '" alt="' + esc(a.brand + ' ' + a.title) + '">',
+          a.isDemo ? '<div class="detail-media-note">사이트 구조를 보여드리기 위한 예시 연출컷입니다.</div>' : '',
         '</div>',
         '<div class="detail-main">',
           '<div class="detail-head">',
-            '<p class="detail-lot">Lot ' + lotNoOf(a.id) + '</p>',
+            '<p class="detail-lot">Lot ' + lotNoOf(a) + '</p>',
             '<p class="board-brand">' + esc(a.brand) + '</p>',
-            '<h3 id="detailTitle">' + esc(a.name) + '</h3>',
-            '<p class="detail-sub">' + esc(a.sub || '') + ' · 판매자 ' + esc(a.seller || '루덴 옥션') + '</p>',
+            '<h3 id="detailTitle">' + esc(a.title) + '</h3>',
+            '<p class="detail-sub">' + esc(a.subtitle || '') + (a.subtitle ? ' · ' : '') + '판매자 ' + esc(a.sellerLabel || '루덴 옥션') + '</p>',
           '</div>',
           '<div class="detail-price-box">',
             '<div class="detail-price-top">',
@@ -315,10 +341,10 @@
           '</div>',
           '<dl class="detail-spec">',
             specRow('컨디션', esc(a.condition) + ' <span class="muted-2">' + esc(a.conditionNote || '') + '</span>'),
-            specRow('규격', esc(a.size || '—')),
+            specRow('규격', esc(a.sizeSpec || '—')),
             specRow('구매처', esc(a.purchase || '—')),
             specRow('영수증', a.receipt ? '있음' : '없음'),
-            specRow('개런티카드', a.warranty ? '있음' : '없음'),
+            specRow('개런티카드', a.guarantee ? '있음' : '없음'),
             specRow('구성품', esc(a.extras || '—')),
             specRow('거래 방식', esc(a.trade || '—')),
             specRow('마감', new Date(a.endAt).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })),
@@ -399,7 +425,6 @@
       });
     });
 
-    // 연락 수단 전환
     var contactType = state.identity.type || 'phone';
     $$('[data-contact]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -429,8 +454,8 @@
       if (v > range.max) return showError('현재가 ' + money(lot.currentPrice) + '원 기준 최대 입찰가는 ' + money(range.max) + '원(+10%)입니다. 한 번에 10%를 넘길 수 없습니다.');
       if (name.length < 2) return showError('실명을 2자 이상 입력해 주세요.');
       if (contactType === 'kakao') {
-        if (!/^[A-Za-z0-9._-]{4,20}$/.test(contact)) return showError('카카오톡 ID를 4~20자 영문·숫자로 입력해 주세요.');
-      } else if (!/^01[016789][0-9]{7,8}$/.test(contact.replace(/[^0-9]/g, ''))) {
+        if (!DB.isKakao(contact)) return showError('카카오톡 ID를 4~20자 영문·숫자로 입력해 주세요.');
+      } else if (!DB.isPhone(contact)) {
         return showError('휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)');
       }
       if (!agree) return showError('중개 서비스·거래 책임 안내에 동의해 주세요.');
@@ -439,7 +464,8 @@
       submit.textContent = '입찰 처리 중…';
       try {
         var bid = await DB.placeBid(a.id, { amount: v, name: name, contact: contact, contactType: contactType });
-        saveIdentity({ name: name, contact: '', type: contactType });
+        rememberMyBid(bid.id);
+        saveIdentity({ name: name, contact: contactType === 'phone' ? contact : '', type: contactType });
         state.lastBidAt = Date.now();
         await reloadAll();
         renderGrid();
@@ -493,6 +519,7 @@
   }
 
   /* ---------------- registration ---------------- */
+  var photoFile = null;
   var photoData = null;
   var photoName = '';
 
@@ -503,6 +530,30 @@
     var brandSelect = $('#regBrand');
     var brandCustomWrap = $('#regBrandCustomWrap');
     var brandCustom = $('#regBrandCustom');
+
+    // 등록비 안내 문구/링크
+    var feeNote = $('#feeAccount');
+    if (feeNote) {
+      feeNote.innerHTML = (CFG.FEE_ACCOUNT
+        ? '입금 계좌 : ' + esc(CFG.FEE_ACCOUNT)
+        : '입금 계좌 : ' + esc(CFG.FEE_ACCOUNT_NOTE));
+    }
+    var doneAccount = $('#doneAccount');
+    if (doneAccount) {
+      doneAccount.innerHTML = (CFG.FEE_ACCOUNT
+        ? '입금 계좌 : ' + esc(CFG.FEE_ACCOUNT)
+        : '등록비 입금 계좌는 접수 후 문자로 안내드립니다.') +
+        '<br>문의 : ' + esc(CFG.CONTACT_PHONE) + ' (문자 가능) · ' + esc(CFG.CONTACT_EMAIL);
+    }
+    var contactBox = $('#doneContact');
+    if (contactBox) {
+      var links = [];
+      links.push('<a class="done-link" href="sms:' + esc(CFG.CONTACT_PHONE.replace(/[^0-9+]/g, '')) + '">문자 보내기</a>');
+      links.push('<a class="done-link" href="mailto:' + esc(CFG.CONTACT_EMAIL) + '">메일 보내기</a>');
+      if (CFG.CONTACT_KAKAO) links.push('<a class="done-link" href="' + esc(CFG.CONTACT_KAKAO) + '" target="_blank" rel="noopener">카카오톡 문의</a>');
+      if (CFG.LITTLY_URL) links.push('<a class="done-link" href="' + esc(CFG.LITTLY_URL) + '" target="_blank" rel="noopener">카드 결제로 등록비 내기</a>');
+      contactBox.innerHTML = links.join('');
+    }
 
     brandSelect.addEventListener('change', function () {
       var isCustom = brandSelect.value === '__custom__';
@@ -515,7 +566,8 @@
       var file = photoInput.files && photoInput.files[0];
       if (!file) return;
       if (!/^image\//.test(file.type)) { regError('이미지 파일만 올릴 수 있습니다.'); return; }
-      if (file.size > 8 * 1024 * 1024) { regError('사진은 8MB 이하로 올려주세요.'); return; }
+      if (file.size > CFG.MAX_PHOTO_MB * 1024 * 1024) { regError('사진은 ' + CFG.MAX_PHOTO_MB + 'MB 이하로 올려주세요.'); return; }
+      photoFile = file;
       photoName = file.name;
       var reader = new FileReader();
       reader.onload = function (e) {
@@ -548,60 +600,64 @@
       regError('');
       var brand = $('#regBrand').value;
       if (brand === '__custom__') brand = ($('#regBrandCustom').value || '').trim();
-      var name = $('#regName').value.trim();
+      var title = $('#regName').value.trim();
+      var category = ($('#regCategory') && $('#regCategory').value) || 'bag';
       var grade = $('#regGrade').value;
       var start = Number(String($('#regStart').value).replace(/[^0-9]/g, '')) || 0;
       var payer = $('#regPayer').value.trim();
       var phone = $('#regPhone').value.replace(/[^0-9]/g, '');
       var agree = $('#regAgree').checked;
 
-      if (!photoData) return regError('상품 사진을 올려주세요.');
+      if (!photoFile) return regError('상품 사진을 올려주세요.');
       if (!brand) return regError('브랜드를 선택하거나 직접 입력해 주세요.');
-      if (name.length < 2) return regError('상품명을 입력해 주세요.');
+      if (title.length < 2) return regError('상품명을 입력해 주세요.');
       if (!grade) return regError('컨디션 등급을 선택해 주세요.');
       if (start < 10000) return regError('시작가는 10,000원 이상으로 입력해 주세요.');
       if (start > 500000000) return regError('시작가는 5억 원 이하로 입력해 주세요.');
       if (payer.length < 1) return regError('입금자명을 입력해 주세요.');
-      if (!/^01[016789][0-9]{7,8}$/.test(phone)) return regError('연락처를 정확히 입력해 주세요. (예: 010-1234-5678)');
+      if (!DB.isPhone(phone)) return regError('연락처를 정확히 입력해 주세요. (예: 010-1234-5678)');
       if (!agree) return regError('중개 서비스·거래 책임 안내에 동의해 주세요.');
 
       var btn = $('#regSubmit');
       btn.disabled = true;
-      btn.textContent = '신청 접수 중…';
+      btn.textContent = '사진 업로드 중…';
+
       var payload = {
         brand: brand,
-        name: name,
-        size: $('#regSize').value.trim(),
+        title: title,
+        category: category,
+        sizeSpec: $('#regSize').value.trim(),
         condition: grade,
         purchase: $('#regStore').value.trim(),
         receipt: $('#regReceipt').value === '있음',
-        warranty: $('#regWarranty').value === '있음',
+        guarantee: $('#regWarranty').value === '있음',
         trade: $('#regTrade').value,
         startPrice: start,
         durationHours: Number($('#regDuration').value),
         desc: $('#regDesc').value.trim(),
-        photoName: photoName,
-        payer: payer,
-        contact: $('#regPhone').value,
-        fee: 2000
+        sellerName: payer,
+        sellerContact: $('#regPhone').value
       };
+
       try {
-        var saved = await DB.createListing(payload);
+        payload.imageUrl = await DB.uploadPhoto(photoFile);
+        btn.textContent = '접수 중…';
+        var saved = await DB.submitListing(payload);
         renderDone(payload, saved);
         $('#regFormView').hidden = true;
         $('#regDoneView').hidden = false;
         $('#registerModal .modal-panel').scrollTop = 0;
         form.reset();
         $('#regBrandCustomWrap').hidden = true;
-        photoData = null; photoName = '';
+        photoFile = null; photoData = null; photoName = '';
         $('#uploadPreview').hidden = true;
         $('#uploadEmpty').hidden = false;
-        toast('등록 신청이 접수되었습니다.');
+        toast('등록 접수가 완료되었습니다.');
       } catch (err) {
         regError((err && err.message) || '신청 접수에 실패했습니다. 잠시 후 다시 시도해 주세요.');
       } finally {
         btn.disabled = false;
-        btn.textContent = '등록 신청하기 · 2,000원';
+        btn.textContent = '등록 신청하기 · ' + money(CFG.FEE_KRW) + '원';
       }
     });
 
@@ -614,20 +670,17 @@
   }
 
   function renderDone(payload, saved) {
-    var now = new Date();
-    var stamp = String(now.getFullYear()).slice(2) + pad(now.getMonth() + 1) + pad(now.getDate());
-    var tail = saved && saved.id ? String(saved.id).replace(/[^a-zA-Z0-9]/g, '').slice(-4).toUpperCase() : '0000';
     var rows = [
       ['브랜드', payload.brand],
-      ['상품명', payload.name],
+      ['상품명', payload.title],
       ['컨디션', payload.condition + ' 등급'],
       ['시작가', money(payload.startPrice) + '원'],
       ['경매 기간', payload.durationHours + '시간'],
       ['거래 방식', payload.trade],
-      ['입금자명', payload.payer],
-      ['연락처', payload.contact],
-      ['등록비', '2,000원 (오픈 특가)'],
-      ['접수번호', 'LA-' + stamp + '-' + tail]
+      ['입금자명', payload.sellerName],
+      ['연락처', payload.sellerContact],
+      ['등록비', money(CFG.FEE_KRW) + '원 (오픈 특가)'],
+      ['접수번호', (saved && saved.receipt_no) || '—']
     ];
     $('#regReceiptBox').innerHTML = rows.map(function (r) {
       return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>';
@@ -704,7 +757,7 @@
       $('#siteHead').classList.toggle('is-scrolled', window.scrollY > 8);
     }, { passive: true });
 
-    // 다른 탭에서 입찰이 들어오면 반영 (등록 신청·초기화 알림에는 반응하지 않음)
+    // 다른 탭/기기에서 입찰이 들어오면 반영
     DB.subscribe(async function (msg) {
       if (msg && (msg.type === 'listing' || msg.type === 'reset')) return;
       if (state.lastBidAt && Date.now() - state.lastBidAt < 4000) return;
@@ -713,9 +766,29 @@
       renderHero();
       var detail = $('#detailModal');
       var register = $('#registerModal');
-      if (state.activeLot && detail && !detail.hidden && register && register.hidden) {
+      if (state.activeLot && detail && !detail.hidden && (!register || register.hidden)) {
         openDetail(state.activeLot);
       }
+    });
+  }
+
+  /* ---------------- auto refresh (Supabase 모드) ---------------- */
+  function startPolling() {
+    if (!DB.isSupabase) return;
+    var busy = false;
+    state.pollTimer = setInterval(async function () {
+      if (document.hidden || busy) return;
+      if ($$('.modal:not([hidden])').length) return; // 입력 중 모달은 건드리지 않음
+      busy = true;
+      try {
+        await reloadAll();
+        renderGrid();
+        renderHero();
+      } catch (e) { /* 조용히 무시 */ }
+      busy = false;
+    }, Math.max(8000, Number(CFG.REFRESH_MS) || 15000));
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) { reloadAll().then(function () { renderGrid(); renderHero(); }).catch(function () {}); }
     });
   }
 
@@ -730,14 +803,15 @@
       state.timer = setInterval(tick, 1000);
       bindGlobal();
       bindRegister();
+      startPolling();
       var params = new URLSearchParams(location.search);
       var lotParam = params.get('lot');
       if (lotParam) openDetail(lotParam);
       if (params.get('sell') === '1') openRegister();
       if (DB.isSupabase) {
-        console.info('[LUDEN] Supabase 실시간 DB 모드로 동작 중입니다.');
+        console.info('[LUDEN] Supabase 모드로 동작 중입니다.');
       } else {
-        console.info('[LUDEN] LocalStorage 데모 모드입니다. db.js의 SUPABASE_URL/KEY를 채우면 DB로 전환됩니다.');
+        console.info('[LUDEN] 데모(LocalStorage) 모드입니다. js/config.js에 SUPABASE_URL/KEY를 채우면 DB로 전환됩니다.');
       }
     } catch (err) {
       console.error(err);
@@ -748,7 +822,6 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  // 디버그/테스트용 (콘솔에서 LudenApp.resetDemo())
   window.LudenApp = {
     state: state,
     resetDemo: async function () { await DB.resetDemo(); await reloadAll(); renderGrid(); renderHero(); },

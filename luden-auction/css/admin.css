@@ -1,0 +1,81 @@
+/* LUDEN AUCTION — 운영자 페이지 스타일 */
+.admin-body{background:var(--bg,#FAF8F5);color:var(--ink,#18181B);padding-bottom:60px}
+.admin-wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.admin-head{border-bottom:1px solid var(--line,#E6E1D8);background:#fff;position:sticky;top:0;z-index:20}
+.admin-head-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+.admin-head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.admin-mode{font-size:12.5px;font-weight:700;letter-spacing:.03em;color:var(--muted,#6B6660);
+  border:1px solid var(--line-strong,#D8D2C7);padding:4px 9px;background:var(--bg,#FAF8F5)}
+.admin-btn{
+  font:inherit;font-size:13.5px;font-weight:700;color:var(--ink,#18181B);text-decoration:none;
+  border:1px solid var(--line-strong,#D8D2C7);background:#fff;padding:8px 13px;cursor:pointer;
+  transition:border-color .15s,color .15s,background .15s;
+}
+.admin-btn:hover{border-color:var(--gold,#A6834B);color:var(--gold,#A6834B)}
+.admin-btn[disabled]{opacity:.5;cursor:default}
+.admin-btn-primary{background:var(--ink,#18181B);color:#fff;border-color:var(--ink,#18181B)}
+.admin-btn-primary:hover{background:#000;color:#fff}
+.admin-btn-danger:hover{border-color:#B4453C;color:#B4453C}
+.admin-btn-sm{font-size:12.5px;padding:6px 10px}
+.admin-main{padding-top:30px}
+.admin-card{border:1px solid var(--line,#E6E1D8);background:#fff;padding:28px 26px;max-width:520px;margin:40px auto}
+.admin-eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold,#A6834B)}
+.admin-h1{font-size:24px;font-weight:800;letter-spacing:-.02em;margin-top:8px}
+.admin-h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.admin-lead{font-size:14.5px;color:var(--muted,#6B6660);margin-top:10px;line-height:1.7}
+.admin-form{margin-top:18px;display:grid;gap:14px}
+.admin-field{display:grid;gap:7px}
+.admin-field > span{font-size:13px;font-weight:700;color:var(--muted,#6B6660)}
+.admin-field input{
+  font:inherit;font-size:15px;padding:12px 13px;border:1px solid var(--line-strong,#D8D2C7);background:var(--bg,#FAF8F5);
+}
+.admin-field input:focus{outline:none;border-color:var(--gold,#A6834B);background:#fff}
+.admin-error{font-size:13.5px;font-weight:600;color:#B4453C;background:#FDF2F1;border:1px solid #F1D3D0;padding:10px 12px}
+.admin-note{font-size:13px;color:var(--muted,#6B6660);margin-top:16px;line-height:1.7}
+.admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0 26px}
+.admin-stats > div{border:1px solid var(--line,#E6E1D8);background:#fff;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.admin-stats span{font-size:12.5px;font-weight:700;color:var(--muted,#6B6660);letter-spacing:.02em}
+.admin-stats b{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.admin-section{margin-top:30px}
+.admin-sec-head{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.admin-sec-head h2{font-size:18px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.admin-count{font-size:12.5px;font-weight:800;color:var(--gold,#A6834B);border:1px solid var(--line-strong,#D8D2C7);padding:2px 8px;background:#fff}
+.admin-sec-head p{font-size:13px;color:var(--muted,#6B6660)}
+.admin-list{display:grid;gap:10px}
+.admin-empty{font-size:14px;color:var(--muted,#6B6660);border:1px dashed var(--line-strong,#D8D2C7);padding:20px;text-align:center;background:#fff}
+.admin-row{border:1px solid var(--line,#E6E1D8);background:#fff;padding:14px;display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start}
+.admin-row-thumb{width:96px;height:96px;object-fit:cover;border:1px solid var(--line,#E6E1D8);background:var(--bg,#FAF8F5)}
+.admin-row-body{min-width:0}
+.admin-row-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.admin-tag{font-size:11.5px;font-weight:800;letter-spacing:.05em;color:var(--muted,#6B6660);border:1px solid var(--line-strong,#D8D2C7);padding:2px 7px}
+.admin-tag-demo{color:#8A6A2F;border-color:#E3D3AE;background:#FBF5E7}
+.admin-row-title{font-size:15.5px;font-weight:800;letter-spacing:-.01em;margin-top:6px;line-height:1.4}
+.admin-row-brand{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2,#8C877F)}
+.admin-row-meta{font-size:13px;color:var(--muted,#6B6660);margin-top:7px;line-height:1.75}
+.admin-row-meta b{color:var(--ink,#18181B);font-weight:700}
+.admin-row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.admin-winner{margin-top:8px;font-size:13px;color:var(--ink,#18181B);background:var(--bg,#FAF8F5);border:1px solid var(--line,#E6E1D8);padding:9px 11px;LINE-height:1.7}
+.admin-modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px}
+.admin-modal-back{position:absolute;inset:0;background:rgba(24,24,27,.42)}
+.admin-modal-panel{position:relative;background:#fff;border:1px solid var(--line,#E6E1D8);max-width:760px;width:100%;max-height:86vh;overflow:auto;padding:24px}
+.admin-modal-sm{max-width:420px}
+.admin-modal-x{position:absolute;top:10px;right:12px;background:none;border:0;font-size:18px;cursor:pointer;color:var(--muted,#6B6660)}
+.admin-lot-head{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:start}
+.admin-lot-head img{width:150px;height:150px;object-fit:cover;border:1px solid var(--line,#E6E1D8)}
+.admin-kv{display:grid;gap:4px;font-size:13.5px;color:var(--muted,#6B6660)}
+.admin-kv b{color:var(--ink,#18181B)}
+.admin-bid-table{width:100%;border-collapse:collapse;margin-top:16px;font-size:13px}
+.admin-bid-table th,.admin-bid-table td{border-bottom:1px solid var(--line,#E6E1D8);padding:8px 6px;text-align:left}
+.admin-bid-table th{font-size:12px;color:var(--muted,#6B6660);font-weight:800;letter-spacing:.03em}
+.admin-bid-table td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.admin-toast{
+  position:fixed;left:50%;bottom:28px;transform:translateX(-50%);
+  background:#18181B;color:#fff;font-size:14px;font-weight:600;padding:12px 20px;z-index:60;
+}
+@media (max-width:620px){
+  .admin-stats{grid-template-columns:1fr}
+  .admin-row{grid-template-columns:72px 1fr}
+  .admin-row-thumb{width:72px;height:72px}
+  .admin-lot-head{grid-template-columns:1fr}
+  .admin-lot-head img{width:100%;height:auto;aspect-ratio:4/3}
+}

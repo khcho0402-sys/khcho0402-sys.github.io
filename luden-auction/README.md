@@ -1,55 +1,62 @@
-# 💎 루덴 옥션 LUDEN AUCTION
+# 루덴 옥션 LUDEN AUCTION
 
-개인 간 명품 경매를 중개하는 게시판 서비스의 MVP 웹사이트입니다.
+개인 간 명품 경매를 중개하는 게시판입니다. 1%~10% 상한 입찰, 실명·연락처 인증, 판매 등록(오픈 특가 2,000원) 후 운영자 승인으로 노출됩니다.
 
-- 배포: khcho0402-sys/khcho0402-sys.github.io 저장소의 `luden-auction/` 폴더 (GitHub Pages, main / root)
-- 주소: https://khcho0402-sys.github.io/luden-auction/
-- 문의: 010-4404-7637 · khcho0402@gmail.com
-- 사업자: 루덴 | 대표 조규희 | 사업자등록번호 219-06-13931 | 경기도 오산시 내삼미로 65, 101동 2001호
+- 사이트: https://khcho0402-sys.github.io/luden-auction/
+- 운영자: https://khcho0402-sys.github.io/luden-auction/admin.html (비밀번호 보호)
 
-## 구성
+## 구조
 
-| 경로 | 설명 |
+| 경로 | 역할 |
 | --- | --- |
-| `index.html` | 메인(히어로 · 경매 목록 · 이용 안내 · 유의사항 · 판매 등록 모달) |
-| `css/style.css` | 아이보리 갤러리 + 차콜 + 샴페인 브론즈 디자인(밝은 경매 하우스 톤), 모바일/PC 반응형 |
-| `js/data.js` | 데모 매물 6건 시드 데이터 (가방 3 · 시계 1 · 의류·아우터 2) |
-| `js/db.js` | 데이터 계층 — LocalStorage ↔ Supabase 전환 어댑터 |
-| `js/app.js` | 목록·상세·실시간 카운트다운·입찰 검증·판매 등록 |
-| `supabase/schema.sql` | Supabase 테이블·RLS·입찰 검증 함수 |
-| `assets/` | 매물 이미지(AI 생성 데모컷 · 1200×900 화이트 스튜디오컷 `item-01~06.jpg`), OG 이미지, 파비콘 |
+| `index.html` | 경매 목록·입찰·판매 등록 (정적 페이지) |
+| `admin.html` + `js/admin.js` | 운영자 페이지 — 승인 대기/진행 중/마감, 연락처 확인 |
+| `js/config.js` | **운영 설정** — Supabase URL·anon 키, 등록비 안내, 문의 채널 |
+| `js/db.js` | 데이터 계층 — Supabase 실DB ↔ LocalStorage 데모 자동 전환 |
+| `js/data.js` | 데모 시드(LocalStorage 모드 전용) |
+| `js/app.js` | 화면 로직 |
+| `supabase/schema.sql` | 테이블·공개 뷰·RLS·RPC·Storage 버킷 |
+| `supabase/seed.sql` | 예시 매물 LOT 01~06 + 입찰 내역 |
 
-## 핵심 동작
+## Supabase
 
-1. **입찰 상한** — 현재 최고가 대비 최소 +1%, 최대 +10%만 허용. 프론트에서 1차 검증하고,
-   Supabase 모드에서는 `luden_place_bid()`가 서버에서 한 번 더 강제합니다. (+5% · +10% 퀵 버튼)
-2. **실명 + 연락처 인증** — 실명과 휴대폰 번호 또는 카카오톡 ID를 받고, 연락처는 마스킹해서 저장·표시합니다.
-3. **즉시 반영** — 입찰하면 현재가·입찰 수·히스토리가 바로 갱신되고 LocalStorage에 남습니다.
-4. **판매 등록** — 사진 미리보기, 브랜드/상품명/규격/등급/구매처/영수증/거래방식/시작가/기간(24·48·72h),
-   등록비 2,000원 안내와 입금자명·연락처를 받아 "입금 확인 후 즉시 경매 노출"로 접수됩니다.
-5. **면책 고지** — 푸터·입찰 폼·등록 폼 모두에 게시판 중개 서비스이며 정품 감정·에스크로·대금 결제를
-   대행하지 않는다는 문구를 명시합니다.
-6. **브랜드 라인업** — 판매 등록 브랜드 선택은 하이엔드 스트릿(스톤 아일랜드 · C.P. 컴퍼니 · 몽클레르 ·
-   크롬하츠 · 메종 마지엘라 · 톰브라운 · 발렌시아가 · 아미 · 메종 키츠네), 가방·명품(샤넬 · 루이비통 ·
-   에르메스 · 구찌 · 프라다 · 디올 · 보테가 베네타), 시계·주얼리(롤렉스 · 까르뜨에 · 오메가) 그룹과
-   `기타 브랜드(직접 입력)`으로 나뉩니다. 목록 탭은 전체 / 의류·아우터 / 가방 / 시계·잡화입니다.
+- 프로젝트: `luden-auction` (리전 ap-northeast-2 / Seoul, Free 플랜)
+- 프로젝트 ref: `kztqzrzudxqayiuaskvq`
+- 연결 정보는 `js/config.js`의 `SUPABASE_URL` / `SUPABASE_KEY`(anon public 키)에 있습니다.
+  anon 키는 공개되어도 되는 키이며, 실제 보호는 RLS·RPC로 합니다. **service_role 키는 절대 프론트엔드에 넣지 마세요.**
 
-## Supabase 전환 방법
+### 개인정보 노출 방지
 
-1. Supabase 프로젝트 생성 → SQL Editor에서 `supabase/schema.sql` 실행
-2. `js/db.js` 상단의 `SUPABASE_URL`, `SUPABASE_KEY`(anon public) 값 입력
-3. 커밋·푸시 → 자동으로 실시간 DB 모드로 전환 (Realtime은 `luden_bids` 테이블 구독)
+- 원본 테이블 `auctions`, `bids`는 anon/authenticated 권한이 회수되어 API로 직접 조회할 수 없습니다.
+- 공개 조회는 뷰 두 개로만 이루어집니다.
+  - `auctions_public` — `status in ('active','ended')`만, `seller_name`·`seller_contact` 제외(판매자는 마스킹)
+  - `bids_public` — 입찰자 이름 마스킹 + 마스킹 연락처만
+- 입찰은 `place_bid` RPC로만 기록되며, 서버에서 현재가 +1%~+10%·마감 전·실명/연락처 형식을 강제합니다.
+- 판매 등록은 `submit_listing` RPC로만 `pending` 상태로 저장됩니다.
+- 실시간 구독(Realtime)은 원본 행 전체를 전송해 연락처가 새므로 사용하지 않고, 15초 자동 갱신으로 대체했습니다.
 
-> `service_role` 키는 절대 프론트엔드에 넣지 마세요. 입찰 검증은 `luden_place_bid` RPC에서 처리합니다.
+### 관리자 처리 순서
 
-## 운영 전에 채워야 할 값
+1. 판매자가 등록 → 사진은 Storage `auction-images`에 업로드, 매물은 `pending`으로 저장, 접수번호 발급
+2. 운영자가 접수번호·입금자명을 확인하고 등록비 2,000원 입금 확인 (계좌는 문자로 개별 안내)
+3. `admin.html`에서 **승인하고 노출** → `active`로 바뀌고 마감 시각이 승인 시점 + 경매 기간으로 설정
+4. 마감 후 `admin.html` 마감 목록에서 낙찰자(최고가) 연락처 확인 → 판매자와 연결
+5. 예시 매물은 `admin.html`에서 삭제하거나 `+24시간 연장`으로 유지
 
-- `js/db.js` — Supabase URL/KEY (선택)
-- 판매 등록비 입금 계좌 또는 리틀리 결제 링크 — `index.html`의 `#feeAccount` 문구 교체
-- 실제 매물로 교체할 때 `js/data.js` 대신 Supabase 테이블 사용
+### 스키마 변경·복구
+
+`supabase/schema.sql`은 여러 번 실행해도 안전한 형태(if not exists / create or replace)입니다.
+`seed.sql`은 매물·입찰이 이미 있으면 건너뜁니다.
+
+## 운영 설정 (`js/config.js`)
+
+- `FEE_KRW` — 등록비 (기본 2,000원)
+- `FEE_ACCOUNT` — 입금 계좌. 비워두면 "접수 확인 후 문자로 계좌 안내" 문구가 노출됩니다.
+- `FEE_ACCOUNT_NOTE` — 계좌 미설정 시 안내 문구
+- `CONTACT_PHONE` / `CONTACT_EMAIL` / `CONTACT_KAKAO` / `CONTACT_INSTAGRAM` — 접수 완료 화면의 문의 버튼
+- `LITTLY_URL` — 등록비 카드결제 상품(리틀리) 주소가 있으면 "카드 결제" 버튼이 추가됩니다.
+- `REFRESH_MS` — 목록 자동 갱신 주기(기본 15초)
 
 ## 면책
 
-루덴 옥션은 개인 간 명품 경매 게시판 중개 서비스이며, 정품 감정·에스크로·대금 결제를 대행하지 않습니다.
-모든 거래의 정품 여부 및 거래 책임은 판매자와 구매자 당사자에게 있습니다.
-현재 사이트의 매물·입찰 내역·이미지는 데모용입니다.
+루덴 옥션은 개인 간 명품 경매 **게시판 중개 서비스**이며, 정품 감정·에스크로·대금 결제를 대행하지 않습니다. 모든 거래의 정품 여부 및 거래 책임은 판매자와 구매자 당사자에게 있습니다.
