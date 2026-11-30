@@ -186,7 +186,7 @@
         '</div>',
       '</div>',
       '<div class="board-foot">',
-        '<span>입찰 <b>' + featured.bidCount + '</b>회 · ' + esc(featured.condition) + '등급</span>',
+        '<span>입찰 <b>' + featured.bidCount + '</b>회 · ' + esc(featured.condition) + ' 등급</span>',
         '<a class="board-cta" href="#auctions" data-open-lot="' + featured.id + '">상세 보기 →</a>',
       '</div>'
     ].join('');
