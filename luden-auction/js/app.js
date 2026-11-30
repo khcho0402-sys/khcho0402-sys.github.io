@@ -23,6 +23,7 @@
     filter: 'all',
     activeLot: null,
     identity: loadIdentity(),
+    lastBidAt: 0,
     timer: null
   };
 
@@ -346,6 +347,9 @@
     $('#detailBody').innerHTML = detailHTML(a, opts);
     openModal('#detailModal');
     bindBidForm(a);
+    if (location.search.indexOf('lot=') === -1) {
+      try { history.replaceState(null, '', location.pathname + '?lot=' + encodeURIComponent(id)); } catch (e) {}
+    }
   }
 
   function bindBidForm(a) {
@@ -354,12 +358,6 @@
     var submit = $('#bidSubmit');
     if (!amount || !submit) return;
 
-    function setAmount(v) {
-      amount.value = money(v);
-      amount.dataset.raw = String(v);
-      var minNow = DB.bidRange(currentOf(lotById(a.id))).min;
-      updateSubmitLabel();
-    }
     function parseAmount() {
       return Number(String(amount.value || '').replace(/[^0-9]/g, '')) || 0;
     }
@@ -436,6 +434,7 @@
       try {
         var bid = await DB.placeBid(a.id, { amount: v, name: name, contact: contact, contactType: contactType });
         saveIdentity({ name: name, contact: '', type: contactType });
+        state.lastBidAt = Date.now();
         await reloadAll();
         renderGrid();
         renderHero();
@@ -472,6 +471,10 @@
     var m = typeof sel === 'string' ? $(sel) : sel;
     if (!m || m.hidden) return;
     m.hidden = true;
+    if (m.id === 'detailModal') {
+      state.activeLot = null;
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    }
     if (!$$('.modal:not([hidden])').length) document.body.classList.remove('modal-open');
     if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
   }
@@ -593,6 +596,9 @@
   }
 
   function renderDone(payload, saved) {
+    var now = new Date();
+    var stamp = String(now.getFullYear()).slice(2) + pad(now.getMonth() + 1) + pad(now.getDate());
+    var tail = saved && saved.id ? String(saved.id).replace(/[^a-zA-Z0-9]/g, '').slice(-4).toUpperCase() : '0000';
     var rows = [
       ['브랜드', payload.brand],
       ['상품명', payload.name],
@@ -603,7 +609,7 @@
       ['입금자명', payload.payer],
       ['연락처', payload.contact],
       ['등록비', '2,000원 (오픈 특가)'],
-      ['접수번호', (saved && saved.id ? String(saved.id).slice(0, 14).toUpperCase() : '—')]
+      ['접수번호', 'LA-' + stamp + '-' + tail]
     ];
     $('#regReceiptBox').innerHTML = rows.map(function (r) {
       return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>';
@@ -680,12 +686,18 @@
       $('#siteHead').classList.toggle('is-scrolled', window.scrollY > 8);
     }, { passive: true });
 
-    // 다른 탭에서 입찰이 들어오면 반영
-    DB.subscribe(async function () {
+    // 다른 탭에서 입찰이 들어오면 반영 (등록 신청·초기화 알림에는 반응하지 않음)
+    DB.subscribe(async function (msg) {
+      if (msg && (msg.type === 'listing' || msg.type === 'reset')) return;
+      if (state.lastBidAt && Date.now() - state.lastBidAt < 4000) return;
       await reloadAll();
       renderGrid();
       renderHero();
-      if (state.activeLot) openDetail(state.activeLot);
+      var detail = $('#detailModal');
+      var register = $('#registerModal');
+      if (state.activeLot && detail && !detail.hidden && register && register.hidden) {
+        openDetail(state.activeLot);
+      }
     });
   }
 
@@ -700,6 +712,8 @@
       state.timer = setInterval(tick, 1000);
       bindGlobal();
       bindRegister();
+      var lotParam = new URLSearchParams(location.search).get('lot');
+      if (lotParam) openDetail(lotParam);
       if (DB.isSupabase) {
         console.info('[LUDEN] Supabase 실시간 DB 모드로 동작 중입니다.');
       } else {

@@ -27,6 +27,7 @@
 }
 
 *,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{
   margin:0;
@@ -518,6 +519,10 @@ s{color:var(--muted-2)}
 .detail-grid{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:34px}
 .detail-media{position:relative;border-radius:14px;overflow:hidden;background:#0d1420;align-self:start}
 .detail-media img{width:100%;aspect-ratio:4/3.2;object-fit:cover}
+.detail-media::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(8,11,18,.30) 0%,transparent 22%,transparent 68%,rgba(8,11,18,.78) 100%);
+}
 .detail-media .badge{position:absolute;top:12px;left:12px}
 .detail-media-note{
   position:absolute;bottom:12px;left:12px;right:12px;font-size:10px;color:rgba(237,231,218,.72);
@@ -547,16 +552,15 @@ s{color:var(--muted-2)}
 }
 .detail-sub-line b{color:var(--text);font-weight:500}
 .detail-spec{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;
+  display:grid;grid-template-columns:minmax(0,1fr);gap:0;
   margin-top:18px;border-top:1px solid var(--line-soft);
 }
 .detail-spec div{
-  display:flex;justify-content:space-between;gap:10px;
-  padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:12px;
+  display:flex;justify-content:space-between;align-items:baseline;gap:18px;
+  padding:8px 0;border-bottom:1px solid var(--line-soft);font-size:12px;
 }
-.detail-spec dt{color:var(--muted-2);flex:none}
-.detail-spec dd{color:#DCD6C9;text-align:right;margin:0}
-.detail-spec div:nth-child(odd){padding-right:16px}
+.detail-spec dt{color:var(--muted-2);flex:none;letter-spacing:.02em}
+.detail-spec dd{color:#DCD6C9;text-align:right;margin:0;line-height:1.6}
 .detail-desc{font-size:12.5px;color:var(--muted);line-height:1.85;margin-top:16px}
 
 /* bid form */
@@ -770,7 +774,6 @@ s{color:var(--muted-2)}
   .foot-top{gap:22px}
   .foot-contact{text-align:left;flex-direction:row;gap:16px}
   .detail-spec{grid-template-columns:1fr}
-  .detail-spec div:nth-child(odd){padding-right:0}
   .modal{padding:10px}
   .modal-panel{max-height:94vh;border-radius:16px}
   .modal-body{padding:48px 20px 28px}

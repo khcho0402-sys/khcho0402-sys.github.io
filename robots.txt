@@ -5,6 +5,7 @@ User-agent: Yeti
 Allow: /
 
 Sitemap: https://khcho0402-sys.github.io/luden-shop/sitemap.xml
+Sitemap: https://khcho0402-sys.github.io/luden-auction/sitemap.xml
 Sitemap: https://khcho0402-sys.github.io/luden-marketing/sitemap.xml
 
 naver-site-verification: naverd949a83e997119f3ff61b3c0abb0ae69.html
