@@ -89,6 +89,10 @@
     return fmtRemain(remainMs(a.endAt));
   }
 
+  function endAttr(a) {
+    return (a.ended || a.status === 'ended') ? '' : ' data-end="' + a.endAt + '"';
+  }
+
   function decorate(a) {
     var bids = bidsOf(a.id);
     var current = bids.length ? bids[bids.length - 1].amount : a.currentPrice;
@@ -152,7 +156,7 @@
             '</div>',
             '<div class="card-clock' + (urgent ? ' urgent' : '') + '">',
               '<p class="clock-label">남은 시간</p>',
-              '<span class="t" data-end="' + a.endAt + '">' + r.text + '</span>',
+              '<span class="t"' + endAttr(a) + '>' + r.text + '</span>',
             '</div>',
           '</div>',
         '</div>',
@@ -209,7 +213,7 @@
           '</div>',
           '<div class="board-clock">',
             '<p class="clock-label">남은 시간</p>',
-            '<p class="clock-val" data-end="' + featured.endAt + '">' + r.text + '</p>',
+            '<p class="clock-val"' + endAttr(featured) + '>' + r.text + '</p>',
           '</div>',
         '</div>',
         '<div class="board-foot">',
@@ -336,7 +340,7 @@
               '</div>',
               '<div class="detail-clock' + (!r.ended && remainMs(a.endAt) < 10800000 ? ' urgent' : '') + '">',
                 '<p class="clock-label">남은 시간</p>',
-                '<p class="clock-val" data-end="' + a.endAt + '">' + r.text + '</p>',
+                '<p class="clock-val"' + endAttr(a) + '>' + r.text + '</p>',
               '</div>',
             '</div>',
             '<div class="detail-sub-line">',
