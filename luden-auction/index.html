@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>루덴 옥션 LUDEN AUCTION | 명품 중개 경매 · 보증금 없는 실명 입찰</title>
-<meta name="description" content="루덴 옥션은 개인 간 명품 경매를 중개하는 게시판입니다. 샤넬·보테가·루이비통 등 진행 중인 경매의 현재가와 남은 시간을 실시간으로 확인하고, 실명·연락처 인증만으로 현재가 대비 1%~10% 범위에서 입찰하세요. 판매 등록 오픈 특가 2,000원.">
+<title>루덴 옥션 LUDEN AUCTION | 명품 중개 경매 · 실명 입찰</title>
+<meta name="description" content="루덴 옥션은 개인 간 명품 경매를 중개하는 게시판입니다. 샤넬·보테가·루이비통 등 진행 중인 경매의 현재 호가와 남은 시간을 실시간으로 확인하고, 실명·연락처 인증만으로 현재가 대비 1%~10% 범위에서 입찰하세요. 판매 등록 오픈 특가 2,000원.">
 <meta name="keywords" content="루덴 옥션, 명품 경매, 명품 중고 경매, 개인 간 명품 거래, 샤넬 경매, 보테가 경매, 루이비통 경매, 명품 입찰, 판매 등록, 경매 게시판">
 <meta name="author" content="루덴">
-<meta name="theme-color" content="#080B12">
+<meta name="theme-color" content="#FAF8F5">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://khcho0402-sys.github.io/luden-auction/">
 <meta property="og:type" content="website">
@@ -28,8 +28,8 @@
 <link rel="apple-touch-icon" href="assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261130e">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261130g">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -47,9 +47,9 @@
     "email": "khcho0402@gmail.com",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "남산로 41, 풀하우스 201호",
-      "addressLocality": "아산시",
-      "addressRegion": "충청남도",
+      "streetAddress": "내삼미로 65, 101동 2001호",
+      "addressLocality": "오산시",
+      "addressRegion": "경기도",
       "addressCountry": "KR"
     }
   }
@@ -66,14 +66,14 @@
       <span class="brand-text"><b>LUDEN</b><i>AUCTION</i></span>
     </a>
     <nav class="nav" aria-label="주요 메뉴">
-      <a href="#auctions">진행 중 경매</a>
+      <a href="#auctions">경매 출품작</a>
       <a href="#how">이용 안내</a>
       <a href="#notice">유의사항</a>
       <a href="#sell">판매 등록</a>
     </nav>
     <div class="head-actions">
-      <span class="head-live"><span class="live-dot" aria-hidden="true"></span>LIVE <b id="headLiveCount">0</b></span>
-      <button class="btn btn-gold btn-sm" type="button" data-open-register>판매 등록</button>
+      <span class="head-live"><span class="live-dot" aria-hidden="true"></span>Live <b id="headLiveCount">0</b></span>
+      <button class="btn btn-solid btn-sm" type="button" data-open-register>판매 등록</button>
     </div>
   </div>
 </header>
@@ -82,30 +82,33 @@
 
   <!-- ============ HERO ============ -->
   <section class="hero">
-    <div class="hero-lines" aria-hidden="true"></div>
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> LIVE AUCTION · 실명 인증 입찰</p>
+        <p class="eyebrow"><span class="live-dot" aria-hidden="true"></span> Live Auction · 실명 인증 입찰</p>
         <h1>명품은,<br><em>주인을 기다립니다.</em></h1>
         <p class="lead">
-          루덴 옥션은 개인 간 명품 경매를 중개하는 게시판입니다.
-          보증금 없이 실명과 연락처만으로 입찰하고, 현재가의 <b>1%에서 10%</b> 사이에서만 가격을 올릴 수 있습니다.
-          과열 입찰을 막고, 마지막까지 남는 한 사람에게 명품이 돌아가도록 설계했습니다.
+          개인 간 명품 경매를 중개하는 게시판입니다.
+          보증금 없이 실명 인증으로, 현재가의 <b>1%에서 10%</b> 사이에서 입찰합니다.
         </p>
         <div class="hero-cta">
-          <a class="btn btn-gold btn-lg" href="#auctions">진행 중인 경매 보기</a>
-          <button class="btn btn-ghost btn-lg" type="button" data-open-register>판매 등록 <span class="btn-tag">오픈 특가 2,000원</span></button>
+          <a class="btn btn-solid btn-lg" href="#auctions">경매 출품작 보기</a>
+          <button class="btn btn-ghost btn-lg" type="button" data-open-register>판매 등록 <span class="btn-tag">2,000원</span></button>
         </div>
-        <dl class="hero-stats" id="heroStats">
-          <div><dt>진행 중 경매</dt><dd id="statLive">—</dd></div>
-          <div><dt>누적 입찰</dt><dd id="statBids">—</dd></div>
-          <div><dt>최고 입찰가</dt><dd id="statTop">—</dd></div>
-        </dl>
       </div>
 
-      <aside class="hero-board" id="heroBoard" aria-label="최고가 진행 경매">
-        <div class="board-skeleton">경매 정보를 불러오는 중입니다.</div>
-      </aside>
+      <div class="hero-side">
+        <aside class="hero-board" id="heroBoard" aria-label="최고가 진행 경매">
+          <div class="board-skeleton">경매 정보를 불러오는 중입니다.</div>
+        </aside>
+
+        <div class="stats-bar" aria-label="경매 현황">
+          <dl class="stats-inner">
+            <div><dt>진행 중 경매</dt><dd id="statLive">—</dd></div>
+            <div><dt>누적 입찰</dt><dd id="statBids">—</dd></div>
+            <div><dt>최고 호가</dt><dd id="statTop">—</dd></div>
+          </dl>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -114,9 +117,9 @@
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <p class="eyebrow">CURRENT LOTS</p>
-          <h2>진행 중인 경매</h2>
-          <p class="sec-sub">현재가와 남은 시간은 실시간으로 갱신됩니다. 모든 매물과 입찰 기록은 사이트 구조를 보여드리기 위한 데모 데이터입니다.</p>
+          <p class="eyebrow">Current Lots</p>
+          <h2>경매 출품작</h2>
+          <p class="sec-sub">현재 호가와 남은 시간은 실시간으로 갱신됩니다. 모든 출품작과 입찰 기록은 사이트 구조를 보여드리기 위한 데모 데이터입니다.</p>
         </div>
         <div class="filters" id="filters" role="group" aria-label="카테고리 필터">
           <button class="chip is-on" type="button" data-filter="all" aria-pressed="true">전체</button>
@@ -128,17 +131,17 @@
       <div class="grid" id="auctionGrid" aria-live="polite"></div>
 
       <p class="grid-note">
-        <b>DEMO</b> 표시된 매물·입찰가는 데모용입니다. 실제 입찰·거래는 이루어지지 않으며, 입찰 기록은 이 브라우저에만 저장됩니다.
+        <b>DEMO</b> 표시된 출품작·입찰가는 데모용입니다. 실제 입찰·거래는 이루어지지 않으며, 입찰 기록은 이 브라우저에만 저장됩니다.
       </p>
     </div>
   </section>
 
   <!-- ============ HOW ============ -->
-  <section class="section section-alt" id="how">
+  <section class="section section-band" id="how">
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <p class="eyebrow">HOW IT WORKS</p>
+          <p class="eyebrow">How It Works</p>
           <h2>보증금 없이, 대신 실명으로.</h2>
           <p class="sec-sub">연락이 닿지 않는 입찰이 경매를 망칩니다. 루덴 옥션은 보증금 대신 실명·연락처 인증과 입찰 상한으로 그 문제를 막습니다.</p>
         </div>
@@ -148,30 +151,35 @@
         <li class="step">
           <span class="step-no">01</span>
           <h3>실명 · 연락처 인증</h3>
-          <p>입찰할 때 <b>실명</b>과 <b>휴대폰 번호 또는 카카오톡 ID</b>를 입력합니다. 낙찰 시 이 연락처로 판매자와 거래가 연결되며, 연락 두절 시 이후 입찰이 제한될 수 있습니다.</p>
+          <p>입찰할 때 <b>실명</b>과 <b>휴대폰 번호 또는 카카오톡 ID</b>를 입력합니다. 낙찰 시 이 연락처로 판매자와 거래가 연결됩니다.</p>
         </li>
         <li class="step">
           <span class="step-no">02</span>
           <h3>1% ~ 10% 상한 입찰</h3>
-          <p>현재 최고가에서 <b>최소 +1%, 최대 +10%</b>까지만 올릴 수 있습니다. 한 번에 가격을 밀어올리는 과열 입찰과 마지막 순간의 폭등을 막기 위한 규칙입니다.</p>
+          <p>현재 최고가에서 <b>최소 +1%, 최대 +10%</b>까지만 올릴 수 있습니다. 마지막 순간의 가격 폭등을 막기 위한 규칙입니다.</p>
         </li>
         <li class="step">
           <span class="step-no">03</span>
           <h3>낙찰 후 당사자 거래</h3>
-          <p>마감 시점의 최고 입찰자가 낙찰자입니다. 루덴 옥션은 <b>게시판 중개</b>만 하며, 정품 감정·에스크로·대금 결제를 대행하지 않습니다. 거래 조건은 판매자와 낙찰자가 직접 확인합니다.</p>
+          <p>마감 시점의 최고 입찰자가 낙찰자입니다. 루덴 옥션은 <b>게시판 중개</b>만 하며, 감정·에스크로·대금 결제를 대행하지 않습니다.</p>
         </li>
       </ol>
 
+      <p class="eyebrow range-head">Bid Range</p>
       <div class="range-box">
-        <div class="range-info">
-          <p class="eyebrow">BID RANGE</p>
-          <h3>현재가 2,000,000원일 때</h3>
-          <p>최소 입찰가 <b>2,020,000원</b> · 최대 입찰가 <b>2,200,000원</b><br>입찰 화면에서 <b>+5%</b>, <b>+10%</b> 버튼으로 한 번에 계산할 수 있습니다.</p>
+        <div class="range-cell">
+          <p class="range-k">현재가</p>
+          <p class="range-v">2,000,000원</p>
         </div>
-        <div class="range-bar" aria-hidden="true">
-          <span class="range-start">현재가</span>
-          <div class="range-track"><div class="range-fill"></div><span class="range-dot d1">+1%</span><span class="range-dot d2">+5%</span><span class="range-dot d3">+10%</span></div>
+        <div class="range-cell">
+          <p class="range-k">최소 입찰 · +1%</p>
+          <p class="range-v">2,020,000원</p>
         </div>
+        <div class="range-cell">
+          <p class="range-k">최대 입찰 · +10%</p>
+          <p class="range-v">2,200,000원</p>
+        </div>
+        <p class="range-note">입찰 화면의 <b>+5%</b> · <b>+10%</b> 버튼으로 한 번에 계산할 수 있습니다.</p>
       </div>
     </div>
   </section>
@@ -180,35 +188,35 @@
   <section class="section" id="notice">
     <div class="wrap">
       <div class="notice-card">
-        <p class="eyebrow">IMPORTANT NOTICE</p>
+        <p class="eyebrow">Important Notice</p>
         <h2>거래의 책임은 판매자와 구매자에게 있습니다.</h2>
         <p class="notice-strong">
           루덴 옥션은 개인 간 명품 경매 <b>게시판 중개 서비스</b>이며, 정품 감정·에스크로·대금 결제를 대행하지 않습니다.
           모든 거래의 정품 여부 및 거래 책임은 판매자와 구매자 당사자에게 있습니다.
         </p>
         <ul class="notice-list">
-          <li><b>정품 여부</b> — 본 서비스는 감정을 제공하지 않습니다. 구매 전 영수증·개런티카드·시리얼 등 판매자가 제공한 자료를 직접 확인하세요.</li>
-          <li><b>입찰의 효력</b> — 입찰은 취소할 수 없습니다. 낙찰 후 연락 두절(노쇼)은 이후 이용 제한 사유가 됩니다.</li>
-          <li><b>대금·배송</b> — 결제와 배송은 당사자 간에 직접 진행합니다. 직거래 시 공개된 장소에서, 택배 시 운송장과 개봉 영상을 남기세요.</li>
-          <li><b>등록비</b> — 판매 등록은 오픈 특가 2,000원이며, 입금 확인 후 경매에 노출됩니다. 허위 매물·위조품 등록은 즉시 삭제되고 등록비는 환불되지 않습니다.</li>
+          <li><b>정품 여부</b> 감정을 제공하지 않습니다. 구매 전 영수증·개런티카드·시리얼 등 판매자가 제공한 자료를 직접 확인하세요.</li>
+          <li><b>입찰의 효력</b> 입찰은 취소할 수 없습니다. 낙찰 후 연락 두절은 이후 이용 제한 사유가 됩니다.</li>
+          <li><b>대금 · 배송</b> 결제와 배송은 당사자 간에 직접 진행합니다. 직거래는 공개된 장소에서, 택배는 운송장과 개봉 영상을 남기세요.</li>
+          <li><b>등록비</b> 판매 등록은 오픈 특가 2,000원이며, 입금 확인 후 노출됩니다. 허위 매물·위조품은 즉시 삭제되고 등록비는 환불되지 않습니다.</li>
         </ul>
         <button class="btn btn-ghost" type="button" data-open-register>판매 등록 시작하기</button>
       </div>
     </div>
   </section>
 
-  <!-- ============ SELL CTA ============ -->
+  <!-- ============ SELL ============ -->
   <section class="sell-band" id="sell">
     <div class="wrap sell-inner">
       <div>
-        <p class="eyebrow">SELL WITH LUDEN</p>
+        <p class="eyebrow">Sell With Luden</p>
         <h2>팔고 싶은 명품,<br>경매로 가장 잘 팔리는 가격을 찾습니다.</h2>
-        <p class="sell-sub">사진 1장과 기본 정보만 입력하면 등록 신청이 끝납니다. 담당자가 입금을 확인한 뒤 바로 경매에 노출합니다.</p>
+        <p class="sell-sub">사진 1장과 기본 정보만 입력하면 등록 신청이 끝납니다. 입금을 확인한 뒤 바로 경매에 노출합니다.</p>
       </div>
       <div class="sell-price">
         <p class="sell-label">오픈 특가 등록비</p>
         <p class="sell-amount"><span>2,000</span>원 <s>10,000원</s></p>
-        <button class="btn btn-gold btn-lg" type="button" data-open-register>판매 등록하기</button>
+        <button class="btn btn-solid btn-lg" type="button" data-open-register>판매 등록하기</button>
         <p class="sell-small">경매 기간 24h · 48h · 72h 중 선택</p>
       </div>
     </div>
@@ -226,7 +234,7 @@
       </div>
     </div>
     <div class="foot-links">
-      <a href="#auctions">진행 중 경매</a>
+      <a href="#auctions">경매 출품작</a>
       <a href="#how">이용 안내</a>
       <a href="#notice">유의사항</a>
       <button type="button" data-open-register>판매 등록</button>
@@ -237,7 +245,7 @@
     </div>
   </div>
   <div class="wrap foot-legal">
-    <p>루덴 | 대표 조규희 | 사업자등록번호 219-06-13931 | 충청남도 아산시 남산로 41, 풀하우스 201호 | 010-4404-7637 | khcho0402@gmail.com</p>
+    <p>루덴 | 대표 조규희 | 사업자등록번호 219-06-13931 | 경기도 오산시 내삼미로 65, 101동 2001호 | 010-4404-7637 | khcho0402@gmail.com</p>
     <p class="foot-disclaimer">
       루덴 옥션은 개인 간 명품 경매 게시판 중개 서비스이며, 정품 감정·에스크로·대금 결제를 대행하지 않습니다.
       모든 거래의 정품 여부 및 거래 책임은 판매자와 구매자 당사자에게 있습니다.
@@ -268,7 +276,7 @@
     <div class="modal-body">
 
       <div id="regFormView">
-        <p class="eyebrow">SELLER REGISTRATION</p>
+        <p class="eyebrow">Seller Registration</p>
         <h2 id="regTitle">판매 등록</h2>
         <p class="modal-lead">사진과 기본 정보를 남겨주시면, 등록비 입금 확인 후 경매에 노출됩니다.</p>
 
@@ -379,7 +387,7 @@
 
           <div class="fee-box">
             <div class="fee-head">
-              <p class="eyebrow">REGISTRATION FEE</p>
+              <p class="eyebrow">Registration Fee</p>
               <p class="fee-price">오픈 특가 등록비 <b>2,000원</b> <s>10,000원</s></p>
             </div>
             <p class="fee-desc">
@@ -405,7 +413,7 @@
 
           <p class="form-error" id="regError" role="alert" hidden></p>
 
-          <button class="btn btn-gold btn-block btn-lg" type="submit" id="regSubmit">등록 신청하기 · 2,000원</button>
+          <button class="btn btn-solid btn-block btn-lg" type="submit" id="regSubmit">등록 신청하기 · 2,000원</button>
           <p class="form-foot">허위 매물·위조품 등록 시 즉시 삭제되며 등록비는 환불되지 않습니다.</p>
         </form>
       </div>
@@ -413,7 +421,7 @@
       <div id="regDoneView" hidden>
         <div class="done">
           <span class="done-check" aria-hidden="true">✓</span>
-          <p class="eyebrow">APPLICATION RECEIVED</p>
+          <p class="eyebrow">Application Received</p>
           <h2>등록 신청 완료</h2>
           <p class="done-lead">입금 확인 후 즉시 경매에 노출됩니다.</p>
           <div class="done-receipt" id="regReceiptBox"></div>
@@ -436,8 +444,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="js/data.js?v=20261130e"></script>
-<script src="js/db.js?v=20261130e"></script>
-<script src="js/app.js?v=20261130e"></script>
+<script src="js/data.js?v=20261130g"></script>
+<script src="js/db.js?v=20261130g"></script>
+<script src="js/app.js?v=20261130g"></script>
 </body>
 </html>

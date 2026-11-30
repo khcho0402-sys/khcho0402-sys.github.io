@@ -103,41 +103,42 @@
   }
 
   /* ---------------- card rendering ---------------- */
+  function lotNoOf(id) {
+    for (var i = 0; i < state.auctions.length; i++) {
+      if (state.auctions[i].id === id) return pad(i + 1);
+    }
+    return '01';
+  }
+
   function cardHTML(a) {
     var r = fmtRemain(remainMs(a.endAt));
     var urgent = !r.ended && remainMs(a.endAt) < 1000 * 60 * 60 * 3;
-    var receipt = a.receipt ? '<span class="spec-chip yes">영수증</span>' : '<span class="spec-chip no">영수증 없음</span>';
-    var warranty = a.warranty ? '<span class="spec-chip yes">개런티카드</span>' : '<span class="spec-chip no">개런티 없음</span>';
     return [
       '<button class="card' + (r.ended ? ' is-ended' : '') + '" type="button" data-open-lot="' + a.id + '" aria-label="' + esc(a.brand + ' ' + a.name) + ' 상세 보기">',
+        '<div class="card-head">',
+          '<span class="lot-no"><span>LOT</span>' + lotNoOf(a.id) + '</span>',
+          '<span class="grade">등급 <b>' + esc(a.condition) + '</b></span>',
+        '</div>',
         '<div class="card-media">',
           '<img src="' + esc(a.image) + '" alt="' + esc(a.brand + ' ' + a.name) + ' 상품 사진" loading="lazy" width="1200" height="900">',
-          '<div class="card-badges">',
-            '<span class="badge badge-demo">데모 매물</span>',
-            '<span class="badge badge-grade">' + esc(a.condition) + ' 등급</span>',
-          '</div>',
-          '<div class="card-clock' + (urgent ? ' urgent' : '') + '">',
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-            '<span class="t" data-end="' + a.endAt + '">' + r.text + '</span>',
-          '</div>',
         '</div>',
         '<div class="card-body">',
           '<p class="card-brand">' + esc(a.brand) + '</p>',
           '<h3 class="card-name">' + esc(a.name) + '</h3>',
           '<div class="card-price-row">',
             '<div>',
-              '<p class="card-price-label">' + (r.ended ? '낙찰가' : '현재 최고가') + '</p>',
+              '<p class="card-price-label">' + (r.ended ? '낙찰가' : '현재 호가') + '</p>',
               '<p class="card-price">' + money(a.currentPrice) + '<small>원</small></p>',
             '</div>',
-            '<p class="card-bids">입찰 <b>' + a.bidCount + '</b>회</p>',
+            '<div class="card-clock' + (urgent ? ' urgent' : '') + '">',
+              '<p class="clock-label">남은 시간</p>',
+              '<span class="t" data-end="' + a.endAt + '">' + r.text + '</span>',
+            '</div>',
           '</div>',
-          '<div class="card-spec">',
-            '<span class="spec-chip">' + esc(a.condition) + ' · ' + esc(a.conditionNote ? a.conditionNote.split(' · ')[0] : '') + '</span>',
-            receipt, warranty,
-            '<span class="spec-chip">' + esc(a.trade) + '</span>',
-          '</div>',
-          '<div class="card-start"><span>시작가</span><b>' + money(a.startPrice) + '원</b></div>',
-          '<div class="card-cta">' + (r.ended ? '마감된 경매' : '입찰 참여하기') + '<span class="arrow">→</span></div>',
+        '</div>',
+        '<div class="card-foot">',
+          '<span class="bids">입찰 <b>' + a.bidCount + '</b>회</span>',
+          '<span class="card-cta">' + (r.ended ? '마감' : '입찰 참여') + '<span class="arrow">→</span></span>',
         '</div>',
       '</button>'
     ].join('');
@@ -164,19 +165,19 @@
     var r = fmtRemain(remainMs(featured.endAt));
 
     $('#heroBoard').innerHTML = [
-      '<div class="board-top">',
-        '<span>FEATURED LOT</span>',
-        '<span class="board-tag"><span class="live-dot"></span>' + (r.ended ? 'CLOSED' : 'LIVE') + '</span>',
-      '</div>',
       '<div class="board-img">',
-        '<img src="' + esc(featured.image) + '" alt="' + esc(featured.brand + ' ' + featured.name) + '">',
+        '<img src="' + esc(featured.image) + '" alt="' + esc(featured.brand + ' ' + featured.name) + '" width="1200" height="900">',
       '</div>',
       '<div class="board-body">',
+        '<div class="board-eyebrow">',
+          '<span>Featured · Lot ' + lotNoOf(featured.id) + '</span>',
+          '<span class="board-live"><span class="live-dot"></span>' + (r.ended ? 'Closed' : 'Live') + '</span>',
+        '</div>',
         '<p class="board-brand">' + esc(featured.brand) + '</p>',
         '<p class="board-name">' + esc(featured.name) + '</p>',
         '<div class="board-meta">',
           '<div>',
-            '<p class="board-price-label">현재 최고가</p>',
+            '<p class="board-price-label">현재 호가</p>',
             '<p class="board-price">' + money(featured.currentPrice) + '<small>원</small></p>',
           '</div>',
           '<div class="board-clock">',
@@ -184,10 +185,10 @@
             '<p class="clock-val" data-end="' + featured.endAt + '">' + r.text + '</p>',
           '</div>',
         '</div>',
-      '</div>',
-      '<div class="board-foot">',
-        '<span>입찰 <b>' + featured.bidCount + '</b>회 · ' + esc(featured.condition) + ' 등급</span>',
-        '<a class="board-cta" href="#auctions" data-open-lot="' + featured.id + '">상세 보기 →</a>',
+        '<div class="board-foot">',
+          '<span>입찰 <b>' + featured.bidCount + '</b>회 · ' + esc(featured.condition) + ' 등급</span>',
+          '<a class="board-cta" href="#auctions" data-open-lot="' + featured.id + '">상세 보기 →</a>',
+        '</div>',
       '</div>'
     ].join('');
 
@@ -283,16 +284,14 @@
 
     return [
       '<div class="detail-grid">',
-        '<div>',
-          '<div class="detail-media">',
-            '<span class="badge badge-demo">데모 매물 · 실제 거래 아님</span>',
-            '<img src="' + esc(a.image) + '" alt="' + esc(a.brand + ' ' + a.name) + '">',
-            '<div class="detail-media-note">사진은 이미지 생성 AI로 만든 데모용 연출컷입니다.</div>',
-          '</div>',
-          '<p class="detail-desc">' + esc(a.desc || '') + '</p>',
+        '<div class="detail-media">',
+          '<span class="badge badge-demo">데모 매물 · 실제 거래 아님</span>',
+          '<img src="' + esc(a.image) + '" alt="' + esc(a.brand + ' ' + a.name) + '">',
+          '<div class="detail-media-note">사진은 이미지 생성 AI로 만든 데모용 연출컷입니다.</div>',
         '</div>',
-        '<div>',
+        '<div class="detail-main">',
           '<div class="detail-head">',
+            '<p class="detail-lot">Lot ' + lotNoOf(a.id) + '</p>',
             '<p class="board-brand">' + esc(a.brand) + '</p>',
             '<h3 id="detailTitle">' + esc(a.name) + '</h3>',
             '<p class="detail-sub">' + esc(a.sub || '') + ' · 판매자 ' + esc(a.seller || '루덴 옥션') + '</p>',
@@ -300,7 +299,7 @@
           '<div class="detail-price-box">',
             '<div class="detail-price-top">',
               '<div>',
-                '<p class="label">' + (r.ended ? '낙찰가' : '현재 최고가') + '</p>',
+                '<p class="label">' + (r.ended ? '낙찰가' : '현재 호가') + '</p>',
                 '<p class="detail-price">' + money(a.currentPrice) + '<small>원</small></p>',
               '</div>',
               '<div class="detail-clock' + (!r.ended && remainMs(a.endAt) < 10800000 ? ' urgent' : '') + '">',
@@ -315,7 +314,7 @@
             '</div>',
           '</div>',
           '<dl class="detail-spec">',
-            specRow('컨디션', esc(a.condition) + ' <span style="color:#8A93A5">' + esc(a.conditionNote || '') + '</span>'),
+            specRow('컨디션', esc(a.condition) + ' <span class="muted-2">' + esc(a.conditionNote || '') + '</span>'),
             specRow('규격', esc(a.size || '—')),
             specRow('구매처', esc(a.purchase || '—')),
             specRow('영수증', a.receipt ? '있음' : '없음'),
@@ -329,6 +328,13 @@
           '<div class="history">',
             '<div class="history-head"><h4>입찰 히스토리</h4><span>' + a.bidCount + '건 · 최신순</span></div>',
             '<ul class="history-list">' + history + '</ul>',
+          '</div>',
+        '</div>',
+        '<div class="detail-aside">',
+          '<p class="detail-desc">' + esc(a.desc || '') + '</p>',
+          '<div class="detail-aside-note">',
+            '<p class="eyebrow">Notice</p>',
+            '<p>루덴 옥션은 개인 간 명품 경매 <b>게시판 중개 서비스</b>입니다. 정품 감정·에스크로·대금 결제를 대행하지 않으며, 낙찰 후 거래는 판매자와 낙찰자가 직접 진행합니다.</p>',
           '</div>',
         '</div>',
       '</div>'

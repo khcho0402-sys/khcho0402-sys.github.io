@@ -5,19 +5,19 @@
 - 배포: khcho0402-sys/khcho0402-sys.github.io 저장소의 `luden-auction/` 폴더 (GitHub Pages, main / root)
 - 주소: https://khcho0402-sys.github.io/luden-auction/
 - 문의: 010-4404-7637 · khcho0402@gmail.com
-- 사업자: 루덴 | 대표 조규희 | 사업자등록번호 219-06-13931
+- 사업자: 루덴 | 대표 조규희 | 사업자등록번호 219-06-13931 | 경기도 오산시 내삼미로 65, 101동 2001호
 
 ## 구성
 
 | 경로 | 설명 |
 | --- | --- |
 | `index.html` | 메인(히어로 · 경매 목록 · 이용 안내 · 유의사항 · 판매 등록 모달) |
-| `css/style.css` | 다크 네이비 + 샴페인 골드 디자인, 모바일/PC 반응형 |
+| `css/style.css` | 아이보리 갤러리 + 차콜 + 샴페인 브론즈 디자인(밝은 경매 하우스 톤), 모바일/PC 반응형 |
 | `js/data.js` | 데모 매물 4건 시드 데이터 |
 | `js/db.js` | 데이터 계층 — LocalStorage ↔ Supabase 전환 어댑터 |
 | `js/app.js` | 목록·상세·실시간 카운트다운·입찰 검증·판매 등록 |
 | `supabase/schema.sql` | Supabase 테이블·RLS·입찰 검증 함수 |
-| `assets/` | 매물 이미지(AI 생성 데모컷), OG 이미지, 파비콘 |
+| `assets/` | 매물 이미지(AI 생성 데모컷 · 1200×900 화이트 스튜디오컷 `item-01~04.jpg`), OG 이미지, 파비콘 |
 
 ## 핵심 동작
 
