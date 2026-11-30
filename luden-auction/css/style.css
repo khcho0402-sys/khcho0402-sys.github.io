@@ -152,7 +152,7 @@ s{color:var(--muted-2)}
    ============================================================ */
 .hero{
   position:relative;
-  padding:clamp(48px,7vw,96px) 0 clamp(56px,7vw,104px);
+  padding:clamp(44px,6vw,84px) 0 clamp(40px,5vw,72px);
   background:
     radial-gradient(1000px 620px at 78% 8%,rgba(200,167,106,.12),transparent 62%),
     radial-gradient(760px 520px at 8% 92%,rgba(37,58,99,.30),transparent 66%),
@@ -270,7 +270,7 @@ s{color:var(--muted-2)}
 /* ============================================================
    SECTIONS
    ============================================================ */
-.section{padding:clamp(64px,8vw,112px) 0;position:relative;scroll-margin-top:86px}
+.section{padding:clamp(56px,7vw,96px) 0;position:relative;scroll-margin-top:86px}
 .section-alt{
   background:linear-gradient(180deg,#080B12 0%,#0B111C 40%,#080B12 100%);
   border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);
