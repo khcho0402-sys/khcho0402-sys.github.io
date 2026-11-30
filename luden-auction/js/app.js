@@ -346,7 +346,7 @@
             '<div class="detail-sub-line">',
               '<span>시작가 <b>' + money(a.startPrice) + '원</b></span>',
               '<span>입찰 <b>' + a.bidCount + '회</b></span>',
-              '<span>최소 입찰 <b>' + money(range.min) + '원</b></span>',
+              r.ended ? '' : '<span>최소 입찰 <b>' + money(range.min) + '원</b></span>',
             '</div>',
           '</div>',
           '<dl class="detail-spec">',
