@@ -2,7 +2,7 @@
 
 개인 간 명품 경매를 중개하는 게시판 서비스의 MVP 웹사이트입니다.
 
-- 배포: GitHub Pages (main / root)
+- 배포: khcho0402-sys/khcho0402-sys.github.io 저장소의 `luden-auction/` 폴더 (GitHub Pages, main / root)
 - 주소: https://khcho0402-sys.github.io/luden-auction/
 - 문의: 010-4404-7637 · khcho0402@gmail.com
 - 사업자: 루덴 | 대표 조규희 | 사업자등록번호 219-06-13931
