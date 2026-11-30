@@ -132,3 +132,9 @@ where exists (
 and not exists (
   select 1 from public.bids b where b.auction_id = v.auction_id::uuid
 );
+
+-- lot_number 자동 증가 시퀀스를 시드 최대값으로 맞춥니다 (신규 접수가 LOT 01로 겹치지 않게)
+select setval(
+  pg_get_serial_sequence('public.auctions', 'lot_number'),
+  coalesce((select max(lot_number) from public.auctions), 1)
+);
