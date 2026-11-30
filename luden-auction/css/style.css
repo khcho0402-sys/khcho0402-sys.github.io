@@ -525,8 +525,10 @@ s{color:var(--muted-2)}
 }
 .detail-media .badge{position:absolute;top:12px;left:12px}
 .detail-media-note{
-  position:absolute;bottom:12px;left:12px;right:12px;font-size:10px;color:rgba(237,231,218,.72);
-  letter-spacing:.04em;text-shadow:0 1px 4px rgba(0,0,0,.8);
+  position:absolute;bottom:10px;left:10px;right:auto;max-width:calc(100% - 20px);
+  font-size:9.5px;color:rgba(237,231,218,.88);letter-spacing:.02em;
+  background:rgba(8,11,18,.62);border:1px solid rgba(255,255,255,.09);
+  padding:5px 9px;border-radius:6px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
 }
 .detail-head .board-brand{font-size:10px}
 .detail-head h3{font-family:var(--serif-kr);font-size:24px;line-height:1.4;margin-top:8px;color:#F6F2E8;font-weight:500}
