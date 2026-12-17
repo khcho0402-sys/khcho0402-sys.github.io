@@ -649,12 +649,40 @@ html[data-theme="light"] .pm-rail{background:linear-gradient(100deg,rgba(216,47,
 .charge-pick b{font-family:var(--f-mono);font-size:11px;color:var(--text);}
 .charge-actions{display:flex;gap:7px;margin-top:10px;}
 .charge-actions .btn-coral,.charge-actions .btn-dark{flex:1;min-width:0;height:43px;border-radius:13px;}
-.charge-trial{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:44px;margin-top:8px;border-radius:13px;border:1px dashed var(--coral-line);background:transparent;color:var(--text-2);font-size:12px;font-weight:800;letter-spacing:-.2px;transition:background .18s;}
-.charge-trial b{font-family:var(--f-mono);font-size:12px;color:var(--coral-bright);}
-.charge-trial:hover{background:var(--coral-soft);}
-.charge-trial:disabled{opacity:.5;border-style:solid;}
 .charge-note{margin:11px 1px 0;font-size:10px;line-height:1.62;color:var(--muted);text-align:center;letter-spacing:-.01em;}
 .charge-note b{color:var(--text-2);}
+.charge-submit{width:100%;height:44px;border-radius:13px;}
+.charge-wait{margin-top:9px;padding:11px 12px;border-radius:14px;background:var(--surface-2);border:1px dashed var(--line-strong);}
+.charge-wait[hidden]{display:none;}
+.charge-wait b{display:block;font-size:11.5px;font-weight:800;color:var(--text);letter-spacing:-.02em;}
+.charge-wait p{margin:5px 0 0;font-size:10px;line-height:1.62;color:var(--muted);font-weight:700;letter-spacing:-.01em;}
+.charge-wait p b{display:inline;font-size:10px;color:var(--coral-bright);}
+/* ── 추천인 (닉네임 +50P) ── */
+.ref-slot{margin-top:11px;}
+.ref-slot:empty{display:none;}
+.ref-card{background:linear-gradient(180deg,var(--coral-soft),rgba(0,0,0,0) 66%),var(--surface);border:1px solid var(--coral-line);border-radius:18px;padding:12px 13px;}
+.ref-head{display:flex;align-items:center;gap:9px;}
+.ref-ico{flex:none;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:var(--coral-soft);border:1px solid var(--coral-line);font-size:16px;line-height:1;}
+.ref-head-txt{min-width:0;flex:1;}
+.ref-head-txt b{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--text);}
+.ref-head-txt b em{font-style:normal;color:var(--coral-bright);font-weight:800;}
+.ref-head-txt small{display:block;margin-top:2px;font-size:9.5px;font-weight:700;color:var(--muted);line-height:1.45;}
+.ref-nick-row{display:flex;align-items:center;gap:7px;margin-top:10px;padding:7px 9px;border-radius:13px;background:var(--surface-2);border:1px solid var(--line);}
+.ref-nick-label{flex:none;font-size:9.5px;font-weight:800;color:var(--muted);white-space:nowrap;}
+.ref-nick{flex:1;min-width:0;font-size:14px;font-weight:800;color:var(--text);letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ref-copy{flex:none;height:29px;padding:0 9px;border-radius:10px;background:var(--coral);color:#fff;font-size:10px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;}
+.ref-copy:active{transform:scale(.96);}
+.ref-in-row{display:flex;gap:6px;margin-top:7px;}
+.ref-input{flex:1;min-width:0;height:37px;padding:0 10px;border-radius:11px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);font-size:12px;}
+.ref-input::placeholder{color:var(--muted);letter-spacing:-.01em;}
+.ref-input:focus{outline:none;border-color:var(--coral-line);}
+.ref-claim{flex:none;height:37px;padding:0 12px;border-radius:11px;background:var(--surface-3);border:1px solid var(--line-strong);color:var(--text);font-size:11px;font-weight:800;letter-spacing:-.01em;}
+.ref-claim:active{transform:scale(.97);}
+.ref-claim:disabled{opacity:.6;}
+.ref-done{display:flex;align-items:center;gap:6px;margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--surface-2);border:1px dashed var(--line-strong);font-size:10px;font-weight:800;color:var(--text-2);}
+.ref-done b{color:var(--green);}
+.ref-note{margin:8px 1px 0;font-size:9px;line-height:1.58;font-weight:700;color:var(--muted);letter-spacing:-.01em;}
+.ref-note b{color:var(--coral-bright);}
 
 /* ── Premium: agent badge + filters ───── */
 .pm-filters{display:flex;gap:6px;overflow-x:auto;padding:11px 0 1px;scrollbar-width:none;min-width:0;-webkit-overflow-scrolling:touch;}
@@ -1001,7 +1029,7 @@ html[data-theme="light"] .nav-btn.active{color:var(--coral);background:rgba(216,
       <h1 class="brand-title">AI를 잡아먹다</h1>
       <span class="head-spacer"></span>
       <button class="fav-link" id="favLink" type="button" aria-label="내 보관함 열기">보관함 <b id="favCount">0</b></button>
-      <button class="point-pill" type="button" data-tab-jump="badges" aria-label="뱃지 탭으로 이동"><b data-points>40</b>P</button>
+      <button class="point-pill" type="button" data-tab-jump="badges" aria-label="뱃지 탭으로 이동"><b data-points>20</b>P</button>
       <button class="charge-pill" type="button" data-open-charge aria-label="포인트 충전"><b>+</b><span class="charge-label">충전</span></button>
       <button class="write-btn" type="button" data-open-post aria-label="글쓰기">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>글쓰기</button>
@@ -1014,9 +1042,9 @@ html[data-theme="light"] .nav-btn.active{color:var(--coral);background:rgba(216,
   <!-- TAB 1: HOME FEED -->
   <section class="view active" id="view-home" data-view="home" aria-label="홈 피드 · AI를 잡아먹다">
     <p class="home-sub">AI 자동화·수익화·부업 실전 소통방 · 닷츠·챗GPT·피클</p>
-    <button class="pm-rail" type="button" data-tab-jump="premium" aria-label="프리미엄 프롬프트 열기">
+    <button class="pm-rail" type="button" data-tab-jump="premium" aria-label="실전 수익화 프롬프트 열기">
       <span class="pm-rail-lock" aria-hidden="true">🔒</span>
-      <span class="pm-rail-txt"><b>프리미엄 프롬프트</b><small>루덴 실전 프롬프트 12종 · 포인트로 평생 열기</small></span>
+      <span class="pm-rail-txt"><b>실전 수익화 프롬프트</b><small>루덴 프롬프트 12종 · 포인트로 평생 열기</small></span>
       <span class="pm-rail-go">열기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
     </button>
     <div class="tabs-wrap">
@@ -1240,18 +1268,18 @@ html[data-theme="light"] .nav-btn.active{color:var(--coral);background:rgba(216,
     </div>
   </section>
 
-  <!-- TAB 3.5: PREMIUM PROMPTS -->
-  <section class="view" id="view-premium" data-view="premium" aria-label="프리미엄 프롬프트">
+  <!-- TAB 3.5: REAL PROFIT PROMPTS (실전 수익화 프롬프트) -->
+  <section class="view" id="view-premium" data-view="premium" aria-label="실전 수익화 프롬프트">
     <div class="view-head">
-      <span class="eyebrow">PREMIUM PROMPT</span>
-      <h2>포인트로 여는<br>루덴 실전 프롬프트</h2>
-      <p>루덴이 실제로 돌리는 프롬프트만 모았어요. 글 <b>+2P</b> · 댓글 <b>+1P</b>로 모아서 한 번 열면 계속 내 것으로 남아요. 모자라면 포인트 충전으로 바로 열 수 있어요.</p>
+      <span class="eyebrow">REAL PROFIT PROMPT</span>
+      <h2>포인트로 여는<br>실전 수익화 프롬프트</h2>
+      <p>루덴이 실제로 돌리는 프롬프트만 모았어요. 글 <b>+2P</b> · 댓글 <b>+1P</b> · 친구 추천 <b>+50P</b>로 모아서 한 번 열면 계속 내 것으로 남아요. 바로 열고 싶으면 포인트 충전으로 채울 수 있어요.</p>
     </div>
 
     <div class="pm-wallet">
       <div class="pm-wallet-main">
         <span class="eyebrow" style="margin-bottom:2px">MY POINT</span>
-        <div class="metric-num"><b data-points>40</b><span>P</span></div>
+        <div class="metric-num"><b data-points>20</b><span>P</span></div>
         <button class="charge-inline" type="button" data-open-charge aria-label="포인트 충전"><b>+</b> 충전</button>
       </div>
       <div class="pm-wallet-side">
@@ -1262,46 +1290,13 @@ html[data-theme="light"] .nav-btn.active{color:var(--coral);background:rgba(216,
       </div>
     </div>
 
+    <div class="ref-slot" id="refSlotPremium"></div>
+
     <div class="pm-filters" id="premiumFilters" role="tablist" aria-label="프롬프트 분야 필터"></div>
 
     <div class="pm-list" id="premiumList"></div>
 
-    <p class="pm-foot">열린 프롬프트는 <b>이 계정에 계속 남아요</b>.<br>포인트는 글·댓글로 모으거나 <b>충전</b>으로 채울 수 있어요.</p>
-
-    <div class="profile-section-title">
-      <h3>이걸로 시작했다면</h3>
-      <span class="n">다음 단계</span>
-    </div>
-    <div class="pm-next">
-      <div class="link-card">
-        <div class="link-top">
-          <div class="link-ico" aria-hidden="true">🧩</div>
-          <div class="link-txt">
-            <b>스레드 세팅 · 프롬프트팩</b>
-            <small>리틀리 · 복사해서 바로 쓰는 실전 세트</small>
-          </div>
-        </div>
-        <p>위 프롬프트보다 더 깊게 - 계정 세팅부터 판매 문구까지 한 번에 받는 세트예요.</p>
-        <a class="btn-coral full btn-sm" href="https://litt.ly/threads_" target="_blank" rel="noopener">
-          리틀리에서 보기
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
-        </a>
-      </div>
-      <div class="link-card">
-        <div class="link-top">
-          <div class="link-ico" aria-hidden="true">🛠️</div>
-          <div class="link-txt">
-            <b>크몽 · AI 자동화 실전 가이드</b>
-            <small>루덴AI스튜디오 · 프롬프트를 일로 바꾸는 단계</small>
-          </div>
-        </div>
-        <p>프롬프트 하나로 부족할 때 - 세팅부터 수익 구조까지 같이 가는 실전서예요.</p>
-        <a class="btn-dark full btn-sm" href="https://kmong.com/gig/868647" target="_blank" rel="noopener">
-          크몽에서 보기
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
-        </a>
-      </div>
-    </div>
+    <p class="pm-foot">열린 프롬프트는 <b>이 계정에 계속 남아요</b>.<br>포인트는 글·댓글·<b>친구 추천(+50P)</b>으로 모으거나 <b>충전</b>으로 채울 수 있어요.</p>
   </section>
 
   <!-- TAB 4: BADGES -->
@@ -1316,7 +1311,7 @@ html[data-theme="light"] .nav-btn.active{color:var(--coral);background:rgba(216,
       <div class="badge-hero-top">
         <div>
           <span class="eyebrow">MY ACTIVITY POINT</span>
-          <div class="big-points"><b data-points>40</b><span>P</span></div>
+          <div class="big-points"><b data-points>20</b><span>P</span></div>
         </div>
         <div class="collection-count">뱃지 컬렉션<b><span id="unlockedCount">0</span>/9</b></div>
       </div>
@@ -1328,7 +1323,7 @@ html[data-theme="light"] .nav-btn.active{color:var(--coral);background:rgba(216,
     </div>
 
     <div class="badge-grid" id="badgeGrid"></div>
-    <p class="badge-foot-note">첫 방문 웰컴 <b>+40P</b>로 바로 한 번 뽑을 수 있어요.<br>뱃지는 <b>중복 없이</b> 하나씩 열리고, 마음에 드는 뱃지를 눌러 <b>칭호</b>로 장착해요.</p>
+    <p class="badge-foot-note">첫 방문 웰컴 <b>+20P</b> · 친구 추천 <b>+50P</b>로 <b>40P</b>를 채워 한 번 뽑아요.<br>뱃지는 <b>중복 없이</b> 하나씩 열리고, 마음에 드는 뱃지를 눌러 <b>칭호</b>로 장착해요.</p>
   </section>
 
   <!-- TAB 5: PROFILE -->
@@ -1367,7 +1362,7 @@ html[data-theme="light"] .nav-btn.active{color:var(--coral);background:rgba(216,
     <div class="metric-card">
       <div>
         <span class="eyebrow" style="margin-bottom:2px">MY POINT</span>
-        <div class="metric-num"><b data-points>40</b><span>P</span></div>
+        <div class="metric-num"><b data-points>20</b><span>P</span></div>
       </div>
       <div style="display:flex;gap:6px;flex:none">
         <button class="btn-dark btn-sm" type="button" data-open-charge>+ 충전</button>
@@ -1381,6 +1376,8 @@ html[data-theme="light"] .nav-btn.active{color:var(--coral);background:rgba(216,
       <div class="earn-chip"><b>+5P</b>프롬프트 복사</div>
       <div class="earn-chip"><b>+2P</b>좋아요</div>
     </div>
+
+    <div class="ref-slot" id="refSlotProfile"></div>
 
     <div class="profile-section-title">
       <h3>내가 쓴 글 <span class="n" id="myPostCount">0</span></h3>
@@ -1425,9 +1422,9 @@ html[data-theme="light"] .nav-btn.active{color:var(--coral);background:rgba(216,
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v3a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/><path d="M12 12v4M8.5 20h7M9.5 16h5v4h-5z"/></svg>
     <span>뱃지</span>
   </button>
-  <button class="nav-btn" type="button" data-tab="premium" aria-label="프리미엄 프롬프트">
+  <button class="nav-btn" type="button" data-tab="premium" aria-label="실전 수익화 프롬프트">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10" width="15" height="10.5" rx="2.6"/><path d="M8 10V7.2a4 4 0 0 1 8 0V10"/><path d="M12 14.2v2.4"/></svg>
-    <span>프리미엄</span>
+    <span>수익화</span>
   </button>
   <button class="nav-btn" type="button" data-tab="profile" aria-label="프로필">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
@@ -1485,18 +1482,21 @@ html[data-theme="light"] .nav-btn.active{color:var(--coral);background:rgba(216,
     <div class="charge-now">
       <div>
         <span class="eyebrow">MY POINT</span>
-        <div class="metric-num"><b data-points>40</b><span>P</span></div>
+        <div class="metric-num"><b data-points>20</b><span>P</span></div>
       </div>
-      <span style="font-size:10px;color:var(--muted);font-weight:700;text-align:right;line-height:1.5">프리미엄 프롬프트<br>30 ~ 80P</span>
+      <span style="font-size:10px;color:var(--muted);font-weight:700;text-align:right;line-height:1.5">실전 수익화 프롬프트<br>50 ~ 130P</span>
     </div>
     <div class="charge-packs" id="chargePacks" role="radiogroup" aria-label="포인트 충전 패키지"></div>
-    <div class="charge-pick"><span>선택한 패키지</span><span><b id="chargePick">120P</b> · <b id="chargePickWon">9,900원</b></span></div>
+    <div class="charge-pick"><span>선택한 패키지</span><span><b id="chargePick">150P</b> · <b id="chargePickWon">9,900원</b></span></div>
     <div class="charge-actions">
-      <a class="btn-coral" id="chargeLittly" href="https://litt.ly/threads_" target="_blank" rel="noopener">리틀리에서 구매</a>
-      <a class="btn-dark" id="chargeKmong" href="https://kmong.com/gig/868647" target="_blank" rel="noopener">크몽에서 구매</a>
+      <button class="btn-coral charge-submit" type="button" data-charge-submit>선택한 패키지 충전 신청</button>
     </div>
-    <button class="charge-trial" type="button" data-charge-trial>무료 체험 충전 <b>+50P</b></button>
-    <p class="charge-note">현재 정식 PG 연동 전이라 <b>리틀리/크몽에서 구매</b> 또는 <b>오픈 체험 충전</b>으로 바로 써보실 수 있어요.</p>
+    <div class="charge-wait" id="chargeWait" hidden>
+      <b>자체 결제 연동 준비 중이에요</b>
+      <p>토스페이·카드 자체 결제를 열고 있어요. 오픈 전까지는 <b>친구 추천(+50P)</b> · <b>글(+2P)</b> · <b>댓글(+1P)</b> 활동으로 포인트를 모아 바로 열 수 있어요. 지금 신청해도 <b>결제는 일어나지 않아요</b>.</p>
+    </div>
+    <div class="ref-slot" id="refSlotCharge"></div>
+    <p class="charge-note">결제 연동 전 단계라 지금은 <b>신청만</b> 받아요 · 포인트는 활동·친구 추천, 그리고 충전 오픈 후에 채워져요.</p>
   </div>
 </div>
 
@@ -2708,13 +2708,13 @@ const BADGES = [
   { id:'collector', icon:'👑', name:'뱃지 컬렉터',   desc:'뱃지를 모으고 칭호를 바꿔 다는 컬렉터.' }
 ];
 
-const WELCOME_POINTS = 40;
+const WELCOME_POINTS = 20;
 
-/* ── 프리미엄 프롬프트(포인트로 잠금 해제) ── */
+/* ── 실전 수익화 프롬프트(포인트로 잠금 해제) ── */
 const PREMIUM_PROMPTS = [
   {
     id: 'dots_assistant', cat: 'agent', tag: '개인 비서', agent: '🤖 닷츠(Dots)용', agentKind: 'agent',
-    title: '닷츠 개인 비서 — 아침 07:30 루틴', cost: 40,
+    title: '닷츠 개인 비서 — 아침 07:30 루틴', cost: 50,
     desc: '오늘 끝낼 일 3개·30분짜리 2개·빠뜨리는 정산까지. 매일 아침 12줄로 받는 개인 비서 루틴.',
     teaser: '너는 내 개인 비서 닷츠야. 매일 아침 07:30에 루틴을 돌려줘.\n[내 정보] 하는 일 / 하루 시간 / 오늘 목표 숫자\n[출력] 오늘 끝낼 일 3 · 30분 일 2 · 점검 3 · 콘텐츠 초안 · 저녁 확인 숫자',
     prompt: `너는 내 개인 비서 '닷츠'야. 매일 아침 07:30에 아래 루틴을 돌려서 카톡으로 받는 것처럼 짧게 보고해줘.
@@ -2739,7 +2739,7 @@ const PREMIUM_PROMPTS = [
   },
   {
     id: 'pickle_ops', cat: 'agent', tag: '자동화 설계', agent: '🤖 피클(Pickle)용', agentKind: 'agent',
-    title: '피클 위탁·스케줄 자동화 설계도', cost: 50,
+    title: '피클 위탁·스케줄 자동화 설계도', cost: 70,
     desc: '송장·품절·반려를 자동으로 돌리고, 결제·출고확정은 승인 게이트로 막는 주간 스케줄까지.',
     teaser: '너는 내 상업 운영을 대신 굴리는 AI 비서 피클이야.\n[지금 상태] 마켓 / 도매처 / 하루 주문·문의 / 손 가는 일\n[출력] 자동화 후보 8 · 바로 켤 3 · 스케줄 표 · 금지 동작 · 3일 점검',
     prompt: `너는 내 상업 운영을 대신 굴리는 AI 비서 '피클'이야. 아래 자동화를 설계하고, 매일 실제로 돌릴 수 있는 스케줄 표로 만들어줘.
@@ -2764,7 +2764,7 @@ const PREMIUM_PROMPTS = [
   },
   {
     id: 'cursor_mvp', cat: 'agent', tag: '바이브코딩', agent: '🤖 커서 · 클로드용', agentKind: 'agent',
-    title: '커서 바이브코딩 — 5일 MVP 자르기', cost: 60,
+    title: '커서 바이브코딩 — 5일 MVP 자르기', cost: 80,
     desc: '기능을 3개로 잘라 Day1~5 요청문까지. 기존 파일을 갈아엎지 않게 금지 조건을 먼저 박습니다.',
     teaser: '너는 1인 개발자를 돕는 시니어 풀스택이야.\n[아이디어] 서비스 / 사용자 / 필수 기능 3 / 이번에 뺄 것\n[출력] 화면 3개 구조 · 데이터 모델 · Day1~5 요청문 · 파일 트리 · 배포 체크',
     prompt: `너는 1인 개발자를 돕는 시니어 풀스택이야. 아래 아이디어를 5일 안에 배포 가능한 MVP로 자르고, 커서(Cursor)에 그대로 던질 수 있는 작업 순서로 만들어줘.
@@ -2790,7 +2790,7 @@ const PREMIUM_PROMPTS = [
   },
   {
     id: 'manus_research', cat: 'agent', tag: '경쟁사 리서치', agent: '🤖 마누스 · 제미나이 에이전트용', agentKind: 'agent',
-    title: '마누스 경쟁사 리서치 → 시트 표', cost: 50,
+    title: '마누스 경쟁사 리서치 → 시트 표', cost: 70,
     desc: '가격·배송·스펙·리뷰를 한 표로. 못 찾은 값은 비워두고, 이길 포인트와 피할 싸움까지.',
     teaser: '너는 경쟁사 리서치를 대신 돌리는 자율 에이전트 마누스야.\n[대상] 내 상품 / 경쟁사 후보 / 확인 항목\n[출력] 현황 표 · 차이 3 · 이길 포인트 2 · 비교 문구 3줄 · 출처',
     prompt: `너는 경쟁사 리서치를 대신 돌리는 자율 에이전트 '마누스'야. 아래 조건으로 조사하고, 구글 시트에 바로 붙일 수 있는 표로 정리해줘.
@@ -2814,7 +2814,7 @@ const PREMIUM_PROMPTS = [
   },
   {
     id: 'gemini_agent_research', cat: 'agent', tag: '시장조사', agent: '🤖 제미나이 에이전트용', agentKind: 'agent',
-    title: '제미나이 에이전트 — 시장조사·시트 정리', cost: 40,
+    title: '제미나이 에이전트 — 시장조사·시트 정리', cost: 60,
     desc: '브라우저로 직접 확인한 것만 채우는 조사표. 키워드·가격·채널·규제를 시트 형태로.',
     teaser: '너는 브라우저를 직접 여는 구글 제미나이 에이전트야.\n[주제] 시장 / 알고 싶은 것\n[출력] 키워드 표 · 가격 표 · 채널 표 · 주의사항 · 결론 3줄',
     prompt: `너는 브라우저를 직접 열어 확인하는 구글 제미나이 에이전트야. 아래 시장조사를 웹에서 확인한 것만으로 채워줘.
@@ -2837,7 +2837,7 @@ const PREMIUM_PROMPTS = [
   },
   {
     id: 'grok_trend', cat: 'agent', tag: '실시간 트렌드', agent: '🤖 그록 봇(Grok Bot)용', agentKind: 'agent',
-    title: '그록 봇 — X 실시간 트렌드 발굴', cost: 30,
+    title: '그록 봇 — X 실시간 트렌드 발굴', cost: 50,
     desc: '지금 반응 붙는 주제만 골라 내 계정 각도로. 반박 댓글 답장까지 미리 준비합니다.',
     teaser: '너는 X 실시간 흐름을 읽는 그록 봇이야.\n[내 조건] 계정 성격 / 오늘 올릴 글 수 / 금지 주제\n[출력] 뜨는 주제 5 · 내 각도 2 · 초안 2 · 반박 답글 · 피할 주제',
     prompt: `너는 X(트위터) 실시간 흐름을 읽는 '그록 봇'이야. 지금 이 시간대에 반응이 붙는 주제만 골라서, 내 계정에 바로 쓸 소재로 바꿔줘.
@@ -2861,7 +2861,7 @@ const PREMIUM_PROMPTS = [
   },
   {
     id: 'threads', cat: 'sns', tag: 'SNS 바이럴', agent: '🤖 닷츠 · 클로드용', agentKind: 'agent',
-    title: '스레드 바이럴 자동화 설계', cost: 40,
+    title: '스레드 바이럴 자동화 설계', cost: 60,
     desc: '30일 캘린더·훅 5패턴·댓글 유도까지. 하루 30분으로 돌리는 스레드 설계도.',
     teaser: '너는 한국에서 계정 3개를 키우며 스레드로 월 매출을 만드는 1인 마케터야.\n[내 조건] 파는 것 / 타깃 / 계정 성격 / 하루 시간\n[출력] 포지셔닝 3안 · 30일 캘린더 20글 · 훅 패턴 5종 · 전환 3단계 · 하루 30분 루틴',
     prompt: `너는 한국에서 계정 3개를 키우며 스레드(Threads)로 월 매출을 만드는 1인 마케터야.
@@ -2890,7 +2890,7 @@ const PREMIUM_PROMPTS = [
   },
   {
     id: 'seo', cat: 'shop', tag: '상품 SEO', agent: '🛒 스마트스토어 · 쿠팡용', agentKind: 'shop',
-    title: '스마트스토어·쿠팡 상품명/상세 SEO', cost: 60,
+    title: '스마트스토어·쿠팡 상품명/상세 SEO', cost: 100,
     desc: '상품 정보만 넣으면 상품명 5안·키워드 조합표·상세 8섹션·금지어 체크까지.',
     teaser: '너는 위탁판매로 상품등록을 돌리는 담당자야.\n[상품 정보] 상품 / 가격 / 사이즈 / 경쟁사 / 강점\n[출력] 상품명 5안 · 키워드 조합표 · 상세 8섹션 · 썸네일 문구 · 금지어 10개',
     prompt: `너는 스마트스토어·쿠팡에서 위탁판매를 돌리는 상품등록 담당자야.
@@ -2921,7 +2921,7 @@ const PREMIUM_PROMPTS = [
   },
   {
     id: 'shorts', cat: 'video', tag: '숏폼 대본', agent: '🎬 쇼츠 PD · 클로드용', agentKind: 'video',
-    title: '쇼츠 3초 훅 + 대본 3종', cost: 50,
+    title: '쇼츠 3초 훅 + 대본 3종', cost: 80,
     desc: '한 소재로 대본 3개, 훅·컷 지시·고정댓글·해시태그까지. 촬영은 아이폰 1대.',
     teaser: '너는 조회수 100만 쇼츠를 반복해서 뽑아낸 숏폼 PD야.\n[소재] 주제 / 보여줄 것 / 타깃 / 목적\n[출력] 대본 3개 · 0~3초 훅 · 컷 지시 · 제목 3안 · 고정댓글 · 편집 지시',
     prompt: `너는 조회수 100만 쇼츠를 반복해서 뽑아낸 숏폼 PD야.
@@ -2951,7 +2951,7 @@ const PREMIUM_PROMPTS = [
   },
   {
     id: 'dreamina_ad', cat: 'video', tag: '커머스 영상', agent: '🎬 드리미나 · 드롭샷용', agentKind: 'video',
-    title: '드리미나·드롭샷 5초 광고 6컷', cost: 70,
+    title: '드리미나·드롭샷 5초 광고 6컷', cost: 120,
     desc: '실제 상품 사진은 그대로 두고 움직임만 뽑는 스토리보드. 옷·색·로고가 바뀌면 버리는 기준까지.',
     teaser: '너는 커머스 숏폼 광고를 뽑는 영상 디렉터야.\n[상품] 품목 / 실제 사진 / 유지할 것 / 팔지 않는 것\n[출력] 6컷 스토리보드 · 컷별 프롬프트 · 루프 1개 · 자막 6 · 심의 체크',
     prompt: `너는 커머스 숏폼 광고를 뽑는 영상 디렉터야. 아래 상품 사진과 정보만으로 드리미나·드롭샷에서 바로 생성할 5초 컷 6개를 설계해줘.
@@ -2978,7 +2978,7 @@ const PREMIUM_PROMPTS = [
   },
   {
     id: 'n8n_newsletter', cat: 'money', tag: '자동화', agent: '⚙️ n8n · 젠스파크용', agentKind: 'shop',
-    title: 'n8n 뉴스레터 자동 발송 워크플로', cost: 60,
+    title: 'n8n 뉴스레터 자동 발송 워크플로', cost: 100,
     desc: '매주 월요일 9시, 사람 손 없이 나가는 뉴스레터. 승인 게이트 2곳과 테스트 순서까지.',
     teaser: '너는 노코드 자동화 설계자야.\n[내 상황] 대상 / 주기 / 소재 / 쓰는 도구\n[출력] 노드 표 · 시트 헤더 · 표현식 · 승인 게이트 · 테스트 순서 · 수신거부',
     prompt: `너는 노코드 자동화 설계자야. 아래 뉴스레터가 사람 손 없이 나가게 만드는 n8n 워크플로를 짜줘. 슬라이드는 젠스파크로 뽑아 붙인다.
@@ -3005,7 +3005,7 @@ const PREMIUM_PROMPTS = [
   },
   {
     id: 'pipeline', cat: 'money', tag: '수익 구조', agent: '🤖 마누스 · 젠스파크용', agentKind: 'agent',
-    title: '1인 AI 수익화 파이프라인 기획', cost: 80,
+    title: '1인 AI 수익화 파이프라인 기획', cost: 130,
     desc: '가진 자산을 진단해 무료→저가→고가 관로, 30일 캘린더, 숫자 시뮬레이션까지.',
     teaser: '너는 1인 사업자의 매출 구조를 설계하는 컨설턴트야.\n[내 자산] 가진 것 / 잘하는 것 / 현재 매출 / 목표\n[출력] 자산 진단 · 3단 판로 · 30일 캘린더 · 도구 비용 · 카피 3종 · 시나리오 3개',
     prompt: `너는 1인 사업자의 매출 구조를 설계하는 수익화 컨설턴트야.
@@ -3058,7 +3058,8 @@ const state = {
   detailBadgeId: null,
   premiumNotice: null,
   premiumFilter: 'all',
-  chargePack: 'p120',
+  chargePack: 'p150',
+  chargeNotice: false,
   pickedAnimal: null,
   game: null,
   dbPosts: [],
@@ -3482,9 +3483,9 @@ function switchTab(tab, opts) {
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   if (tab === 'builder') { updateBuilderControls(); renderBuilderPrompt(); }
-  if (tab === 'premium') { state.premiumNotice = null; renderPremium(); }
+  if (tab === 'premium') { state.premiumNotice = null; renderPremium(); renderReferralCards(); syncReferralRewards(); }
   if (tab === 'badges') renderBadges();
-  if (tab === 'profile') renderProfile();
+  if (tab === 'profile') { renderProfile(); renderReferralCards(); syncReferralRewards(); }
   if (tab === 'home') renderFeed();
   if (!opts || !opts.keepScroll) window.scrollTo(0, 0);
 }
@@ -4176,7 +4177,7 @@ function toggleShowcasePrompt(id, btnEl) {
   }
 }
 
-/* ── Premium prompts ── */
+/* ── Real profit prompts (실전 수익화) ── */
 const PREMIUM_FILTERS = [
   { id: 'all', label: '전체' },
   { id: 'agent', label: '🤖 에이전트' },
@@ -4221,7 +4222,7 @@ function renderPremium() {
     const agentCls = p.agentKind === 'video' ? ' video' : p.agentKind === 'shop' ? ' shop' : '';
     const agentBadge = p.agent ? `<span class="pm-agent${agentCls}">${esc(p.agent)}</span>` : '';
     const notice = (!open && state.premiumNotice === p.id)
-      ? `<p class="pm-notice">지금 <b>${pts}P</b> · <b>${p.cost - pts}P</b>만 더 모으면 열려요. 글 <b>+2P</b>·댓글 <b>+1P</b>로 모으거나 충전으로 바로 채울 수 있어요.<br><button class="btn-dark btn-sm" style="margin-top:7px" type="button" data-open-charge>+ 포인트 충전</button></p>`
+      ? `<p class="pm-notice">지금 <b>${pts}P</b> · <b>${p.cost - pts}P</b>만 더 모으면 열려요. 글 <b>+2P</b>·댓글 <b>+1P</b>·친구 추천 <b>+50P</b>로 모으거나 충전으로 채울 수 있어요.<br><button class="btn-dark btn-sm" style="margin-top:7px" type="button" data-open-charge>+ 포인트 충전</button></p>`
       : '';
     if (open) {
       return `<article class="pm-card open" id="pm-${esc(p.id)}">
@@ -4285,16 +4286,144 @@ function copyPremiumPrompt(id, btnEl) {
   }
 }
 
+/* ── 추천인 (닉네임 +50P · Supabase referrals) ── */
+const REFERRAL_BONUS = 50;
+const APP_URL = 'https://khcho0402-sys.github.io/ai-eat/';
+function referralRegistered() { return getRaw(PREFIX + 'referral_registered') !== null; }
+function referralReferrer() { return (getRaw(PREFIX + 'referral_referrer') || '').trim(); }
+function referralState() {
+  try { return JSON.parse(getRaw(PREFIX + 'referral_synced') || 'null') || null; } catch (e) { return null; }
+}
+function referralEarned() {
+  const st = referralState();
+  const nick = loadNick();
+  return st && st.nick === nick ? (Number(st.total) || 0) : 0;
+}
+function referralCardHTML() {
+  const nick = loadNick();
+  const registered = referralRegistered();
+  const from = referralReferrer();
+  const earned = referralEarned();
+  const regBlock = registered
+    ? `<div class="ref-done">✅ 추천인 <b>'${esc(from || '-')}'</b> 등록 완료</div>`
+    : `<div class="ref-in-row">
+        <input class="ref-input" type="text" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="추천인 닉네임" data-ref-input aria-label="추천인 닉네임">
+        <button class="ref-claim" type="button" data-ref-register>등록하기</button>
+      </div>`;
+  return `<div class="ref-card">
+    <div class="ref-head">
+      <span class="ref-ico" aria-hidden="true">🎁</span>
+      <div class="ref-head-txt">
+        <b>친구 추천하면 <em>+${REFERRAL_BONUS}P</em></b>
+        <small>친구가 내 닉네임을 추천인으로 등록하면 나에게 +${REFERRAL_BONUS}P</small>
+      </div>
+    </div>
+    <div class="ref-nick-row">
+      <span class="ref-nick-label">내 닉네임</span>
+      <b class="ref-nick" data-ref-nick>${esc(nick)}</b>
+      <button class="ref-copy" type="button" data-ref-copy>닉네임+주소 복사</button>
+    </div>
+    ${regBlock}
+    <p class="ref-note">지금까지 받은 추천 보상 <b>${earned}P</b> · 보상은 자동으로 포인트에 들어와요. 추천인 등록은 기기당 1번, 내 닉네임은 넣을 수 없어요.</p>
+  </div>`;
+}
+function renderReferralCards() {
+  const html = referralCardHTML();
+  document.querySelectorAll('.ref-slot').forEach(box => { box.innerHTML = html; });
+}
+function copyReferral(btnEl) {
+  const nick = loadNick();
+  const text = `AI를 잡아먹다 — AI 수익화 프롬프트 12종\n${APP_URL}\n들어가서 추천인 닉네임에 '${nick}' 넣어줘!`;
+  const ok = copyText(text);
+  if (!ok) { openCopyFallback(text); return; }
+  if (btnEl) {
+    const prev = btnEl.textContent;
+    btnEl.textContent = '복사됨';
+    setTimeout(() => { if (btnEl.isConnected) btnEl.textContent = prev; }, 1500);
+  }
+  showToast('닉네임·주소 복사 완료 · 친구에게 붙여넣어 보내세요', 'good');
+}
+async function registerReferrer(btnEl) {
+  if (referralRegistered()) { showToast('추천인은 기기당 1번만 등록돼요'); return; }
+  const card = btnEl ? btnEl.closest('.ref-card') : null;
+  const input = card ? card.querySelector('[data-ref-input]') : document.querySelector('[data-ref-input]');
+  const target = (input ? input.value : '').trim().replace(/\s+/g, ' ');
+  const me = loadNick();
+  if (!target) { showToast('추천인 닉네임을 넣어주세요'); if (input) input.focus(); return; }
+  if (target.length > 12) { showToast('닉네임은 12자까지예요'); return; }
+  if (target.toLowerCase() === me.toLowerCase()) { showToast('내 닉네임은 추천인으로 넣을 수 없어요'); return; }
+  const btn = btnEl || (card ? card.querySelector('[data-ref-register]') : null);
+  if (btn) { btn.disabled = true; btn.textContent = '등록 중…'; }
+  try {
+    const raw = await sbFetch('rpc/referral_register', { body: { p_device: SB_DEVICE, p_referee: me, p_referrer: target } });
+    const res = Array.isArray(raw) ? raw[0] : raw;
+    if (res && res.ok) {
+      setRaw(PREFIX + 'referral_registered', JSON.stringify({ at: Date.now() }));
+      setRaw(PREFIX + 'referral_referrer', target);
+      renderReferralCards();
+      showToast(`추천인 '${target}' 등록 완료 · 고마워요!`, 'good');
+      return;
+    }
+    const reason = res && res.reason;
+    if (reason === 'already') {
+      setRaw(PREFIX + 'referral_registered', JSON.stringify({ at: Date.now() }));
+      setRaw(PREFIX + 'referral_referrer', target);
+      renderReferralCards();
+      showToast('이 기기는 이미 추천인을 등록했어요');
+      return;
+    }
+    if (reason === 'self') { showToast('내 닉네임은 추천인으로 넣을 수 없어요'); return; }
+    showToast('등록하지 못했어요 · 닉네임을 확인해 주세요');
+  } catch (e) {
+    showToast('지금은 등록이 안 돼요 · 잠시 뒤 다시 시도해 주세요');
+  } finally {
+    const again = card ? card.querySelector('[data-ref-register]') : null;
+    if (again) { again.disabled = false; again.textContent = '등록하기'; }
+  }
+}
+let referralSyncBusy = false;
+async function syncReferralRewards() {
+  if (referralSyncBusy) return;
+  referralSyncBusy = true;
+  try {
+    const nick = loadNick();
+    const raw = await sbFetch('rpc/referral_sum', { body: { p_nick: nick } });
+    const res = Array.isArray(raw) ? raw[0] : raw;
+    const total = res && Number.isFinite(Number(res.points)) ? Number(res.points) : 0;
+    const prev = referralState();
+    if (!prev || prev.nick !== nick) {
+      // 처음 보는 닉네임은 지금 합계를 기준선으로만 잡는다(과거분 소급 없음)
+      setRaw(PREFIX + 'referral_synced', JSON.stringify({ nick, total, at: Date.now() }));
+      renderReferralCards();
+      return;
+    }
+    const before = Number(prev.total) || 0;
+    if (total > before) {
+      const delta = total - before;
+      grantPointsOnce(PREFIX + 'pt_referral_' + total, delta);
+      setRaw(PREFIX + 'referral_synced', JSON.stringify({ nick, total, at: Date.now() }));
+      renderReferralCards();
+      if (state.tab === 'premium') renderPremium();
+      showToast(`🎉 친구 추천 보상 +${delta}P가 들어왔어요!`, 'good');
+    } else if (total !== before) {
+      setRaw(PREFIX + 'referral_synced', JSON.stringify({ nick, total, at: Date.now() }));
+      renderReferralCards();
+    }
+  } catch (e) {
+    /* 서버에 못 닿으면 조용히 넘어가고 다음 기회에 다시 시도한다 */
+  } finally {
+    referralSyncBusy = false;
+  }
+}
+
 /* ── Point charge (포인트 충전) ── */
 const POINT_PACKS = [
-  { id: 'p50', points: 50, won: 4900, name: '스타터', sub: '프리미엄 1종 + 체험' },
-  { id: 'p120', points: 120, won: 9900, name: '실속', sub: '프리미엄 2~3종', hot: true },
-  { id: 'p300', points: 300, won: 19900, name: '프로', sub: '12종 거의 전체' }
+  { id: 'p50', points: 50, won: 3900, name: '스타터', sub: '실전 프롬프트 1종' },
+  { id: 'p150', points: 150, won: 9900, name: '실속', sub: '프롬프트 1~3종', hot: true },
+  { id: 'p400', points: 400, won: 19900, name: '프로', sub: '12종 중 3~8종' }
 ];
-const CHARGE_TRIAL_POINTS = 50;
-function chargeTrialUsed() { return getRaw(PREFIX + 'pt_charge_trial') !== null; }
 function currentChargePack() {
-  return POINT_PACKS.find(p => p.id === (state.chargePack || 'p120')) || POINT_PACKS[1];
+  return POINT_PACKS.find(p => p.id === (state.chargePack || 'p150')) || POINT_PACKS[1];
 }
 function renderCharge() {
   const box = document.getElementById('chargePacks');
@@ -4314,30 +4443,29 @@ function renderCharge() {
   if (pick) pick.textContent = sel.points + 'P';
   const won = document.getElementById('chargePickWon');
   if (won) won.textContent = fmtNum(sel.won) + '원';
-  const trial = document.querySelector('[data-charge-trial]');
-  if (trial) {
-    const used = chargeTrialUsed();
-    trial.disabled = used;
-    trial.innerHTML = used
-      ? '오픈 체험 충전 완료 <b>+50P</b> · 기기당 1회'
-      : '무료 체험 충전 <b>+50P</b>';
-  }
+  const wait = document.getElementById('chargeWait');
+  if (wait) wait.hidden = !state.chargeNotice;
+  renderReferralCards();
 }
 function openChargeModal() {
-  state.chargePack = state.chargePack || 'p120';
+  state.chargePack = state.chargePack || 'p150';
+  state.chargeNotice = false;
   renderCharge();
+  renderReferralCards();
+  syncReferralRewards();
   openModal('pointModal');
 }
 function pickChargePack(id) {
   if (!POINT_PACKS.some(p => p.id === id)) return;
   state.chargePack = id;
+  state.chargeNotice = false;
   renderCharge();
 }
-function chargeTrial() {
-  if (chargeTrialUsed()) { showToast('체험 충전은 기기당 1번이에요'); return; }
-  grantPointsOnce(PREFIX + 'pt_charge_trial', CHARGE_TRIAL_POINTS);
-  renderCharge();
-  showToast('체험 충전 +' + CHARGE_TRIAL_POINTS + 'P · 지금 ' + getPoints() + 'P', 'good');
+function submitCharge() {
+  state.chargeNotice = true;
+  const wait = document.getElementById('chargeWait');
+  if (wait) wait.hidden = false;
+  showToast('자체 결제 연동 준비 중이에요 · 지금은 결제되지 않아요');
 }
 
 /* ── Badges ── */
@@ -4590,7 +4718,9 @@ function saveNickModal() {
   closeModal('nickModal');
   renderProfile();
   renderFeed();
-  showToast('닉네임을 바꿨어요', 'good');
+  renderReferralCards();
+  syncReferralRewards();
+  showToast('닉네임을 바꿨어요 · 이 닉네임으로 친구가 추천할 수 있어요', 'good');
 }
 async function copyFavoritePrompt(favId, btnEl) {
   const f = state.favorites[favId];
@@ -4877,7 +5007,9 @@ document.addEventListener('click', (e) => {
   if (t.closest('[data-open-charge]')) { openChargeModal(); return; }
   const chPack = t.closest('[data-charge-pack]');
   if (chPack) { pickChargePack(chPack.dataset.chargePack); return; }
-  if (t.closest('[data-charge-trial]')) { chargeTrial(); return; }
+  if (t.closest('[data-charge-submit]')) { submitCharge(); return; }
+  if (t.closest('[data-ref-copy]')) { copyReferral(t.closest('[data-ref-copy]')); return; }
+  if (t.closest('[data-ref-register]')) { registerReferrer(t.closest('[data-ref-register]')); return; }
 
   // premium filter chips
   const pmFilter = t.closest('[data-pm-filter]');
@@ -5032,6 +5164,11 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     saveNickModal();
   }
+  if (e.key === 'Enter' && e.target && e.target.hasAttribute && e.target.hasAttribute('data-ref-input')) {
+    e.preventDefault();
+    const card = e.target.closest('.ref-card');
+    registerReferrer(card ? card.querySelector('[data-ref-register]') : null);
+  }
 });
 
 /* ── Init ── */
@@ -5058,9 +5195,12 @@ function init() {
   renderPremium();
   renderBadges();
   renderProfile();
+  renderReferralCards();
   switchTab('home', { keepScroll: true });
   // 실시간 DB 붙기 (백그라운드) — 실패하면 로컬 모드로 계속 동작
   dbBoot();
+  // 친구 추천 보상 동기화 (서버에 못 닿으면 조용히 넘어감)
+  syncReferralRewards();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
