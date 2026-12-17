@@ -1,5 +1,24 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v13 (2026-12-18)
+<!-- Korean YACHA: Life War · v15 (2026-12-18)
+     · v15 스프라이트 굽기 버그수정: pngRefreshKeep 이 '뭔가 버려질 때만' 굽기 펌프를 깨워
+       시대가 올라가도 3시대 이후 아틀라스가 영영 안 구워지고 벡터 폴백으로 떴다(복싱 등)
+       → keep 목록에 미완성 아틀라스가 있으면 항상 펌프 가동 + 진화 즉시 해당 시대 동기 굽기 + pngCell 즉석 굽기
+     · v15 후반부 난이도 강화(5시대~7시대 노말/하드): 적 유닛 체력·공격력, 스폰 템포, 대공세,
+       적 포격, 적 궁극기(포격 세례), 적 기지 터렛 레벨·사거리·공격력·발사속도·광역 강화
+       (적 후반 강화는 '내 시대/적 시대 중 높은 쪽'이 5시대면 발동 → 적이 시대에서 밀려도 저격수 때부터 강해진다)
+     · v15 원거리 밀착: 최대 사거리 끝이 아니라 밀착 거리(기본 사거리 60%)까지 파고들고
+       원거리끼리 앞쪽 4기까지 겹쳐 선다(탱커·근접보다 앞서지는 않음)
+     · v15 돌격형: 킥보드 돌격(2시대 근접) 속도 23→52 · 유니콘 무적 킥보드 영웅 48→165
+       둘 다 rush 표시 — 이동 중에는 앞선 아군에게 막히지 않고 통과해 전선으로 치고 나간다
+     · v15 기본 유닛(role 0) 슬로우: 명중 시 1.6초간 이동 -38%·공속 -15%, 하늘색 틴트 + ❄ 표시
+     · v15 6시대(드론 세대) 체류시간 연장: xpNeed 2700→5200, 6→7시대 진화 골드 2100 추가
+     · v15 핵 궁극기 대개편: 조준 링 → 곡선 낙하 궤적·탄두·연기 꼬리 → 백색 섬광 → 확산 돔
+       + 3겹 버섯구름 + 3겹 방사형 충격파 링 + 잔해·불똥·잔여 연기 (퍼프 스프라이트 굽기 재사용)
+     · v15 궁극기 아군 오사(팀킬) 점검: 1~7시대 전부 아군 피해 0 (적군·적 기지만 피해)
+       드론 공습 투하 시작점을 우리 최전방 앞으로 잡아 아군 머리 위 폭발 오해 제거
+     · v15 기지 HP ×1.8 상향, 진화 시 최대 HP 상승+풀 회복, HUD 체력바 칸 수도 시대에 맞춰 증가
+     · v15 터렛 대개편: 사거리 전단계 +35~60 (198·212·228·248·270·292·356·420), 공격력 +18~24%
+       비주얼: 2단 플린스·버트레스·리벳·슬롯·흉벽·깃발·돔 헤드·포구제동기·에너지 코어·발사 섬광·반동
      · v13 전 시대(1~7시대) 고퀄 SD 일러스트 42칸 통합: 하단 카드 아이콘까지 일러스트로
        · PNG_SPR 6칸 → 42칸 (idx = era*6 + role*2 + side) · 아틀라스는 시대별로 나눠 구움
        · 2~7시대 18종 × 아군/적군 36장 + 1시대 6장 · foot 은 실루엣 무게중심 실측값
@@ -25,7 +44,7 @@
      · 시뮬: 1-D x정렬 전투 판정, 제로-GC 객체 풀, 제자리 압축
      · 물량: 진영당 30기 (양 진영 60기 교전)
      · 밸런스: 초반은 '터렛(건물) 먼저' — 터렛 광역 화력으로 버티고 진화 -->
-<html lang="en" data-wide data-ver="v13">
+<html lang="en" data-wide data-ver="v15">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -953,8 +972,8 @@ input[type=range]::-moz-range-thumb{ width:18px; height:18px; border-radius:50%;
         <div class="sjourney" id="startJourney">Toddler → Kid → Teen → Young Adult → Prime → Cyber → Transcend</div>
         <div class="diffList">
           <button class="diffBtn easy" data-diff="easy"><span class="dname"><span class="dn">Easy</span><span class="den">EASY</span></span><span class="ddesc">Relaxed start<br>Build turret · hold the line</span><span class="darrow">▶</span></button>
-          <button class="diffBtn normal sel" data-diff="normal"><span class="dname"><span class="dn">Normal</span><span class="den">NORMAL</span></span><span class="ddesc">Turret first, then evolve<br>Enemy income ×1.1 · 30-unit armies</span><span class="darrow">▶</span></button>
-          <button class="diffBtn hard" data-diff="hard"><span class="dname"><span class="dn">Hard</span><span class="den">HARD</span></span><span class="ddesc">One slip and you lose<br>Enemy income ×1.4 · constant shelling</span><span class="darrow">▶</span></button>
+          <button class="diffBtn normal sel" data-diff="normal"><span class="dname"><span class="dn">Normal</span><span class="den">NORMAL</span></span><span class="ddesc">Turret first, then evolve<br>Enemy income ×1.14 · late-game escalation</span><span class="darrow">▶</span></button>
+          <button class="diffBtn hard" data-diff="hard"><span class="dname"><span class="dn">Hard</span><span class="den">HARD</span></span><span class="ddesc">One slip and you lose<br>Enemy income ×1.5 · relentless late game</span><span class="darrow">▶</span></button>
         </div>
         <button id="startBtn"><span class="sb-t">게임 시작</span><span class="sb-s" id="startBtnDiff">NORMAL</span></button>
         <div class="ctrlhint" id="ctrlHint"><span class="hint-d">Tap/click a unit to summon · 1–3 summon · E evolve · Q ultimate · T turret · P pause</span><span class="hint-m">Tap a unit to summon · Evolve · Ultimate · Pause</span></div>
@@ -1254,33 +1273,68 @@ const DIFFS = {
     rubber: 0.55, catchup: 0.15, uHp: 0.85, uDmg: 0.85, over: 0, needMul: 0.70,
     strikeGap: 80, strikeN: 1, strikePct: 0.015, eBaseMul: 1.35,
     turretLv: [0, 0, 0, 1, 1, 1, 2], comp: [0.50, 0.30, 0.20], tempo: 0.55,
+    turretLvP: [0, 0, 0, 1, 1, 1, 2],
   },
   normal: {
     key: 'normal', name: '노말', en: 'NORMAL', color: '#ffe08a',
-    desc: '터렛으로 버티고 진화 · 적 수입 1.1배',
-    incomeMul: 1.10, spawnMul: 1.0, xpMul: 1.25, turretMul: 1.0, wave: 3, waveGap: 30, cap: 26,
-    rubber: 0.80, catchup: 0.30, uHp: 1.28, uDmg: 1.20, over: 2, needMul: 1.0,
+    desc: '터렛으로 버티고 진화 · 적 수입 1.14배',
+    incomeMul: 1.14, spawnMul: 1.0, xpMul: 1.25, turretMul: 1.0, wave: 3, waveGap: 30, cap: 26,
+    rubber: 0.80, catchup: 0.30, uHp: 1.32, uDmg: 1.24, over: 2, needMul: 1.0,
     strikeGap: 40, strikeN: 2, strikePct: 0.040, eBaseMul: 1.80,
-    turretLv: [0, 1, 2, 2, 3, 4, 4], comp: [0.34, 0.30, 0.36], tempo: 1.0,
+    /* v15: 5시대(era 4)부터 적이 달라진다 — 터렛 Lv 3/4/4 → 4/5/6 + 후반 배율 */
+    turretLv: [0, 1, 2, 2, 4, 5, 6], comp: [0.34, 0.30, 0.36], tempo: 1.0,
+    turretLvP: [0, 1, 2, 2, 4, 5, 6],     // v15: 플레이어 시대 기준 적 터렛 레벨(적이 시대에서 뒤처져도 저격수 때부터 강화)
+    late: { from: 4, hp: 1.78, dmg: 1.56, spawn: 0.52, waveAdd: 2, waveGap: 0.46, tempo: 1.40, income: 1.55, capAdd: 4,
+            strikeDmg: 1.80, strikeGap: 0.52, strikePct: 1.50, strikeAdd: 1,
+            tDmg: 1.85, tCd: 0.70, tRng: 1.16, tSplash: 2.4,
+            ultPeriod: 20, ultN: 8, ultDmg: 2.00, ultPct: 0.26, ultRad: 84, ultBasePct: 0.052 },
   },
   hard: {
     key: 'hard', name: '하드', en: 'HARD', color: '#ff9c9c',
-    desc: '방심하면 바로 패배 · 적 수입 1.4배',
-    incomeMul: 1.42, spawnMul: 1.0, xpMul: 1.50, turretMul: 1.40, wave: 4, waveGap: 22, cap: 30,
-    rubber: 1.15, catchup: 0.45, uHp: 1.75, uDmg: 1.62, over: 3, needMul: 1.05,
-    strikeGap: 26, strikeN: 3, strikePct: 0.055, eBaseMul: 2.30,
-    turretLv: [1, 2, 2, 3, 4, 5, 5], comp: [0.24, 0.30, 0.46], tempo: 1.05,
+    desc: '방심하면 바로 패배 · 적 수입 1.5배',
+    incomeMul: 1.50, spawnMul: 1.0, xpMul: 1.55, turretMul: 1.40, wave: 4, waveGap: 19, cap: 30,
+    rubber: 1.15, catchup: 0.45, uHp: 1.88, uDmg: 1.73, over: 3, needMul: 1.05,
+    strikeGap: 23, strikeN: 3, strikePct: 0.059, eBaseMul: 2.30,
+    /* v15: 하드도 5시대부터 적 터렛 5/6/6 + 후반 배율 */
+    turretLv: [1, 2, 2, 3, 5, 6, 6], comp: [0.24, 0.30, 0.46], tempo: 1.05,
+    turretLvP: [1, 2, 2, 3, 5, 6, 6],
+    late: { from: 4, hp: 1.32, dmg: 1.24, spawn: 0.72, waveAdd: 1, waveGap: 0.68, tempo: 1.15, income: 1.22, capAdd: 0,
+            strikeDmg: 1.37, strikeGap: 0.75, strikePct: 1.32, strikeAdd: 0,
+            tDmg: 1.38, tCd: 0.81, tRng: 1.14, tSplash: 2.2,
+            ultPeriod: 30, ultN: 7, ultDmg: 1.60, ultPct: 0.215, ultRad: 78, ultBasePct: 0.041 },
   },
 };
 let diffKey = 'normal';
 function diff() { return DIFFS[diffKey] || DIFFS.normal; }
+/* v15: 후반부(5시대 = era index 4)부터 적 강화 배율표. 해당 시대가 아니면 null */
+function lateCfg(D, era) {
+  const L = (D || diff()).late;
+  if (!L || era < (L.from === undefined ? 4 : L.from)) return null;
+  return L;
+}
+/* v15: 적 후반 강화는 '내 시대 또는 적 시대 중 높은 쪽'(battle era)이 5시대면 켜진다.
+   적이 시대에서 뒤처져 있어도, 우리가 저격수(5시대)를 뽑는 순간부터 적이 달라진다. */
+function lateForEnemy(D) {
+  D = D || diff();
+  if (!G) return lateCfg(D, 4);
+  return lateCfg(D, G.p.era > G.e.era ? G.p.era : G.e.era);
+}
+/* v15: 적 기지 터렛 레벨 — 적 시대뿐 아니라 '플레이어 시대'도 본다.
+   적이 시대에서 뒤처져 있어도 우리가 5시대(저격수) 이상이면 적 터렛이 강화된다. */
+function enemyTurretLv() {
+  const D = diff();
+  const byFoe = D.turretLv[G.e.era] || 0;
+  const byP = (D.turretLvP && D.turretLvP[G.p.era]) || 0;
+  return Math.min(TURRET_MAX, Math.max(byFoe, byP));
+}
 /* v6: 플레이어 시대 진화에 필요한 XP — 난이도별 needMul(이지는 더 빨리 자란다) */
 function eraNeed(i) { return Math.round(ERAS[i].xpNeed * (diff().needMul || 1)); }
 /* ---- v7: 전쟁시대식 '시대 진화 골드' — XP + 골드가 모두 차아 버튼이 열린다.
    기준: 시대별 수입(1.3 → 150/s)으로 약 30~50초 분량 = 한 시대 패시브 수입의 30~50%.
    터렛 1회 업그레이드(그 시대 기준 10~3,040)보다 크고, 유닛 여러 기를 포기하는 선택.
    [1→2, 2→3, 3→4, 4→5, 5→6, 6→7] ---- */
-const ERA_UP_COST = [20, 60, 190, 560, 1500];
+/* v15: 6→7시대(드론 세대 → 초월기)도 진화 골드를 요구한다(2100) — 6시대를 좀 더 즐기게 */
+const ERA_UP_COST = [20, 60, 190, 560, 1500, 2100];
 let ERA_UP_ENEMY = 1.10;                // 적 비용 = 같은 표 × 난이도 수입배율 × 1.10 (플레이어보다 조금 늦게 진화)
 function eraUpCost(i, isFoe) {
   const c = ERA_UP_COST[i] || 0;
@@ -1299,11 +1353,11 @@ const TURRET_MAX = 8;
 const TURRET_FLOORS = 3;
 const TURRET = {                   // 우리 기지 터렛 (레벨 1~8)
   cost:  [10, 16, 24, 42, 62, 92, 132, 190],        // × TURRET_ERA[현재 시대]
-  dmg:   [26, 40, 58, 84, 118, 160, 210, 280],      // × ERA_SCALE[현재 시대] — 초반 3층이 전선을 지탱
+  /* v15: 터렛을 '핵심 공략 수단'으로 — 전 단계 사거리 +35~60, 공격력 +18~24%.
+     1층(198)부터 중앙 부근, 만렙(420)은 적 기지(401)를 넘어 적 진영까지 커버한다. */
+  dmg:   [31, 48, 71, 102, 142, 194, 254, 332],     // × ERA_SCALE[현재 시대]
   cd:    [0.62, 0.58, 0.54, 0.50, 0.46, 0.42, 0.38, 0.34],
-  /* v12: 만렙(8) 사거리 410 = 우리 터렛(63) → 적 기지 앞면(464) 401 을 넘어 적 진영에 닿는다.
-     1~6단계는 v11 그대로 두고, 7단계에서 크게 늘고(246→320) 만렙에서 적 진영까지 열린다(410). */
-  range: [158, 168, 178, 196, 212, 228, 320, 410],  // 단계별 사거리
+  range: [198, 212, 228, 248, 270, 292, 356, 420],  // 단계별 사거리
   baseDr:[0, 0.02, 0.04, 0.06, 0.09, 0.12, 0.15, 0.18], // 우리 기지 받는 피해 감소
 };
 /* v12: 터렛 만렙(8)은 사거리 안의 '적 기지'도 직접 포격한다.
@@ -1337,7 +1391,7 @@ const ERAS = [
     baseHp: 2800, income: 3.4, xpNeed: 200,
     ult: { name: '유니콘 무적 킥보드', hint: '8초간 무적 킥보드로 돌격!' },
     units: [
-      { name: '킥보드 돌격', role: 0, cost: 2, hp: 120, dmg: 12, cd: 0.7, range: 28, speed: 23 },
+      { name: '킥보드 돌격', role: 0, cost: 2, hp: 120, dmg: 12, cd: 0.7, range: 28, speed: 52, rush: 1 },
       { name: '헬멧 방패 탱커', role: 1, cost: 5, hp: 400, dmg: 20, cd: 1.0, range: 28, speed: 14, dr: 0.52 },
       { name: '돌 던지기', role: 2, cost: 4, hp: 72, dmg: 33, cd: 1.0, range: 105, speed: 9 },
     ],
@@ -1374,7 +1428,7 @@ const ERAS = [
   },
   {
     tag: '6시대', name: '미래기', alias: '로봇',
-    baseHp: 150000, income: 78, xpNeed: 2700,
+    baseHp: 150000, income: 78, xpNeed: 5200,     // v15: 2700 → 5200 — 드론 세대(6시대) 교전 구간을 더 붙잡아 둔다
     ult: { name: '드론 공습', hint: '드론 편대가 상공에서 적진을 폭격!' },
     units: [
       { name: '경량 배틀봇', role: 0, cost: 16, hp: 2200, dmg: 220, cd: 0.7, range: 36, speed: 19 },
@@ -1395,7 +1449,7 @@ const ERAS = [
 ];
 
 /* 궁극기로 소환되는 특수 유닛 설정 */
-const HERO_UNICORN = { hero: 'unicorn', era: 1, role: 0, name: '유니콘 킥보더', hp: 1e9, dmg: 29, cd: 0.22, range: 30, speed: 46, invincible: true, life: 8, baseMul: 1.3 };
+const HERO_UNICORN = { hero: 'unicorn', era: 1, role: 0, name: '유니콘 킥보더', hp: 1e9, dmg: 29, cd: 0.22, range: 30, speed: 165, rush: 1, invincible: true, life: 8, baseMul: 1.3 };
 const HERO_BB      = { hero: 'bb',      era: 2, role: 2, name: '비비탄 소총수',   hp: 600, dmg: 1,  cd: 0.1,  range: 150, speed: 14, life: 6.5, baseMul: 1 };
 
 /* 유닛 스프라이트 대략 높이(체력바 위치·미리보기 스케일용) */
@@ -1433,13 +1487,13 @@ const ERA_EN = [
 ];
 const DIFF_EN = {
   easy:   { name: 'Easy',   en: 'EASY',   desc: 'Relaxed start<br>Build turret · hold the line' },
-  normal: { name: 'Normal', en: 'NORMAL', desc: 'Turret first, then evolve<br>Enemy income ×1.1 · 30-unit armies' },
-  hard:   { name: 'Hard',   en: 'HARD',   desc: 'One slip and you lose<br>Enemy income ×1.4 · constant shelling' },
+  normal: { name: 'Normal', en: 'NORMAL', desc: 'Turret first, then evolve<br>Enemy income ×1.14 · late-game escalation' },
+  hard:   { name: 'Hard',   en: 'HARD',   desc: 'One slip and you lose<br>Enemy income ×1.5 · relentless late game' },
 };
 const DIFF_KO = {
   easy:   { name: '이지', en: 'EASY',   desc: '여유롭게 입문<br>터렛부터 짓고 버티기' },
-  normal: { name: '노말', en: 'NORMAL', desc: '터렛으로 버티고 진화<br>적 수입 1.1배 · 30기 물량전' },
-  hard:   { name: '하드', en: 'HARD',   desc: '방심하면 바로 패배<br>적 수입 1.4배 · 계속되는 포격' },
+  normal: { name: '노말', en: 'NORMAL', desc: '터렛으로 버티고 진화<br>적 수입 1.14배 · 5시대부터 적 강화' },
+  hard:   { name: '하드', en: 'HARD',   desc: '방심하면 바로 패배<br>적 수입 1.5배 · 후반 총공세' },
 };
 function diffName(k){ k = k || diffKey; if (LANG === 'ko') return (DIFFS[k] || DIFFS.normal).name; return (DIFF_EN[k] || DIFF_EN.normal).name; }
 function eraTag(i){ return LANG === 'ko' ? ERAS[i].tag : ERA_EN[i].tag; }
@@ -1464,12 +1518,15 @@ const lerp = (a, b, t) => a + (b - a) * t;
 
 /* v6: 우리 기지는 적 기지보다 2.4배 두껍다 — 한 번 뚫려도 버티고 역전할 여지를 만든다 */
 let P_BASE_MUL = 2.6;
-function baseHpOf(isFoe, era) { return Math.round(ERAS[era].baseHp * (isFoe ? (diff().eBaseMul || 1) : P_BASE_MUL)); }
+/* v15: 양 진영 기지 HP 전체 상향(×1.8) — 공방 체류시간을 늘린다.
+   세대 진화 시 maxHp 가 그 세대 스케일로 오르고(hp 는 즉시 풀 회복), HUD 체력바 칸 수도 시대에 맞춰 는다. */
+const BASE_HP_MUL = 1.8;
+function baseHpOf(isFoe, era) { return Math.round(ERAS[era].baseHp * BASE_HP_MUL * (isFoe ? (diff().eBaseMul || 1) : P_BASE_MUL)); }
 function newSide(isFoe) {
   return {
     isFoe, money: START_MONEY, xp: 0, era: 0, atkLv: 0,
     hp: baseHpOf(isFoe, 0), maxHp: baseHpOf(isFoe, 0), hitFlash: 0,
-    turret: 0, turretCd: 0, turretAngle: isFoe ? Math.PI + 0.55 : -0.55, siegeCd: 0,
+    turret: 0, turretCd: 0, turretAngle: isFoe ? Math.PI + 0.55 : -0.55, siegeCd: 0, turretFlash: 0,
     spawnTimer: 1.0, want: -1, ult: 0, compBag: [], waveTimer: 34, strikeTimer: 26,
   };
 }
@@ -1516,6 +1573,7 @@ function startGame(k) {
   auBgmKick();
   /* v7: 첫 프레임에 배경을 굽느라 멈칫하지 않도록 게임 시작 시점에 미리 그려 둔다 */
   try { resize(); drawBgLayer(); prebakeEra(G.p.era); } catch (e) {}
+  try { pngRefreshKeep(); pngEnsureEra(G.p.era); } catch (e) {}
   if (G) setBanner(L('BUILD THE TURRET FIRST! 🏰', '먼저 터렛(건물)을 지어라! 🏰'),
     L('Units alone run dry — turret kills pay you back. Then evolve!',
       '유닛만 뽑으면 골드가 마른다 · 터렛이 잡은 적이 골드가 된다 · 그다음 진화!'), '#ffd166');
@@ -2256,7 +2314,7 @@ function spawnUnit(side, role, hero) {
     cost: hero ? 0 : cfg.cost,
     x: side === 0 ? BASE_PLAYER_X + 4 + Math.random() * 6 : BASE_ENEMY_X - 4 - Math.random() * 6,
     hp: cfg.hp * (side === 0 ? atkHpMul() : 1), maxHp: cfg.hp * (side === 0 ? atkHpMul() : 1), dr: cfg.dr || 0, cd: 0.25,
-    atkAnim: 0, hitFlash: 0, moving: false, dead: false, numAcc: 0, lastNumT: -9, dmgMul: 1,
+    atkAnim: 0, hitFlash: 0, slowT: 0, moving: false, dead: false, numAcc: 0, lastNumT: -9, dmgMul: 1,
     guard: 0.7,                                  // 스폰 직후 0.7초 무적 (기지 앞 재건 여지)
     h: r === 1 ? 30 : 24,
     hero: hero ? hero.hero : null, life: hero ? hero.life : 0,
@@ -2265,9 +2323,10 @@ function spawnUnit(side, role, hero) {
   u.rewardMoney = hero ? 0 : Math.max(1, Math.round(cfg.cost * KILL_MONEY_RATE));
   u.rewardXp = hero ? 0 : KILL_XP[u.era][u.role];
   u.lane = 0;                               // v10: 3줄 레인 Y 오프셋 폐기 — 모든 유닛이 단일 지면선(GY) 위에 선다
-  if (side === 1 && !hero) {                // v5: 난이도별 적 유닛 질적 배율
+  if (side === 1 && !hero) {                // v5: 난이도별 적 유닛 질적 배율 · v15: 5시대부터 후반 배율 추가
     const D = diff();
-    const hpMul = D.uHp || 1, dmMul = D.uDmg || 1;
+    const LB = lateForEnemy(D);
+    const hpMul = (D.uHp || 1) * (LB ? (LB.hp || 1) : 1), dmMul = (D.uDmg || 1) * (LB ? (LB.dmg || 1) : 1);
     if (hpMul !== 1) { u.hp = u.maxHp = Math.max(1, Math.round(cfg.hp * hpMul)); }
     if (dmMul !== 1) u.dmgMul = dmMul;
   }
@@ -2278,7 +2337,8 @@ function spawnUnit(side, role, hero) {
 function capP() { return (IS_MOBILE ? UNIT_CAP_P_M[G.p.era] : UNIT_CAP_P[G.p.era]) || UNIT_CAP; }
 function capE() {
   const c = (IS_MOBILE ? UNIT_CAP_E_M[G.e.era] : UNIT_CAP_E[G.e.era]) || UNIT_CAP;
-  const d = diff().cap;
+  const D = diff(), LB = lateForEnemy(D);
+  const d = (D.cap || 0) + (LB ? (LB.capAdd || 0) : 0);
   return d ? Math.min(c, d) : c;
 }
 
@@ -2311,7 +2371,13 @@ function tryEvolve() {
   G.p.xp = 0;
   G.p.era++;
   G.p.maxHp = baseHpOf(false, G.p.era); G.p.hp = G.p.maxHp;
-  setBanner(L('EVOLUTION!', '시대 진화!'), eraFull(G.p.era), '#ffe08a');
+  setBanner(L('EVOLUTION!', '시대 진화!'), eraFull(G.p.era) + L(' · Base HP ' + fmtNum(G.p.maxHp), ' · 기지 최대 체력 ' + fmtNum(G.p.maxHp)), '#ffe08a');
+  /* v15: 우리가 5시대(저격수) 이상으로 진화하면 적 기지 터렛도 강화된다 */
+  const foeT = enemyTurretLv();
+  if (foeT > G.e.turret) {
+    G.e.turret = foeT;
+    addFloat(BASE_ENEMY_X - 14, GY - 136, L('Enemy turret Lv.' + foeT + '!', '적 터렛 강화! Lv.' + foeT), '#ff9b8a', 14);
+  }
   G.flash = 0.4; sfx('evolve');
   spawnSparks(BASE_PLAYER_X - 12, GY - 46, 26, ['#ffd166', '#7af7ff', '#ffffff']);
   updateUnitButtons();
@@ -2319,6 +2385,8 @@ function tryEvolve() {
   lastUI = {}; syncUI();
   prebakeEra(G.p.era);
   evictSpritesExcept([G.p.era, G.e.era]);
+  /* v15: 진화 직후 새 시대 아틀라스를 바로 굽는다 — 보통은 다음 시대 예약 굽기로 이미 준비돼 있다 */
+  pngRefreshKeep(); pngEnsureEra(G.p.era);
 }
 
 /* v6: 7시대 최종 — $1,000 마다 Lv.1~10. 공격력·공속·사거리·아군 방어·기지 방어가 단계별 상승,
@@ -2378,10 +2446,14 @@ function evolveEnemy() {
   e.xp = 0;
   e.era++;
   e.maxHp = baseHpOf(true, e.era); e.hp = e.maxHp;
-  e.turret = diff().turretLv[e.era];
+  e.turret = enemyTurretLv();
   e.spawnTimer = 0.6;
   spawnSparks(BASE_ENEMY_X + 12, GY - 46, 20, ['#ff7b7b', '#ffd166']);
   addFloat(BASE_ENEMY_X - 14, GY - 118, L('Enemy evolved! ', '적 진화! ') + eraTag(e.era), '#ff9b8a', 14);
+  addFloat(BASE_ENEMY_X - 14, GY - 94, L('Base HP ' + fmtNum(e.maxHp), '적 기지 체력 ' + fmtNum(e.maxHp)), '#ff9b8a', 12);
+  if (e.era >= 4) addFloat(BASE_ENEMY_X - 14, GY - 136, L('Enemy turret Lv.' + e.turret, '적 터렛 강화 Lv.' + e.turret), '#ff9b8a', 13);
+  /* v15: 적이 새 시대로 들어서는 순간 그 시대 아틀라스를 즉시 굽는다 (벡터 폴백 0) */
+  pngRefreshKeep(); pngEnsureEra(e.era);
   G.shake = Math.max(G.shake, 4);
 }
 
@@ -2433,9 +2505,10 @@ function useUltimate() {
     G.flash = Math.max(G.flash, 0.25); G.shake = Math.max(G.shake, 8);
     spawnSparks(BASE_PLAYER_X + 14, GY - 26, 16, ['#ffd166', '#ffffff', '#ff9bc7']);
   } else if (era === 1) {
-    /* 유니콘 무적 킥보드 — 무적인데다 지나가는 적을 광역으로 날린다 */
+    /* 유니콘 무적 킥보드 — 무적인데다 지나가는 적을 광역으로 날린다.
+       v15: 속도 48 → 165 (곧바로 전선으로 치고 나가 남은 시간을 싸우는 데 쓴다) + 돌격형(rush) 통과 */
     spawnUnit(0, 0, { hero: 'unicorn', era: 1, role: 0, name: HERO_UNICORN.name, hp: 1e9,
-      dmg: ERAS[1].units[1].hp * 0.30, cd: 0.22, range: 34, speed: 48, invincible: true, life: 8, baseMul: 1.3 });
+      dmg: ERAS[1].units[1].hp * 0.30, cd: 0.22, range: 34, speed: 165, rush: 1, invincible: true, life: 8, baseMul: 1.3 });
     G.flash = Math.max(G.flash, 0.22); G.shake = Math.max(G.shake, 6);
   } else if (era === 2) {
     /* 비비탄 소총 난사 — 전군 비비탄 + 영웅 2기가 광역 탄을 뿌린다 */
@@ -2457,17 +2530,23 @@ function useUltimate() {
     /* 수류탄 폭격 */
     launchGrenades();
   } else if (era === 5) {
-    /* 드론 공습 — 6기가 전선을 따라 줄지어 내려가며 폭탄을 퍼붓는다 (전장 전체 커버) */
+    /* 드론 공습 — 6기가 전선을 따라 줄지어 내려가며 폭탄을 퍼붓는다 (전장 전체 커버)
+       v15: 투하 시작점을 '우리 최전방' 앞으로 잡는다 — 폭탄이 아군 머리 위에 떨어져
+       아군을 때리는 것처럼 보이던 오해를 없앤다(피해는 원래도 적군 전용). */
+    let myFront = 0;
+    for (let j = 0; j < G.units.length; j++) { const u = G.units[j]; if (!u.dead && u.side === 0 && !u.hero && u.x > myFront) myFront = u.x; }
+    const dropX0 = myFront > 130 ? Math.min(360, myFront - 24) : 96;
+    const dStep = Math.max(12, (BASE_ENEMY_X - 36 - dropX0) / 5);
     for (let i = 0; i < 6; i++) {
       const dr = poolGet('drone');
       dr.x = BASE_PLAYER_X - 10 - i * 30; dr.y = GY - 152 - (i % 2) * 18;
-      dr.vx = 240; dr.dropFrom = 96 + i * 58; dr.dropCd = 0.05; dr.dropN = 0; dr.dead = false;
+      dr.vx = 240; dr.dropFrom = dropX0 + i * dStep; dr.dropCd = 0.05; dr.dropN = 0; dr.dead = false;
       G.drones.push(dr);
     }
     G.flash = Math.max(G.flash, 0.18);
   } else {
     /* 핵 출격 */
-    G.nuke = { phase: 'warn', t: 0, nextWarn: 0, x: BASE_ENEMY_X + 12, y: -40 };
+    G.nuke = { phase: 'warn', t: 0, nextWarn: 0, x: BASE_ENEMY_X + 10, y: -90 };
   }
 }
 
@@ -2612,6 +2691,16 @@ function fillOverlay(result) {
 const PROJ_SPEED = [130, 150, 190, 210, 260, 300, 330];
 const PROJ_KIND  = ['bottle', 'rock', 'pellet', 'can', null, 'missile', null];
 
+/* ---- v15: 기본 유닛(role 0) 슬로우 디버프 ----------------------------------
+   각 시대 가장 싼 기본 유닛(아기~플라즈마 블레이드봇)이 적 유닛을 명중시키면
+   1.6초간 이동속도 38% 감소 + 공격 간격 18% 증가. 머리 위에 작은 눈결정(❄) 표시. */
+const SLOW_DUR = 1.6;      // 지속 시간(초) — 명중할 때마다 갱신
+const SLOW_SPD = 0.62;     // 이동속도 배율 (38% 감소)
+const SLOW_CDMUL = 1.18;   // 공격 간격 배율 (공속 약 15% 감소)
+function applySlow(u) {
+  if (!u || u.dead) return;
+  u.slowT = SLOW_DUR;
+}
 function stepUnit(u, dt) {
   try {
     if (u.life > 0) {
@@ -2620,6 +2709,7 @@ function stepUnit(u, dt) {
     }
     if (u.guard > 0) u.guard -= dt;
     if (u.hitFlash > 0) u.hitFlash -= dt;
+    if (u.slowT > 0) u.slowT -= dt;                // v15: 슬로우 잔여 시간
     if (u.atkAnim > 0) u.atkAnim = Math.max(0, u.atkAnim - dt * 3.6);
     u.cd -= dt;
 
@@ -2649,11 +2739,18 @@ function stepUnit(u, dt) {
         else range *= atkRangeMul();
       }
     } else if (u.dmgMul) dmg *= u.dmgMul;
+    /* v15: 슬로우에 걸린 유닛은 공격 간격이 조금 길어진다 (이동속도는 이동할 때 배율 적용) */
+    if (u.slowT > 0) cdMax *= SLOW_CDMUL;
 
     const front = u.x;      // v12: 몸통 중심으로 거리 판정 (예전 ±6 오프셋은 근접 12만큼 '허공 사거리'를 만들었다)
     /* v12: 전선에서 겹쳐 싸우는 2~4번째 줄만 여유 사거리를 받는다.
        1번째 줄(맨 앞)은 정상 사거리로 붙어야 두 전선이 떨어져 서서 서로 못 때리는 일이 없다. */
     const reach = range + (u.fr > 0 ? STACK_REACH : 0);
+    /* v15: 원거리 밀착 — 최대 사거리 끝이 아니라 '밀착 거리'(기본 사거리의 RANGED_PUSH)까지
+       파고들어 탱커 바로 뒤에 붙어 싸운다. 밀착 거리는 근접·탱커 정지 거리(≈26~38)보다
+       항상 커서 원거리가 앞줄을 추월하지는 않는다. (bbMode·영웅은 기존 사거리 유지) */
+    const isRanged = (u.role === 2 && !bbMode && u.hero !== 'unicorn' && u.hero !== 'bb');
+    const closeReach = isRanged ? Math.max(RANGED_CLOSE_MIN, Math.min(reach, cfg.range * RANGED_PUSH)) : reach;
     /* v8: x 정렬 인덱스에서 사거리 창만 훑는다. 전체 유닛 순회(n^2) 없음. */
     let target = null, best = 1e9;
     if (SORTED_N > 0) {
@@ -2683,11 +2780,13 @@ function stepUnit(u, dt) {
       }
     }
     if (vanguard) { target = null; baseInRange = false; }
-    /* v6 종결: Lv.10 아군 원거리 유닛은 전장 어디서든 적 기지를 향해 절반을 갈겨댄다 */
+    /* v15: 원거리는 적(또는 적 기지)이 '밀착 거리' 안에 들어와야 멈추고 사격한다.
+       최대 사거리 안이어도 그보다 멀면 계속 앞으로 파고든다. */
+    const hold = isRanged ? ((target && best <= closeReach) || (baseInRange && distBase <= closeReach)) : !!(target || baseInRange);
     if (target && baseInRange && u.side === 0 && u.role === 2 && atkMaxed() && Math.random() < 0.5) target = null;
 
     let moved = false;
-    if (target || baseInRange) {
+    if (hold) {
       if (u.cd <= 0) {
         u.cd = cdMax;
         u.atkAnim = 1;
@@ -2706,6 +2805,8 @@ function stepUnit(u, dt) {
           if (target) {
             damageUnit(target, dmg, u.side, u.era);
             spawnHit(target.x, GY - target.h, 0.9);
+            /* v15: 가장 싼 기본 유닛(role 0)의 명중 → 짧은 슬로우 디버프 */
+            if (u.role === 0) applySlow(target);
             /* v14: 유니콘 킥보드는 부딪친 적 주변까지 날린다 */
             if (u.hero === 'unicorn') ultSplashAround(target.x, ULT_TUNE[1].rad, dmg * 0.8, u.era, u.side, target);
           } else {
@@ -2716,7 +2817,7 @@ function stepUnit(u, dt) {
         }
       }
     } else {
-      const nx = u.x + dir * cfg.speed * dt;
+      const nx = u.x + dir * cfg.speed * (u.slowT > 0 ? SLOW_SPD : 1) * dt;
       /* v8 버그수정: 근접 유닛이 적 기지를 지나쳐 x=W-30 에 멈춰 서서
          기지를 영원히 때리지 못하던 문제 — 기지 앞에서 멈춘다. */
       const lo = u.side === 0 ? BASE_PLAYER_X - 2 : BASE_PLAYER_X + 6;
@@ -2738,6 +2839,11 @@ const STACK_MAX = 4;      // 전선에서 겹쳐 싸우는 최대 기수
 const STACK_GAP = 3.2;    // 겹친 기수 사이 간격(월드 단위) — 스프라이트가 포개져 한 덩어리로 보인다
 const QUEUE_GAP = 12;     // 4기를 넘은 유닛이 줄 서는 간격
 const STACK_REACH = 10;   // 겹친 2~4번째 줄이 같은 적을 때릴 수 있는 여유 사거리
+/* v15: 원거리 밀착 대형 — 기본 사거리 60%까지 파고들고, 원거리끼리 앞쪽 4기까지 겹쳐 선다 */
+const RANGED_PUSH = 0.60;       // 원거리가 멈추는 거리 = 기본 사거리의 60%
+const RANGED_CLOSE_MIN = 46;    // 밀착 거리 하한 (근접·탱커 정지 거리 26~38 보다 항상 멀다)
+const RANGED_STACK = 4;         // 원거리끼리 앞쪽 4기까지 겹쳐 선다
+const RANGED_GAP = 3.4;         // 겹친 원거리 사이 간격
 
 function separateUnits() {
   /* v8: x 정렬 배열의 이웃 창(간격 20 이내)만 검사 — n^2/2 → n·k */
@@ -2746,12 +2852,25 @@ function separateUnits() {
   let cm = 0, cf = 0;
   for (let i = n - 1; i >= 0; i--) { const u = arr[i]; if (!u.dead && u.side === 0) u.fr = cm++; }
   for (let i = 0; i < n; i++) { const u = arr[i]; if (!u.dead && u.side === 1) u.fr = cf++; }
+  /* v15: 원거리 전방 순위(0 = 가장 앞 원거리) — 원거리끼리 앞쪽 4기까지 겹쳐 서게 한다 */
+  let rm = 0, rf = 0;
+  for (let i = n - 1; i >= 0; i--) { const u = arr[i]; if (!u.dead && u.side === 0 && u.role === 2) u.rr = rm++; }
+  for (let i = 0; i < n; i++) { const u = arr[i]; if (!u.dead && u.side === 1 && u.role === 2) u.rr = rf++; }
   for (let i = 0; i < n; i++) {
     const a = arr[i]; if (a.dead) continue;
     for (let j = i + 1; j < n; j++) {
       const b = arr[j];
       if (b.x - a.x >= 20) break;
       if (b.dead || a.side !== b.side) continue;
+      /* ── v15: 돌격형(킥보드 돌격·유니콘 무적 킥보드)은 이동 중 앞선 아군에게 막히지 않고 통과한다 ──
+         같은 속도로 묶여 앞선 아군 뒤에 붙어 늦어지지 않게, 돌격형이 이동 중이면 간격 보정을 건너뛴다.
+         돌격형끼리는 작은 간격(STACK_GAP)으로 붙어 나란히 달린다. */
+      const aRush = !!(a.cfg && a.cfg.rush && a.moving), bRush = !!(b.cfg && b.cfg.rush && b.moving);
+      if (aRush || bRush) {
+        const hole = STACK_GAP - (b.x - a.x);
+        if (hole > 0) { a.x -= hole * 0.25; b.x += hole * 0.25; }
+        continue;
+      }
       /* ── v14: 탱커(role 1)는 아군 근접·원거리를 통과해 전선 맨 앞으로 걸어 나간다 ──
          탱커는 절대 뒤로 밀지 않고, 비탱커만 탱커에게서 비켜 선다(방패로 밀고 나가는 손맛).
          막힌 채 전열에서 뒹굴지 않고, 원거리는 자연스럽게 탱커 뒤에 자리 잡는다. */
@@ -2770,10 +2889,16 @@ function separateUnits() {
       }
       // 움직이는 유닛은 멈춰 있는 아군을 통과해 앞으로 나간다 (근접이 원거리 뒤에 막히지 않게)
       if (a.moving !== b.moving) continue;
-      /* 둘 다 전선 클러스터(전방 4기)면 겹치고, 한 기라도 5번째 이후면 줄 간격 */
-      const gap = (a.fr < STACK_MAX && b.fr < STACK_MAX)
-        ? STACK_GAP
-        : (a.role === 1 || a.hero === 'unicorn' ? QUEUE_GAP + 6 : QUEUE_GAP);
+      /* 둘 다 전선 클러스터(전방 4기)면 겹치고, 한 기라도 5번째 이후면 줄 간격.
+         v15: 원거리끼리는 전선 순위와 무관하게 앞쪽 4기(rr<4)까지 RANGED_GAP 으로 겹친다 */
+      let gap;
+      if (a.role === 2 && b.role === 2) {
+        gap = (a.rr < RANGED_STACK && b.rr < RANGED_STACK) ? RANGED_GAP : QUEUE_GAP;
+      } else {
+        gap = (a.fr < STACK_MAX && b.fr < STACK_MAX)
+          ? STACK_GAP
+          : (a.role === 1 || a.hero === 'unicorn' ? QUEUE_GAP + 6 : QUEUE_GAP);
+      }
       const d = b.x - a.x;
       if (Math.abs(d) < gap) {
         const push = (gap - Math.abs(d)) * 0.5;
@@ -2875,13 +3000,16 @@ function stepTurret(isFoe, dt) {
   const s = isFoe ? G.e : G.p;
   const lv = s.turret;
   if (lv <= 0) return;
+  if (s.turretFlash > 0) s.turretFlash -= dt;     // v15: 머즐플래시·반동 타이머
   s.turretCd -= dt;
   if (s.siegeCd > 0) { s.siegeCd -= dt; if (s.siegeCd < 0) s.siegeCd = 0; }
   const era = s.era;
   const tx = isFoe ? BASE_ENEMY_X + TURRET_DX : BASE_PLAYER_X - TURRET_DX;
   const ty = GY + TURRET_Y[era];
   const ownSide = isFoe ? 1 : 0;
-  const rng = Math.min(TURRET_RANGE_CAP, TURRET.range[lv - 1] * (isFoe ? 1 : atkRangeMul()));
+  /* v15: 5시대부터 적 기지 터렛 강화 — 사거리·공격력·발사속도·광역 배율 */
+  const LB = isFoe ? lateForEnemy(diff()) : null;
+  const rng = Math.min(TURRET_RANGE_CAP, TURRET.range[lv - 1] * (isFoe ? (LB ? (LB.tRng || 1) : 1) : atkRangeMul()));
   let target = null, best = 1e9;
   if (SORTED_N > 0) {
     const lo = lowerBoundX(tx - rng), hiX = tx + rng;
@@ -2907,6 +3035,7 @@ function stepTurret(isFoe, dt) {
   const ang = Math.atan2(aimY - ty, aimX - tx);
   s.turretAngle = ang;
   if (s.turretCd > 0) return;
+  s.turretFlash = 0.15;                            // v15: 발사 섬광·반동 연출
   const kind = ['star', 'ball', 'pellet', 'can', 'bullet', 'missile', 'laser'][era];
   const mx = tx + Math.cos(ang) * 16, my = turretTopY(lv, ty) + 2 + Math.sin(ang) * 16;
   if (shootBase) {
@@ -2935,8 +3064,8 @@ function stepTurret(isFoe, dt) {
     sfxThrottle('turret', 0.09);
     return;
   }
-  s.turretCd = TURRET.cd[lv - 1] * (isFoe ? 1 : atkCdMul());
-  const dmg = TURRET.dmg[lv - 1] * ERA_SCALE[era] * (isFoe ? diff().turretMul : atkMul(0));
+  s.turretCd = TURRET.cd[lv - 1] * (isFoe ? (LB ? (LB.tCd || 1) : 1) : atkCdMul());
+  const dmg = TURRET.dmg[lv - 1] * ERA_SCALE[era] * (isFoe ? diff().turretMul * (LB ? (LB.tDmg || 1) : 1) : atkMul(0));
   if (era === 6) {
     pushBeam({ x1: mx, y1: my, x2: target.x, y2: aimY, color: '#ff5cf0', w: IS_MOBILE ? 2.4 : 3.6, life: 0.16, max: 0.16, glow: '#7af7ff' });
     damageUnit(target, dmg, ownSide, era);
@@ -2945,7 +3074,7 @@ function stepTurret(isFoe, dt) {
     const pp = poolGet('proj');
     pp.side = ownSide; pp.kind = kind; pp.x = mx; pp.y = my; pp.tx = target.x; pp.ty = aimY; pp.target = target;
     pp.dmg = dmg; pp.speed = 280; pp.era = era; pp.t = 0; pp.dir = isFoe ? -1 : 1; pp.hit = false;
-    pp.splash = isFoe ? 9 : (12 + lv * 1.6);       // 우리 터렛은 광역, 적 터렛은 소광역
+    pp.splash = isFoe ? 9 * (LB ? (LB.tSplash || 1) : 1) : (12 + lv * 1.6);       // 우리 터렛은 광역, 적 터렛은 소광역(v15 후반 확대)
     G.proj.push(pp);
   }
   sfxThrottle('turret', 0.09);
@@ -2955,24 +3084,68 @@ function stepTurret(isFoe, dt) {
    피해는 damageBase() 에서 터렛 단계·공격력 강화의 기지 방어력으로 깎인다. */
 function foeStrike() {
   const e = G.e, D = diff();
-  const n = D.strikeN || 1;
-  const dmg = ERAS[e.era].units[1].dmg * 1.6;
+  const LB = lateForEnemy(D);                   // v15: 5시대부터 포격 탄수·피해·간격 강화
+  const n = (D.strikeN || 1) + (LB ? (LB.strikeAdd || 0) : 0);
+  const dmg = ERAS[e.era].units[1].dmg * 1.6 * (LB ? (LB.strikeDmg || 1) : 1);
   for (let k = 0; k < n; k++) {
     const nd = poolGet('nade');
     nd.foe = true; nd.sx = BASE_ENEMY_X - 6; nd.sy = GY - 58;
     nd.tx = BASE_PLAYER_X + 10 + k * 26; nd.ty = GY - 4;
     nd.t = -k * 0.22; nd.dur = 0.72 + k * 0.08; nd.dmg = dmg; nd.rad = 40;
-    nd.basePct = D.strikePct || 0.03; nd.spin = 0; nd.done = false;
+    nd.basePct = (D.strikePct || 0.03) * (LB ? (LB.strikePct || 1) : 1); nd.spin = 0; nd.done = false;
     G.nades.push(nd);
   }
   setBanner(L('ENEMY BOMBARDMENT!', '적 포격!'), L('Base armor reduces the damage — upgrade turret/ATK', '기지 방어력이 피해를 줄인다 · 터렛·강화로 막아라'), '#ff9b8a');
   G.shake = Math.max(G.shake, 3);
   sfx('warning');
-  e.strikeTimer = (D.strikeGap || 46) + Math.random() * 8;
+  e.strikeTimer = (D.strikeGap || 46) * (LB ? (LB.strikeGap || 1) : 1) + Math.random() * 8;
+}
+
+/* v15: 아군 유닛이 퍼져 있는 x 범위 (적 궁극기 조준용) */
+function mySpan() {
+  let lo = 1e9, hi = -1e9;
+  for (let i = 0; i < G.units.length; i++) {
+    const u = G.units[i];
+    if (u.dead || u.side !== 0) continue;
+    if (u.x < lo) lo = u.x;
+    if (u.x > hi) hi = u.x;
+  }
+  if (lo > hi) { lo = hi = BASE_PLAYER_X + 40; }
+  return { lo: lo, hi: hi };
+}
+
+/* v15: 적 궁극기 — 5시대부터 적도 게이지를 모아 아군 전선에 포격 세례를 퍼붓는다.
+   플레이어 궁극기처럼 전선을 덮치므로, 모아 두었던 궁극기·터렛으로 막거나 버텨야 한다. */
+function foeUltimate() {
+  const e = G.e, D = diff(), LB = lateForEnemy(D);
+  if (!LB || !(LB.ultN > 0)) return;
+  const span = mySpan();
+  const N = LB.ultN | 0;
+  const x0 = Math.max(BASE_PLAYER_X + 8, span.lo - 24);
+  const x1 = Math.min(BASE_ENEMY_X - 24, span.hi + 24);
+  const flat = ERAS[e.era].units[1].hp * 0.32 * (LB.ultDmg || 1);
+  const pct = LB.ultPct || 0.16;
+  const rad = LB.ultRad || 80;
+  for (let i = 0; i < N; i++) {
+    const p = N > 1 ? i / (N - 1) : 0.5;
+    const tx = x0 + (x1 - x0) * p + (Math.random() - 0.5) * 8;
+    const nd = poolGet('nade');
+    nd.foe = true; nd.sx = BASE_ENEMY_X - 6; nd.sy = GY - 64;
+    nd.tx = clamp(tx, BASE_PLAYER_X + 6, BASE_ENEMY_X - 20); nd.ty = GY - 4;
+    nd.t = -(N - 1 - i) * 0.06; nd.dur = 0.62 + Math.random() * 0.10;
+    nd.dmg = flat; nd.pct = pct; nd.rad = rad;
+    nd.basePct = (LB.ultBasePct || 0.04) / N;
+    nd.spin = Math.random() * 6; nd.done = false;
+    G.nades.push(nd);
+  }
+  setBanner(L('ENEMY ULTIMATE!', '적 궁극기!'), L('Enemy bombardment incoming — hold the line!', '적 포격이 쏟아진다 — 전선을 지켜라!'), '#ff9b8a');
+  G.shake = Math.max(G.shake, 6);
+  sfx('warning');
 }
 
 function stepAI(dt) {
   const e = G.e, D = diff();
+  const LB = lateForEnemy(D);                 // v15: 5시대부터 적 후반 강화 배율
   if (e.era < 6 && e.xp >= ERAS[e.era].xpNeed && e.money >= eraUpCost(e.era, true)) evolveEnemy();
   /* v7: 적도 진화 골드를 낸다. 사입을 뚝 끊지 않고, XP 진행도에 따라 '진화 예비비'를 남기는 식으로 모은다 */
   const reserve = e.era >= 6 ? 0 : eraReserve(e.xp / ERAS[e.era].xpNeed, eraUpCost(e.era, true));
@@ -2981,9 +3154,14 @@ function stepAI(dt) {
   if (e.strikeTimer <= 0) {
     if (e.era >= 1 && T > 35) foeStrike(); else e.strikeTimer = 12;
   }
+  /* v15: 5시대부터 적도 궁극기 게이지를 모아 '포격 세례'를 쏟는다 */
+  if (LB && LB.ultPeriod > 0) {
+    e.ult = Math.min(100, (e.ult || 0) + dt * (100 / LB.ultPeriod));
+    if (e.ult >= 100) { e.ult = 0; foeUltimate(); }
+  }
   const lag = Math.max(0, G.p.era - e.era - 1);
   // 시대가 뒤처지면 수입을 조금 더 쥐어줘서 '팽팽한' 전선을 유지한다 (이지는 거의 없음)
-  e.money += ERAS[e.era].income * D.incomeMul * (1 + (D.catchup || 0) * lag) * dt;
+  e.money += ERAS[e.era].income * D.incomeMul * (LB ? (LB.income || 1) : 1) * (1 + (D.catchup || 0) * lag) * dt;
   if (e.era < 6) {
     const behind = Math.max(0, G.p.era - e.era);
     const lead = Math.max(0, e.era - G.p.era);
@@ -3001,7 +3179,7 @@ function stepAI(dt) {
   // v6: 수 상한에 막혀 적이 돈만 쌓이던 문제를 없애기 위해, 대공세는 상한을 over 만큼 넘어설 수 있다
   e.waveTimer -= dt;
   if (e.waveTimer <= 0) {
-    const burst = D.wave || 3;
+    const burst = (D.wave || 3) + (LB ? (LB.waveAdd || 0) : 0);
     const over = D.over || 0;
     const room = Math.min(burst, eCap + over - cntAll);
     let made = 0;
@@ -3019,7 +3197,7 @@ function stepAI(dt) {
         G.shake = Math.max(G.shake, 3);
         sfx('warning');
       }
-      e.waveTimer = (D.waveGap || 32) + Math.random() * 8;
+      e.waveTimer = Math.max(6, (D.waveGap || 32) * (LB ? (LB.waveGap || 1) : 1)) + Math.random() * 8;
     } else e.waveTimer = 3;
   }
   e.spawnTimer -= dt;
@@ -3044,7 +3222,7 @@ function stepAI(dt) {
     }
     e.want = e.compBag.pop();
   }
-  const delay = ENEMY_SPAWN_DELAY[e.era] * D.spawnMul * (0.85 + Math.random() * 0.4);
+  const delay = ENEMY_SPAWN_DELAY[e.era] * D.spawnMul * (LB ? (LB.spawn || 1) : 1) * (0.85 + Math.random() * 0.4);
   const wantCost = U[e.want].cost;
   if (e.money - wantCost >= reserve || (emergencyNow && e.money >= wantCost)) {
     e.money -= wantCost;
@@ -3072,7 +3250,7 @@ function stepAI(dt) {
       return;
     }
   }
-  e.spawnTimer = 0.18 / D.tempo;   // 원하는 유닛 값을 모으는 중 (곧 재확인)
+  e.spawnTimer = 0.18 / (D.tempo * (LB ? (LB.tempo || 1) : 1));   // 원하는 유닛 값을 모으는 중 (곧 재확인)
 }
 
 /* ---- 궁극기/이펙트 갱신 ---- */
@@ -3183,27 +3361,37 @@ function stepBombs(dt) {
   if (G.bombs.length) compactDead('bomb', G.bombs, _isDead);
 }
 
+/* ===== v15: 7시대 핵 궁극기 연출 타이밍 ===== */
+const NUKE_WARN = 1.9;       // 경고(조준 표시) 시간
+const NUKE_FALL = 0.95;      // 낙하 시간 (곡선 궤적)
+const NUKE_MUSH_DUR = 6.2;   // 버섯구름 지속
 function stepNuke(dt) {
   const n = G.nuke;
   if (!n) return;
   n.t += dt;
   if (n.phase === 'warn') {
-    if (n.t >= 1.9) { n.phase = 'fall'; n.t = 0; sfx('launch'); }
+    if (n.t >= NUKE_WARN) { n.phase = 'fall'; n.t = 0; sfx('launch'); }
     else if (n.t >= (n.nextWarn || 0)) { n.nextWarn = (n.nextWarn || 0) + 0.45; sfx('warning'); }
   } else if (n.phase === 'fall') {
-    const p = Math.min(1, n.t / 0.8);
-    n.y = -40 + (GY - 70 + 40) * (p * p * 0.5 + p * 0.5);
+    const p = Math.min(1, n.t / NUKE_FALL);
+    const q = p * p * 0.55 + p * 0.45;
+    n.y = -90 + (GY - 30 + 90) * q;
     if (p >= 1) {
       for (let i = 0; i < G.units.length; i++) {
         const u = G.units[i];
         if (u.side === 1 && !u.dead) damageUnit(u, 1e9, 0);
       }
       damageBase(1, G.e.maxHp * 0.26);
-      G.booms.push({ kind: 'mushroom', x: BASE_ENEMY_X + 10, y: GY, t: 0, dur: 5.2 });
-      G.flash = 1; G.shake = 20; sfx('nuke');
+      /* v15: 핵 연출 — 백색 섬광(유지) → 확산 돔 → 다층 버섯구름 + 방사형 충격파 링 + 잔해/연기 */
+      G.booms.push({ kind: 'mushroom', x: BASE_ENEMY_X + 10, y: GY, t: 0, dur: NUKE_MUSH_DUR });
+      G.booms.push({ kind: 'nuke_dome', x: BASE_ENEMY_X + 10, y: GY, t: 0, dur: 0.9 });
+      G.booms.push({ kind: 'nuke_ring', x: BASE_ENEMY_X + 10, y: GY, t: 0, dur: 1.45, k: 0 });
+      G.booms.push({ kind: 'nuke_ring', x: BASE_ENEMY_X + 10, y: GY, t: -0.16, dur: 1.7, k: 1 });
+      G.booms.push({ kind: 'nuke_ring', x: BASE_ENEMY_X + 10, y: GY, t: -0.36, dur: 1.95, k: 2 });
+      G.flash = 1; G.flashHold = 0.16; G.shake = 26; sfx('nuke');
       n.phase = 'boom'; n.t = 0;
     }
-  } else if (n.phase === 'boom' && n.t > 1.5) {
+  } else if (n.phase === 'boom' && n.t > 2.6) {
     G.nuke = null;
   }
 }
@@ -3321,7 +3509,18 @@ function step(dt) {
 
   /* v6: 모바일은 이펙트 배열 길이 자체를 상한으로 조여 프레임 상승을 막는다 */
   if (IS_MOBILE) {
-    if (G.booms.length > 10) { while (G.booms.length > 10) poolPut('boom', G.booms.shift()); }
+    if (G.booms.length > 10) {
+      /* v15: 핵 연출(mushroom·nuke_ring·nuke_dome)은 남기고 오래된 일반 폭발부터 버린다 */
+      let guard = 0;
+      while (G.booms.length > 10 && guard++ < 24) {
+        let idx = 0;
+        for (let k = 0; k < G.booms.length; k++) {
+          const kd = G.booms[k].kind;
+          if (kd !== 'mushroom' && kd !== 'nuke_ring' && kd !== 'nuke_dome') { idx = k; break; }
+        }
+        poolPut('boom', G.booms.splice(idx, 1)[0]);
+      }
+    }
     if (G.proj.length > 26) { while (G.proj.length > 26) poolPut('proj', G.proj.shift()); }
   }
 
@@ -4613,30 +4812,37 @@ function drawBase(c, isFoe, withDamage, eraArg) {
 }
 
 
-/* ---------- 기지 터렛: 1층 → 2층 → 3층으로 실제로 쌓이는 탑 ----------
+/* ---------- 기지 터렛: 1층 → 2층 → 3층으로 실제로 쌓이는 탑 (v15 고퀄 리디자인) ----------
    Lv.1~3 = 층 증축(포탑 1·2·3문), Lv.4~8 = 3층 유지 + 포신 추가/확장(사거리·화력·방어)
    좌우 진영 공통(적 기지는 붉은 팔레트). 매 프레임 그리지만 명령 수는 40개 이내로 억제. */
 const TURRET_FH = 19;                               // 층 높이(월드 단위)
 const TURRET_W0 = 40;                               // 1층 폭(월드 단위)
 const TSPR = new Map();                             // 탑 몸통 스프라이트 캐시
 function turretTopY(lv, ty) { return ty - 4 - TURRET_FH * Math.min(TURRET_FLOORS, lv); }
-function turretGun(c, x, y, ang, len, w, colB, colT) {
+function turretGun(c, x, y, ang, len, w, colB, colT, main) {
   c.save(); c.translate(x, y); c.rotate(ang);
+  /* 포신 본체 + 하이라이트 + 냉각 링 + 포구 제동기 (v15 디테일) */
+  c.fillStyle = 'rgba(0,0,0,0.35)'; rr(c, -1.5, -w / 2 + 1.2, len, w, Math.max(1.2, w * 0.42));
   c.fillStyle = colB; rr(c, -2, -w / 2, len, w, Math.max(1.2, w * 0.42));
-  c.fillStyle = colT; rr(c, len - 3, -w / 2 + 0.5, 3, Math.max(1.2, w - 1), 1);
+  c.fillStyle = 'rgba(255,255,255,0.20)'; rr(c, 0.5, -w / 2 + Math.max(0.8, w * 0.16), len - 4, Math.max(0.9, w * 0.22), 0.8);
+  c.fillStyle = 'rgba(8,12,22,0.45)';
+  rr(c, len * 0.32, -w / 2 + 0.2, 1.4, w - 0.4, 0.5);
+  rr(c, len * 0.55, -w / 2 + 0.2, 1.4, w - 0.4, 0.5);
+  c.fillStyle = colT; rr(c, len - 4.6, -w / 2 - (main ? 1.1 : 0.7), 4.6, w + (main ? 2.2 : 1.4), 1.2);
+  if (main) { c.fillStyle = colB; rr(c, len - 1.4, -w / 2 - 1.7, 2.6, w + 3.4, 1.0); }
   c.restore();
 }
-/* 탑 '몸통'(기단·층벽·깃발)은 값이 바뀔 때만 오프스크린에 굽고, 매 프레임은 blit 1회.
-   회전하는 포신만 실시간으로 그린다 — 3층 탑 2개를 그려도 프레임 명령이 10개 안쪽. */
+/* 탑 '몸통'(기단·층벽·흉벽·깃발·강화 장갑)은 값이 바뀔 때만 오프스크린에 굽고, 매 프레임은 blit 1회.
+   회전하는 포탑 헤드·포신·머즐플래시만 실시간으로 그린다. */
 function turretBodySprite(isFoe, era, lv) {
   const key = (isFoe ? 1 : 0) + '|' + era + '|' + lv + '|' + SPR.ratio.toFixed(3);
   let cv = TSPR.get(key);
   if (cv) return cv;
   const floors = Math.min(TURRET_FLOORS, lv);
   const up = Math.max(0, lv - TURRET_FLOORS);
-  const w = TURRET_W0 + 12;
-  const topH = 4 + floors * TURRET_FH + 16;         // 원점(기단 상단)에서 위로 필요한 높이
-  const h = topH + 14;                              // 아래 여유(접지 그림자)
+  const w = TURRET_W0 + 28;                          // v15: 측면 버트레스·장식 여유
+  const topH = 4 + floors * TURRET_FH + 22;          // 원점(기단 상단)에서 위로 필요한 높이
+  const h = topH + 16;
   const r = SPR.ratio;
   cv = document.createElement('canvas');
   cv.width = Math.max(1, Math.round(w * r));
@@ -4649,33 +4855,69 @@ function turretBodySprite(isFoe, era, lv) {
   const bodyD = isFoe ? '#6a221c' : '#1f2c45';
   const bodyL = isFoe ? '#c05a4a' : '#5a7fb0';
   const trim  = isFoe ? '#ffb4a0' : ERA_ACC[era];
-  c2.fillStyle = 'rgba(0,0,0,0.25)'; ell(c2, 0, 10, 19, 5);
-  c2.fillStyle = bodyD; rr(c2, -TURRET_W0 / 2 - 3, -5, TURRET_W0 + 6, 10, 3);
-  c2.fillStyle = 'rgba(255,255,255,0.14)'; rr(c2, -TURRET_W0 / 2 - 1, -3.5, TURRET_W0 + 2, 2.4, 1);
+  const steel = isFoe ? '#7a4038' : '#3d5273';
+  /* 접지 그림자 */
+  c2.fillStyle = 'rgba(0,0,0,0.28)'; ell(c2, 0, 11, 24, 5.6);
+  /* 기단 — 2단 플린스 + 상단 하이라이트 + 볼트 */
+  c2.fillStyle = bodyD; rr(c2, -TURRET_W0 / 2 - 5, -6, TURRET_W0 + 10, 12, 3.5);
+  c2.fillStyle = steel; rr(c2, -TURRET_W0 / 2 - 3, -8, TURRET_W0 + 6, 4.4, 2);
+  c2.fillStyle = 'rgba(255,255,255,0.18)'; rr(c2, -TURRET_W0 / 2 - 2, -7.4, TURRET_W0 + 4, 1.6, 0.8);
+  for (let k = 0; k < 3; k++) { dot(c2, -18 + k * 18, 2.6, 1.4, 'rgba(8,12,22,0.55)'); dot(c2, -18 + k * 18, 2.2, 0.65, 'rgba(255,255,255,0.4)'); }
+  /* 측면 버트레스(받침 날개) */
+  c2.fillStyle = bodyD;
+  c2.beginPath(); c2.moveTo(-TURRET_W0 / 2 - 4, 1); c2.lineTo(-TURRET_W0 / 2 - 13, 8); c2.lineTo(-TURRET_W0 / 2 - 4, 7); c2.closePath(); c2.fill();
+  c2.beginPath(); c2.moveTo(TURRET_W0 / 2 + 4, 1); c2.lineTo(TURRET_W0 / 2 + 13, 8); c2.lineTo(TURRET_W0 / 2 + 4, 7); c2.closePath(); c2.fill();
+  c2.globalAlpha = 0.75; c2.fillStyle = trim;
+  rr(c2, -TURRET_W0 / 2 - 9, 3.4, 4.5, 1.4, 0.7); rr(c2, TURRET_W0 / 2 + 4.5, 3.4, 4.5, 1.4, 0.7);
+  c2.globalAlpha = 1;
+  /* 층별 벽면 — 패널 라인·리벳·발광 슬릿·트림 띠 */
   for (let f = 0; f < floors; f++) {
     const y0 = -4 - f * TURRET_FH;
     const fw = TURRET_W0 - f * 5;
     c2.fillStyle = f % 2 ? bodyD : body;
     rr(c2, -fw / 2, y0 - TURRET_FH, fw, TURRET_FH, 3);
-    /* 배경 네온과 섞이지 않게 얇은 검은 테두리 */
-    c2.strokeStyle = 'rgba(3,6,14,0.55)'; c2.lineWidth = 1.5;
+    c2.strokeStyle = 'rgba(3,6,14,0.62)'; c2.lineWidth = 1.5;
     rrS(c2, -fw / 2, y0 - TURRET_FH, fw, TURRET_FH, 3);
-    c2.fillStyle = 'rgba(255,255,255,0.12)';
-    rr(c2, -fw / 2 + 2, y0 - TURRET_FH + 1.5, fw - 4, 2, 1);
-    c2.fillStyle = trim;
-    rr(c2, -fw / 4, y0 - TURRET_FH * 0.62, fw / 2, 3.2, 1.4);
+    c2.fillStyle = 'rgba(255,255,255,0.15)'; rr(c2, -fw / 2 + 2, y0 - TURRET_FH + 1.3, fw - 4, 2, 1);
+    c2.fillStyle = 'rgba(0,0,0,0.22)'; rr(c2, -fw / 2 + 2.5, y0 - 2.2, fw - 5, 1.4, 0.7);
+    c2.fillStyle = 'rgba(0,0,0,0.24)';
+    c2.fillRect(-fw / 4 - 0.5, y0 - TURRET_FH + 3.2, 1, TURRET_FH - 5.4);
+    c2.fillRect(fw / 4 - 0.5, y0 - TURRET_FH + 3.2, 1, TURRET_FH - 5.4);
+    dot(c2, -fw / 2 + 3.2, y0 - TURRET_FH + 4.2, 1.05, 'rgba(255,255,255,0.34)');
+    dot(c2, fw / 2 - 3.2, y0 - TURRET_FH + 4.2, 1.05, 'rgba(255,255,255,0.34)');
+    dot(c2, -fw / 2 + 3.2, y0 - 3.6, 1.05, 'rgba(255,255,255,0.22)');
+    dot(c2, fw / 2 - 3.2, y0 - 3.6, 1.05, 'rgba(255,255,255,0.22)');
+    c2.fillStyle = trim; rr(c2, -fw / 4, y0 - TURRET_FH * 0.60, fw / 2, 3.2, 1.4);
+    c2.fillStyle = 'rgba(0,0,0,0.2)'; rr(c2, -fw / 4, y0 - TURRET_FH * 0.60 + 2.2, fw / 2, 0.9, 0.45);
+    if (f === 0) {
+      /* 1층 발광 슬릿 창 */
+      c2.fillStyle = isFoe ? '#ffb199' : '#ffe6a1';
+      rr(c2, -15, y0 - 8.6, 5.5, 3, 1.2); rr(c2, 9.5, y0 - 8.6, 5.5, 3, 1.2);
+      c2.fillStyle = 'rgba(0,0,0,0.35)'; rr(c2, -15, y0 - 6.2, 5.5, 0.7, 0.3); rr(c2, 9.5, y0 - 6.2, 5.5, 0.7, 0.3);
+    }
   }
+  /* 꼭대기 흉벽(배틀먼트) + 깃발 — 3층 완성 시 */
   if (floors >= TURRET_FLOORS) {
     const top = -4 - TURRET_FH * floors;
-    ln(c2, -12, top, -12, top - 15, 1.8, bodyL);
+    c2.fillStyle = bodyD;
+    for (let k = 0; k < 5; k++) rr(c2, -17 + k * 7.2, top - 3.4, 4.8, 4.2, 1);
+    c2.fillStyle = trim; rr(c2, -17, top - 0.6, 4.8, 1, 0.4);
+    ln(c2, -14, top - 2, -14, top - 19, 1.8, bodyL);
     c2.fillStyle = trim;
-    c2.beginPath(); c2.moveTo(-12, top - 15); c2.lineTo(1, top - 10.5); c2.lineTo(-12, top - 6); c2.closePath(); c2.fill();
+    c2.beginPath(); c2.moveTo(-14, top - 19); c2.lineTo(0, top - 14.4); c2.lineTo(-14, top - 9.6); c2.closePath(); c2.fill();
+    c2.fillStyle = 'rgba(0,0,0,0.2)';
+    c2.beginPath(); c2.moveTo(-14, top - 14.4); c2.lineTo(-2, top - 13.2); c2.lineTo(-14, top - 9.6); c2.closePath(); c2.fill();
   }
+  /* 4~8강 강화 장갑: 황금 띠 + 리벳 핍 */
   if (up > 0) {
-    for (let k = 0; k < up; k++) dot(c2, -17 + k * 4, -3 - TURRET_FH * 0.5, 1.5, '#ffd166');
+    c2.fillStyle = trim; rr(c2, -TURRET_W0 / 2 - 4, -8.8, TURRET_W0 + 8, 2.6, 1.3);
+    for (let k = 0; k < up; k++) {
+      dot(c2, -19 + k * 4.6, -3 - TURRET_FH * 0.5, 1.7, '#ffd166');
+      dot(c2, -19.5 + k * 4.6, -3.6 - TURRET_FH * 0.5, 0.7, '#fff3c4');
+    }
   }
   TSPR.set(key, cv);
-  if (TSPR.size > 40) TSPR.delete(TSPR.keys().next().value);
+  if (TSPR.size > 60) TSPR.delete(TSPR.keys().next().value);
   return cv;
 }
 function drawTurret(c, isFoe) {
@@ -4691,30 +4933,62 @@ function drawTurret(c, isFoe) {
   const bodyD = isFoe ? '#6a221c' : '#1f2c45';
   const bodyL = isFoe ? '#c05a4a' : '#5a7fb0';
   const trim  = isFoe ? '#ffb4a0' : ERA_ACC[era];
+  const flash = s.turretFlash > 0 ? Math.min(1, s.turretFlash / 0.15) : 0;
   /* 몸통 blit */
   const spr = turretBodySprite(isFoe, era, lv);
-  const w = TURRET_W0 + 12;
-  const topH = 4 + floors * TURRET_FH + 16;
-  if (spr) c.drawImage(spr, tx - w / 2, ty - topH, w, topH + 14);
-  /* 층별 회전 포탑 — 아래층은 작은 기관포, 꼭대기는 주포 */
+  const w = TURRET_W0 + 28;
+  const topH = 4 + floors * TURRET_FH + 22;
+  if (spr) c.drawImage(spr, tx - w / 2, ty - topH, w, topH + 16);
+  /* 층별 회전 포탑 — 아래층은 작은 기관포, 꼭대기는 주포 (v15: 돔 헤드 + 제동기 + 반동) */
   for (let f = 0; f < floors; f++) {
     const top = ty - 4 - (f + 1) * TURRET_FH;
     const fw = TURRET_W0 - f * 5;
-    c.fillStyle = bodyL; circ(c, tx, top + 2, fw * 0.26);
-    turretGun(c, tx + 1, top + 1, ang, f === floors - 1 ? 24 + up * 2.6 : 14 + f * 2, f === floors - 1 ? 8 : 5, bodyD, trim);
+    const isMain = f === floors - 1;
+    const rr0 = fw * (isMain ? 0.30 : 0.24);
+    const rec = isMain ? flash * 3 : 0;
+    c.fillStyle = bodyD; circ(c, tx, top + 2.4, rr0 + 1.6);
+    c.save(); c.translate(tx, top + 1); c.rotate(ang);
+    c.fillStyle = bodyL; rr(c, -rr0 * 0.95, -rr0 * 0.76, rr0 * 1.9, rr0 * 1.52, rr0 * 0.56);
+    c.fillStyle = 'rgba(255,255,255,0.24)'; rr(c, -rr0 * 0.5, -rr0 * 0.6, rr0 * 1.4, rr0 * 0.3, rr0 * 0.15);
+    c.fillStyle = bodyD; rr(c, -rr0 * 1.2, -rr0 * 0.36, rr0 * 0.62, rr0 * 0.72, 1.6);
+    if (isMain) { c.fillStyle = trim; dot(c, -rr0 * 0.35, 0, rr0 * 0.2, trim); }
+    c.restore();
+    turretGun(c, tx + 1 - Math.cos(ang) * rec, top + 1 - Math.sin(ang) * rec, ang,
+      isMain ? 24 + up * 2.6 : 14 + f * 2, isMain ? 8 : 5, bodyD, trim, isMain);
   }
+  /* 4강 이상: 추가 포신 + 에너지 코어 */
   if (up > 0) {
     const top = turretTopY(lv, ty);
     const extra = Math.min(3, up);
     for (let k = 0; k < extra; k++) {
       c.save(); c.translate(tx, top + 2); c.rotate(ang + (k - (extra - 1) / 2) * 0.30);
-      c.fillStyle = bodyD; rr(c, -1, -2.2, 19 + k, 4.4, 2);
-      c.fillStyle = trim; rr(c, 15 + k, -1.5, 2.6, 3, 1);
+      const rec2 = flash * 2;
+      c.fillStyle = 'rgba(0,0,0,0.32)'; rr(c, -1 - rec2, -2.6, 20 + k, 5.2, 2.2);
+      c.fillStyle = bodyD; rr(c, -1 - rec2, -2.2, 19 + k, 4.4, 2);
+      c.fillStyle = 'rgba(255,255,255,0.18)'; rr(c, 0 - rec2, -1.7, 15 + k, 1.2, 0.6);
+      c.fillStyle = trim; rr(c, 15 + k - rec2, -1.5, 2.6, 3, 1);
       c.restore();
     }
     const pulse = 0.45 + 0.35 * Math.sin(T * 4 + (isFoe ? 1.7 : 0));
+    c.fillStyle = 'rgba(8,12,22,0.6)'; circ(c, tx, ty - 7, 3.4 + up * 0.45);
     c.fillStyle = isFoe ? 'rgba(255,120,90,' + pulse.toFixed(2) + ')' : 'rgba(255,209,102,' + pulse.toFixed(2) + ')';
-    circ(c, tx, ty - 7, 2.6 + up * 0.4);
+    circ(c, tx, ty - 7, 2.4 + up * 0.4);
+    c.fillStyle = 'rgba(255,255,255,' + (0.55 * pulse).toFixed(2) + ')';
+    circ(c, tx - 0.7, ty - 7.7, 0.9 + up * 0.12);
+  }
+  /* v15: 발사 섬광 + 총구 화염 (주포 끝) */
+  if (flash > 0) {
+    const top = turretTopY(lv, ty) + 2;
+    const len = 24 + up * 2.6;
+    const mx = tx + 1 + Math.cos(ang) * (len + 2.5);
+    const my = top + Math.sin(ang) * (len + 2.5);
+    c.save();
+    c.globalAlpha = flash;
+    c.fillStyle = 'rgba(255,214,120,0.5)'; circ(c, mx, my, 6 + 4 * flash);
+    starShape(c, mx, my, 8 + 5 * flash, 2.8 + 1.6 * flash, '#fff3c4', 6);
+    c.fillStyle = '#ffffff'; circ(c, mx, my, 2.2 + 1.6 * flash);
+    c.restore();
+    c.globalAlpha = 1;
   }
 }
 
@@ -4756,11 +5030,12 @@ function drawUnit(c, u) {
   /* v7: 스프라이트 모드는 save/translate/scale/rotate 없이 '디바이스 픽셀에 맞춘 blit 한 번'.
      좌우 반전은 스프라이트를 구울 때 끝냈고, 좌표를 정수 픽셀에 스냅해 iOS 의
      소수점 보간(리샘플링) 경로를 타지 않는다. */
-  let spr = null;
+  let spr = null, usedVec = false;
   if (!hero) {
     /* v13: 1~7시대 전부 AI 로 그린 고퀄 일러스트 PNG 스프라이트를 쓴다 (로드 전엔 v8 벡터로 폴백) */
     if (u.era >= 0 && u.era <= 6) spr = pngCell(u.era, u.role, u.side, phase, atk, u.moving);
     if (!spr && sprMode) {
+      usedVec = true;
       const wp = u.moving ? (((phase / 1.5708) | 0) & 3) : 0;
       const ap = atk <= 0.12 ? 0 : (atk > 0.55 ? 2 : 1);
       spr = unitSprite(u.era, u.role, u.side, wp, ap);
@@ -4772,6 +5047,7 @@ function drawUnit(c, u) {
     c.drawImage(src, spr.sx, spr.sy, spr.sw, spr.sh, snapW(u.x + spr.l), snapW(GY + yo + spr.t), spr.w, spr.h);
     if (bbActive) { c.save(); c.translate(u.x, GY + yo); c.scale(u.side === 0 ? 1 : -1, 1); drawBBGun(c); c.restore(); }
   } else {
+    if (!hero) usedVec = true;
     c.save();
     c.translate(u.x, GY + yo);
     c.scale(u.side === 0 ? 1 : -1, 1);
@@ -4790,6 +5066,19 @@ function drawUnit(c, u) {
       c.beginPath(); c.ellipse(0, -24, 21, 30, 0, 0, 6.283); c.stroke();
     }
     c.restore();
+  }
+  if (usedVec) {
+    /* v15 QA: 일러스트 PNG 대신 벡터로 그린 유닛 수 — 정상 플레이에선 0 이어야 한다 */
+    window.__lwVecDraws = (window.__lwVecDraws || 0) + 1;
+    const lg = window.__lwVecLog || (window.__lwVecLog = []);
+    if (lg.length < 30) lg.push((u.side ? 'E' : 'P') + (u.era + 1) + '/r' + u.role + '@' + Math.round(T));
+  }
+
+  // v15: 슬로우 디버프 — 옅은 하늘색 틴트
+  if (u.slowT > 0) {
+    c.fillStyle = 'rgba(120,200,255,0.24)';
+    if (spr && (spr.bmp || spr.src) && spr.w) c.fillRect(u.x + spr.l, GY + yo + spr.t, spr.w, spr.h);
+    else { const uh1 = UNIT_H[u.era][u.role] || 40; c.fillRect(u.x - 12, GY + yo - uh1, 24, uh1); }
   }
 
   // 체력바
@@ -4810,6 +5099,17 @@ function drawUnit(c, u) {
     c.fillStyle = '#ffffff';
     c.fillRect(u.x - 13, GY + yo - uh, 26, uh);
     c.globalAlpha = 1;
+  }
+  if (u.slowT > 0) {
+    /* v15: 슬로우 중 표시 — 머리 위 작은 눈결정(❄) */
+    const bh = u.invincible ? 82 : ((UNIT_H[u.era][u.role] || 40) + (u.hp < u.maxHp ? 11 : 0));
+    const fy = GY + yo - bh - 8;
+    c.strokeStyle = '#bfe9ff'; c.lineWidth = 1.6; c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(u.x - 4.6, fy); c.lineTo(u.x + 4.6, fy);
+    c.moveTo(u.x - 2.3, fy - 4); c.lineTo(u.x + 2.3, fy + 4);
+    c.moveTo(u.x - 2.3, fy + 4); c.lineTo(u.x + 2.3, fy - 4);
+    c.stroke();
   }
 }
 
@@ -5773,56 +6073,221 @@ function drawBombs(c) {
   }
 }
 
+/* ===== v15: 핵 연출용 스프라이트·드로잉 ===================================
+   퍼프(불꽃·연기)를 한 번만 구워 두고 drawImage 확대로 그린다 → 매 프레임 그라디언트/경로 생성 없음 */
+let PUFF_SPR = null, SMOKE_SPR = null;
+function puffSprite() {
+  if (PUFF_SPR) return PUFF_SPR;
+  const s = 96, cn = document.createElement('canvas'); cn.width = cn.height = s;
+  const g2 = cn.getContext('2d');
+  const g = g2.createRadialGradient(s / 2, s / 2, 1, s / 2, s / 2, s / 2);
+  g.addColorStop(0, 'rgba(255,255,250,0.98)');
+  g.addColorStop(0.30, 'rgba(255,236,170,0.92)');
+  g.addColorStop(0.58, 'rgba(255,150,60,0.62)');
+  g.addColorStop(0.84, 'rgba(150,60,26,0.28)');
+  g.addColorStop(1, 'rgba(60,26,16,0)');
+  g2.fillStyle = g; g2.fillRect(0, 0, s, s);
+  PUFF_SPR = cn; return cn;
+}
+function smokeSprite() {
+  if (SMOKE_SPR) return SMOKE_SPR;
+  const s = 96, cn = document.createElement('canvas'); cn.width = cn.height = s;
+  const g2 = cn.getContext('2d');
+  const g = g2.createRadialGradient(s / 2, s / 2, 1, s / 2, s / 2, s / 2);
+  g.addColorStop(0, 'rgba(118,98,90,0.92)');
+  g.addColorStop(0.5, 'rgba(82,64,58,0.80)');
+  g.addColorStop(0.85, 'rgba(48,36,32,0.38)');
+  g.addColorStop(1, 'rgba(28,20,18,0)');
+  g2.fillStyle = g; g2.fillRect(0, 0, s, s);
+  SMOKE_SPR = cn; return cn;
+}
+function nukeRnd(i) { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }
+/* 낙하 궤적: 우리 기지에서 발사되어 하늘 높이 솟았다가 적 기지로 떨어지는 큰 포물선 (2차 베지어) */
+function nukePath(q) {
+  const x0 = BASE_PLAYER_X + 6, y0 = GY - 96, cx = W * 0.60, cy = -230, x1 = BASE_ENEMY_X + 10, y1 = GY - 24;
+  const u = 1 - q;
+  return {
+    x: u * u * x0 + 2 * u * q * cx + q * q * x1,
+    y: u * u * y0 + 2 * u * q * cy + q * q * y1
+  };
+}
 function drawNuke(c) {
   const n = G.nuke;
-  if (!n || n.phase !== 'fall') return;
-  // 낙하 그림자
-  c.fillStyle = 'rgba(0,0,0,' + (0.1 + 0.25 * Math.min(1, Math.max(0, n.t / 0.8))).toFixed(2) + ')';
-  c.beginPath(); c.ellipse(n.x, GY + 1, 10 + n.t * 22, 3 + n.t * 6, 0, 0, 6.283); c.fill();
-  c.save(); c.translate(n.x, n.y);
-  c.fillStyle = '#d9e0ea'; rr(c, -6, -18, 12, 30, 5);
-  c.fillStyle = '#e63946'; c.beginPath(); c.moveTo(-6, 12); c.lineTo(0, 26); c.lineTo(6, 12); c.closePath(); c.fill();
-  c.fillStyle = '#7b8798'; c.beginPath(); c.moveTo(-6, -10); c.lineTo(-12, -4); c.lineTo(-6, 2); c.closePath(); c.fill(); c.beginPath(); c.moveTo(6, -10); c.lineTo(12, -4); c.lineTo(6, 2); c.closePath(); c.fill();
-  c.fillStyle = '#ffd166'; circ(c, 0, 0, 3.6);
-  c.fillStyle = '#2b2b2b'; circ(c, 0, 0, 1.2);
-  c.fillStyle = '#ffb02e'; c.beginPath(); c.moveTo(-4.4, -18); c.lineTo(0, -33 - Math.random() * 8); c.lineTo(4.4, -18); c.closePath(); c.fill();
-  c.fillStyle = '#fff3c4'; c.beginPath(); c.moveTo(-2.2, -18); c.lineTo(0, -27); c.lineTo(2.2, -18); c.closePath(); c.fill();
+  if (!n) return;
+  const tx = n.x, ty = GY - 26;
+  if (n.phase === 'warn') {
+    /* 조준 표시 — 수축하는 붉은 타겟 링 + 십자선 (적 기지 위) */
+    const k = Math.min(1, n.t / NUKE_WARN);
+    const r0 = 54 - k * 34 + Math.sin(n.t * 20) * 2;
+    c.save();
+    c.strokeStyle = 'rgba(255,86,64,' + (0.55 + 0.35 * Math.sin(n.t * 18)).toFixed(2) + ')';
+    c.lineWidth = 1.8;
+    c.beginPath(); c.ellipse(tx, ty, r0 * 1.45, r0 * 0.46, 0, 0, 6.283); c.stroke();
+    c.beginPath(); c.ellipse(tx, ty, r0 * 0.82, r0 * 0.26, 0, 0, 6.283); c.stroke();
+    c.beginPath(); c.moveTo(tx - 16, ty); c.lineTo(tx + 16, ty); c.moveTo(tx, ty - 7); c.lineTo(tx, ty + 7); c.stroke();
+    c.restore();
+    return;
+  }
+  if (n.phase !== 'fall') return;
+  const p = Math.min(1, n.t / NUKE_FALL);
+  const q = p * p * 0.55 + p * 0.45;
+  const pt = nukePath(q);
+  const puff = puffSprite(), smoke = smokeSprite();
+  /* 착탄 지점 그림자 (가까워질수록 커지며 진해짐) */
+  c.fillStyle = 'rgba(0,0,0,' + (0.12 + 0.3 * p).toFixed(2) + ')';
+  c.beginPath(); c.ellipse(tx, GY + 1, 10 + p * 46, 3 + p * 13, 0, 0, 6.283); c.fill();
+  /* 궤적 꼬리 — 뒤로 갈수록 흐려지는 연기+불꽃 (상태 없이 q 로만 계산) */
+  c.save();
+  for (let i = 14; i >= 1; i--) {
+    const tp = nukePath(Math.max(0, q - i * 0.022));
+    const r = 5.5 + i * 0.85;
+    c.globalAlpha = Math.min(0.8, (1 - i / 15) * 0.95);
+    c.drawImage(i > 7 ? smoke : puff, tp.x - r, tp.y - r, r * 2, r * 2);
+  }
+  c.globalAlpha = 1;
+  /* 탄두 — 가까워질수록 커지고, 진행 방향으로 기울어 떨어진다 */
+  const sc = 0.75 + p * 0.7;
+  const prev = nukePath(Math.max(0, q - 0.03));
+  const ang = Math.atan2(pt.y - prev.y, pt.x - prev.x);
+  c.translate(pt.x, pt.y);
+  c.rotate(ang);
+  c.drawImage(puff, -30 * sc, -30 * sc, 60 * sc, 60 * sc);
+  c.fillStyle = '#cfd8e3'; rr(c, -15 * sc, -4.4 * sc, 26 * sc, 8.8 * sc, 4 * sc);
+  c.fillStyle = '#8b98a8'; rr(c, -15 * sc, -4.4 * sc, 7 * sc, 8.8 * sc, 2 * sc);
+  c.fillStyle = '#e63946'; c.beginPath(); c.moveTo(11 * sc, -4.4 * sc); c.lineTo(19 * sc, 0); c.lineTo(11 * sc, 4.4 * sc); c.closePath(); c.fill();
+  c.fillStyle = '#fff3c4'; circ(c, 18.4 * sc, 0, 2.6 * sc);
+  c.fillStyle = '#2b2b2b'; rr(c, -8 * sc, -7 * sc, 6 * sc, 2.4 * sc, 1); rr(c, -8 * sc, 4.6 * sc, 6 * sc, 2.4 * sc, 1);
+  c.fillStyle = '#7b8798'; rr(c, -6 * sc, -1.2 * sc, 12 * sc, 2.4 * sc, 1.2);
   c.restore();
+  c.globalAlpha = 1;
+}
+
+/* v15: 확산하는 뜨거운 돔 (지면 위 반구) */
+function drawNukeDome(c, x, y, p) {
+  if (p < 0) return;
+  const q = Math.min(1, p);
+  const r = 26 + q * 180;
+  const a = 1 - q;
+  const spr = puffSprite();
+  c.save();
+  c.beginPath(); c.rect(0, 0, W, y); c.clip();     // 지면 위 반구만
+  c.globalAlpha = Math.min(1, a * 1.3);
+  c.drawImage(spr, x - r, y - r, r * 2, r * 2);
+  c.globalAlpha = 1;
+  c.restore();
+  c.strokeStyle = 'rgba(255,250,235,' + (a * 0.9).toFixed(2) + ')';
+  c.lineWidth = 1.5 + 3 * a;
+  c.beginPath(); c.arc(x, y, r * 0.96, Math.PI, Math.PI * 2); c.stroke();
+}
+
+/* v15: 방사형 충격파 링 (지면 타원, 3겹이 시차를 두고 퍼진다) */
+function drawNukeRing(c, x, y, p, k) {
+  if (p < 0 || p > 1) return;
+  const kk = k || 0;
+  const rad = 24 + p * (300 + kk * 80);
+  const a = Math.pow(1 - p, 1.5) * (kk === 0 ? 0.95 : 0.7);
+  c.strokeStyle = kk === 0 ? 'rgba(255,250,236,' + a.toFixed(2) + ')' : 'rgba(255,176,86,' + a.toFixed(2) + ')';
+  c.lineWidth = (kk === 0 ? 4.2 : 2.4) * (1 - p) + 0.7;
+  c.beginPath(); c.ellipse(x, y, rad, rad * 0.27, 0, 0, 6.283); c.stroke();
+  if (kk === 0) {
+    c.strokeStyle = 'rgba(170,225,255,' + (a * 0.6).toFixed(2) + ')'; c.lineWidth = 1.3;
+    c.beginPath(); c.ellipse(x, y, rad * 0.84, rad * 0.84 * 0.27, 0, 0, 6.283); c.stroke();
+  }
 }
 
 function drawMushroom(c, x, y, p) {
-  const grow = Math.min(1, p * 4);
-  const fade = p > 0.65 ? Math.max(0, (1 - p) / 0.35) : 1;
-  const Hm = Math.min(150, GY * 0.55) * grow;
-  if (p < 0.35) {
-    const rp = p / 0.35;
-    c.strokeStyle = 'rgba(255,240,200,' + (0.7 * (1 - rp)).toFixed(2) + ')'; c.lineWidth = 3;
-    c.beginPath(); c.ellipse(x, y - 4, 40 + rp * 280, (40 + rp * 280) * 0.3, 0, 0, 6.283); c.stroke();
+  if (p < 0) return;
+  const warm = puffSprite(), smoke = smokeSprite();
+  const grow = Math.min(1, p * 3.6);
+  const fade = p > 0.60 ? Math.max(0, (1 - p) / 0.40) : 1;
+  const Hm = Math.min(172, GY * 0.56) * Math.min(1, p * 2.8);
+  const tt = p * NUKE_MUSH_DUR;
+  const T0 = T;
+  /* 1) 지면 화염 글로우 */
+  const gr = 70 + 120 * grow;
+  c.globalAlpha = 0.8 * fade * Math.max(0, 1 - p * 1.05);
+  c.drawImage(warm, x - gr * 1.9, y - gr * 0.44, gr * 3.8, gr * 0.88);
+  /* 2) 기둥 — 두 겹(겉: 연기, 속: 뜨거운 코어)이 흔들리며 올라간다 */
+  const stemN = 12;
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < stemN; i++) {
+      const f = i / (stemN - 1);
+      const sy = y - 4 - f * Hm;
+      const sway = Math.sin(T0 * 2.4 + f * 5.5) * (1.2 + f * 3.6);
+      const base = (pass === 0 ? 23 : 14) * grow;
+      const r = base * (1.05 - f * 0.28);
+      if (r < 1) continue;
+      c.globalAlpha = (pass === 0 ? 0.78 : 0.88) * fade;
+      c.drawImage(pass === 0 ? smoke : warm, x + sway - r, sy - r, r * 2, r * 2);
+    }
   }
-  c.globalAlpha = fade;
-  // 기둥
-  const stemW = 16 * grow;
-  const g1 = c.createLinearGradient(x - stemW, 0, x + stemW, 0);
-  g1.addColorStop(0, 'rgba(120,60,30,0.9)'); g1.addColorStop(0.5, 'rgba(255,150,60,0.95)'); g1.addColorStop(1, 'rgba(120,60,30,0.9)');
-  c.fillStyle = g1;
-  c.beginPath(); c.moveTo(x - 22 * grow, y); c.quadraticCurveTo(x - stemW, y - Hm * 0.5, x - stemW * 1.4, y - Hm); c.lineTo(x + stemW * 1.4, y - Hm); c.quadraticCurveTo(x + stemW, y - Hm * 0.5, x + 22 * grow, y); c.closePath(); c.fill();
-  // 갓
-  const capY = y - Hm - 8 * grow;
-  const capR = 54 * grow;
-  const g2 = c.createRadialGradient(x, capY - capR * 0.3, 2, x, capY, capR * 1.5);
-  g2.addColorStop(0, 'rgba(255,245,190,0.95)'); g2.addColorStop(0.4, 'rgba(255,160,60,0.92)'); g2.addColorStop(0.8, 'rgba(150,70,40,0.75)'); g2.addColorStop(1, 'rgba(80,40,30,0)');
-  c.fillStyle = g2;
-  circ(c, x, capY, capR);
-  circ(c, x - capR * 0.85, capY + capR * 0.25, capR * 0.62);
-  circ(c, x + capR * 0.85, capY + capR * 0.25, capR * 0.62);
-  circ(c, x - capR * 0.45, capY - capR * 0.45, capR * 0.5);
-  circ(c, x + capR * 0.45, capY - capR * 0.45, capR * 0.5);
-  c.strokeStyle = 'rgba(255,200,110,' + (0.5 * fade).toFixed(2) + ')'; c.lineWidth = 3;
-  c.beginPath(); c.ellipse(x, capY + capR * 0.5, capR * 1.6, capR * 0.35, 0, 0, 6.283); c.stroke();
-  // 불똥
-  if (p < 0.5) {
-    c.fillStyle = 'rgba(255,220,140,' + (0.8 * (1 - p * 2)).toFixed(2) + ')';
-    for (let i = 0; i < 6; i++) circ(c, x + Math.sin(i * 2.1) * capR * (0.8 + p), capY - 20 - i * 8 - p * 40, 2.4);
+  /* 3) 버섯구름 — 겉(어두운 연기) → 가운데(화염) → 속(백열 핵) 3겹 + 꼭대기 돔 */
+  if (p > 0.04) {
+    const capY = y - Hm - 8 * grow;
+    const capR = 60 * grow;
+    const layers = [
+      { spr: smoke, n: 14, rx: capR * 1.78, ry: capR * 0.60, r: capR * 0.66, a: 0.80 },
+      { spr: warm,  n: 12, rx: capR * 1.34, ry: capR * 0.46, r: capR * 0.54, a: 0.92 },
+      { spr: warm,  n: 8,  rx: capR * 0.82, ry: capR * 0.28, r: capR * 0.48, a: 0.96 }
+    ];
+    for (let L = 0; L < layers.length; L++) {
+      const ly = layers[L];
+      for (let i = 0; i < ly.n; i++) {
+        const an = (i / ly.n) * 6.2832 + L * 0.45;
+        const wob = Math.sin(T0 * 5.2 + i * 1.9 + L) * 0.07;
+        const px = x + Math.cos(an) * ly.rx * (1 + wob) + Math.sin(T0 * 1.7 + i * 0.7) * 2.2;
+        const py = capY + Math.sin(an) * ly.ry * (1 + wob);
+        const rd = ly.r * (0.86 + 0.2 * Math.sin(T0 * 6.1 + i * 2.3 + L));
+        c.globalAlpha = ly.a * fade;
+        c.drawImage(ly.spr, px - rd, py - rd, rd * 2, rd * 2);
+      }
+    }
+    c.globalAlpha = 0.92 * fade;
+    c.drawImage(warm, x - capR * 0.85, capY - capR * 1.0, capR * 1.7, capR * 1.36);
+    /* 4) 불똥(embers) — 위로 흩날리며 깜박인다 */
+    c.fillStyle = '#ffd27a';
+    for (let i = 0; i < 14; i++) {
+      const a1 = nukeRnd(i + 3), a2 = nukeRnd(i + 9);
+      const age = tt - a1 * 0.3;
+      if (age < 0 || age > 2.4) continue;
+      const rad = 20 + a2 * 60 + age * (30 + a1 * 50);
+      const an = -Math.PI * (0.1 + a2 * 0.8);
+      const px = x + Math.cos(an) * rad;
+      const py = capY + Math.sin(an) * rad * 0.55 - age * 26;
+      c.globalAlpha = Math.max(0, (1 - age / 2.4)) * fade * (0.55 + 0.45 * Math.sin(T0 * 17 + i * 2.7));
+      c.beginPath(); c.arc(px, py, 1.5 + a1 * 1.6, 0, 6.283); c.fill();
+    }
+  }
+  /* 5) 잔해 — 포물선을 그리며 사방으로 날아가 떨어지는 파편 */
+  if (tt < 2.8) {
+    for (let i = 0; i < 18; i++) {
+      const d = nukeRnd(i + 40) * 0.22;
+      const t1 = tt - d;
+      if (t1 <= 0) continue;
+      const ang = -Math.PI * (0.10 + nukeRnd(i + 52) * 0.80);
+      const v0 = 120 + nukeRnd(i + 64) * 200;
+      const px = x + Math.cos(ang) * v0 * t1;
+      const py = y - 8 + Math.sin(ang) * v0 * t1 + 0.5 * 300 * t1 * t1;
+      if (py > y + 2 || px < 0 || px > W) continue;
+      const sz = 1.6 + nukeRnd(i + 77) * 3.0;
+      c.globalAlpha = Math.max(0, 1 - t1 / 2.6) * fade;
+      c.fillStyle = i % 3 === 0 ? '#ffb35c' : '#3a3230';
+      c.save(); c.translate(px, py); c.rotate(t1 * (5 + nukeRnd(i + 88) * 9));
+      c.fillRect(-sz, -sz * 0.55, sz * 2, sz * 1.1);
+      c.restore();
+    }
+  }
+  /* 6) 잔여 연기 — 식어가는 회갈색 연기가 천천히 퍼지며 사라진다 */
+  if (p > 0.28) {
+    const k2 = (p - 0.28) / 0.72;
+    c.globalAlpha = (1 - k2) * 0.55;
+    for (let i = 0; i < 7; i++) {
+      const a1 = nukeRnd(i + 120), a2 = nukeRnd(i + 133);
+      const px = x + (a1 - 0.5) * (140 + k2 * 220);
+      const py = y - 30 - a2 * (Hm + 40) - k2 * 70;
+      const r = (30 + a2 * 34) * (0.8 + k2 * 0.7);
+      c.drawImage(smoke, px - r, py - r, r * 2, r * 2);
+    }
   }
   c.globalAlpha = 1;
 }
@@ -5864,6 +6329,8 @@ function drawBooms(c) {
     const b = G.booms[i];
     const p = b.t / b.dur;
     if (b.kind === 'mushroom') { drawMushroom(c, b.x, b.y, p); continue; }
+    if (b.kind === 'nuke_dome') { drawNukeDome(c, b.x, b.y, p); continue; }
+    if (b.kind === 'nuke_ring') { drawNukeRing(c, b.x, b.y, p, b.k); continue; }
     const r = b.r * (0.4 + p * 0.8);
     const a = 1 - p;
     c.globalAlpha = a;
@@ -5999,8 +6466,8 @@ function drawHUD(c) {
     c.fillStyle = 'rgba(8,12,22,0.42)';
     c.fillRect(0, y - 5, cssW, bh + 20);
   }
-  drawBar(c, pad, y, bw, bh, G.p.hp / G.p.maxHp, '#34d399', '#0b3b2c', 5);
-  drawBar(c, cssW - pad - bw, y, bw, bh, G.e.hp / G.e.maxHp, '#f87171', '#4a1616', 5);
+  drawBar(c, pad, y, bw, bh, G.p.hp / G.p.maxHp, '#34d399', '#0b3b2c', 5 + G.p.era);
+  drawBar(c, cssW - pad - bw, y, bw, bh, G.e.hp / G.e.maxHp, '#f87171', '#4a1616', 5 + G.e.era);
   setFont(c, (IS_LAND ? '700 ' + Math.round(Math.max(12, Math.min(16, cssW * 0.0115))) : '600 10') + 'px Pretendard, sans-serif'); c.textBaseline = 'top';
   c.fillStyle = 'rgba(240,246,255,0.97)';
   /* v14: 체력 숫자 문자열은 값이 바뀔 때만 만든다 (매 프레임 fmtNum·문자열 연결 제거) */
@@ -6536,7 +7003,7 @@ function loadPngSprites() {
           if (!pngBakeTimer) pngBakeTimer = setTimeout(pumpPngBake, 30);
         };
         im.onerror = function () { PNG_SPR.ok[idx] = 0; PNG_SPR.img[idx] = null; };
-        im.src = 'sprites/' + PNG_SPR.files[idx] + '.png?v=13';   // v13: 전 시대 일러스트 + 캐시 무효화
+        im.src = 'sprites/' + PNG_SPR.files[idx] + '.png?v=15';   // v15: 전 시대 일러스트 + 캐시 무효화
       } catch (e) { PNG_SPR.ok[idx] = 0; }
     })(i);
   }
@@ -6547,9 +7014,7 @@ function pngInvalidate() {
      이때 keep 목록도 다시 계산해야 현장에 살아있는 예전 시대 유닛이 벡터로 되돌아가지 않는다. */
   pngRefreshKeep();
   for (let i = 0; i < PNG_N; i++) PNG_SPR.at[i] = null;
-  for (let i = 0; i < PNG_N; i++) {
-    if (PNG_SPR.ok[i]) { if (!pngBakeTimer) pngBakeTimer = setTimeout(pumpPngBake, 80); return; }
-  }
+  pngKickBake(16);
 }
 
 /* v13: 어떤 시대 아틀라스를 남길지 — 지금 싸우는 시대(내·적)·다음 시대·살아있는 유닛의 시대만.
@@ -6561,20 +7026,46 @@ let pngKeepP = -1, pngKeepE = -1;
 function pngKeepList() {
   const keep = [];
   const pushE = function (e) { if (e >= 0 && e <= 6 && keep.indexOf(e) < 0) keep.push(e); };
-  if (G) { pushE(G.p.era); pushE(G.e.era); pushE(G.p.era + 1); }
+  if (G) { pushE(G.p.era); pushE(G.e.era); pushE(G.p.era + 1); pushE(G.e.era + 1); }
   pushE(0);
   if (G) for (let i = 0; i < G.units.length; i++) if (!G.units[i].dead) pushE(G.units[i].era);
   return keep;
 }
 
+/* v15: keep 목록에 있는데 아직 안 구운 아틀라스가 하나라도 있으면 굽기 펌프를 깨운다.
+   v13~v14 는 'evicted > 0' 일 때만 펌프를 깼는데, 시대가 바뀌어 keep 이 넓어질 때는
+   아무것도 안 버려지는 경우가 많았다(0시대 항상 포함 + 살아있는 옛 유닛).
+   그래서 3시대 이후 아틀라스가 엉엉 안 구워져 복싱(4시대) 등이 벡터로 떴다. */
+function pngKickBake(delay) {
+  const order = pngBakeOrder();
+  for (let k = 0; k < order.length; k++) {
+    const i = order[k];
+    if (PNG_SPR.ok[i] && PNG_SPR.img[i] && !PNG_SPR.at[i]) {
+      if (!pngBakeTimer) pngBakeTimer = setTimeout(pumpPngBake, delay === undefined ? 16 : delay);
+      return;
+    }
+  }
+}
+
+/* v15: 새 시대로 들어서는 순간 그 시대 6칸을 즉시 굽는다(보통은 다음 시대 예약 굽기로 이미 준비돼 있음).
+   굽기가 늦어 유닛이 벡터로 보이는 순간을 없앤다. */
+function pngEnsureEra(era) {
+  if (era < 0 || era > 6) return;
+  for (let j = 0; j < 6; j++) {
+    const i = era * 6 + j;
+    if (!PNG_SPR.at[i] && PNG_SPR.ok[i] && PNG_SPR.img[i]) {
+      try { bakePngAtlas(i); } catch (e) { PNG_SPR.ok[i] = 0; }
+    }
+  }
+}
+
 function pngRefreshKeep() {
   pngKeep = pngKeepList();
   pngKeepP = G ? G.p.era : -1; pngKeepE = G ? G.e.era : -1;
-  let evicted = 0;
   for (let i = 0; i < PNG_N; i++) {
-    if (PNG_SPR.at[i] && pngKeep.indexOf((i / 6) | 0) < 0) { PNG_SPR.at[i] = null; evicted++; }
+    if (PNG_SPR.at[i] && pngKeep.indexOf((i / 6) | 0) < 0) PNG_SPR.at[i] = null;
   }
-  if (evicted && !pngBakeTimer) pngBakeTimer = setTimeout(pumpPngBake, 140);
+  pngKickBake(16);
 }
 
 /* v13: 굽는 순서 — 지금 싸우는 시대(내 시대·적 시대)를 가장 먼저, 그 다음 다음 시대.
@@ -6597,7 +7088,7 @@ function pumpPngBake() {
   }
   for (let k = 0; k < order.length; k++) {
     const i = order[k];
-    if (PNG_SPR.ok[i] && PNG_SPR.img[i] && !PNG_SPR.at[i]) { pngBakeTimer = setTimeout(pumpPngBake, 60); return; }
+    if (PNG_SPR.ok[i] && PNG_SPR.img[i] && !PNG_SPR.at[i]) { pngBakeTimer = setTimeout(pumpPngBake, 24); return; }
   }
 }
 
@@ -6756,10 +7247,15 @@ function bakePngAtlas(i) {
   return at;
 }
 
-/* 지금 그릴 포즈 셀 — 아직 안 구웠으면 null (v8 벡터로 폴백) */
+/* 지금 그릴 포즈 셀 — 아직 안 구웠으면 즉석에서 굽는다 (v15: 벡터 폴백 원천 차단) */
 function pngCell(era, role, side, phase, atk, moving) {
   const i = era * 6 + role * 2 + (side ? 1 : 0);
-  const at = PNG_SPR.at[i];
+  let at = PNG_SPR.at[i];
+  if (!at && PNG_SPR.ok[i] && PNG_SPR.img[i]) {
+    /* v15: 펌프가 아직 손대지 못한 아틀라스라도 그림이 로드돼 있으면 여기서 바로 굽는다.
+       (한 번만 일어난다. 그림이 아직 로드 전일 때만 null → 그제서야 벡터 폴백) */
+    try { at = bakePngAtlas(i); } catch (e) { PNG_SPR.ok[i] = 0; at = null; }
+  }
   if (!at) return null;
   let wp = 0;
   if (moving) { wp = (phase / 1.0472) | 0; wp %= PNG_SPR.NW; if (wp < 0) wp = 0; }
@@ -6901,6 +7397,7 @@ function frame(now) {
     stepCosmetics(rdt * speed);
   }
   if (G) {
+    if (G.flashHold > 0) { G.flashHold -= rdt; if (G.flash < 0.92) G.flash = 0.92; }   // v15: 핵 임팩트 백색 섬광 유지
     G.flash = Math.max(0, G.flash - rdt * 2.6);
     G.shake = Math.max(0, G.shake - rdt * 28);
     if (G.banner) { G.banner.t += rdt; if (G.banner.t > G.banner.dur) G.banner = null; }
@@ -7363,7 +7860,7 @@ window.__lwBalance = function (cfg) {
       nextMark += (cfg.mark || 10);
       let m = 0, f = 0;
       for (let i = 0; i < G.units.length; i++) { if (G.units[i].side === 0) m++; else f++; }
-      marks.push([Math.round(t), G.p.era + 1, G.e.era + 1, Math.round(pct * 100), Math.round(G.p.money), G.p.turret, m, f]);
+      marks.push([Math.round(t), G.p.era + 1, G.e.era + 1, Math.round(pct * 100), Math.round(G.p.money), G.p.turret, m, f, Math.round(G.e.money), Math.round(G.e.xp), G.e.turret]);
     }
   }
   const out = {
@@ -7382,7 +7879,7 @@ window.__lifeWarDebug = function() {
   return {
     T, state, speed, kills: G.kills, diff: G.diff, diffKey: diffKey, enemyIncomeMul: diff().incomeMul,
     player: { era: G.p.era, money: Math.floor(G.p.money), xp: Math.floor(G.p.xp), hp: Math.ceil(G.p.hp), maxHp: G.p.maxHp, turret: G.p.turret, ult: Math.floor(G.p.ult), atkLv: G.p.atkLv || 0, atkMul: Math.round(atkMul(0) * 100) / 100, atkCd: atkCdMul(), atkRng: atkRangeMul(), atkDr: atkDrAdd(), maxed: atkMaxed() },
-    enemy: { era: G.e.era, money: Math.floor(G.e.money), xp: Math.floor(G.e.xp), hp: Math.ceil(G.e.hp), maxHp: G.e.maxHp, turret: G.e.turret },
+    enemy: { era: G.e.era, money: Math.floor(G.e.money), xp: Math.floor(G.e.xp), hp: Math.ceil(G.e.hp), maxHp: G.e.maxHp, turret: G.e.turret, ult: Math.floor(G.e.ult || 0) },
     units: G.units.length, myUnits: G.units.filter(function(u){ return u.side === 0; }).length, foeUnits: G.units.filter(function(u){ return u.side === 1; }).length,
     myRoles: [0,1,2].map(function(r){ return G.units.filter(function(u){ return u.side === 0 && u.role === r; }).length; }),
     foeRoles: [0,1,2].map(function(r){ return G.units.filter(function(u){ return u.side === 1 && u.role === r; }).length; }),
@@ -7624,13 +8121,13 @@ window.__lwCheat = function(o) {
     var pe = Math.max(0, Math.min(6, o.era | 0));
     G.p.era = pe; G.p.maxHp = baseHpOf(false, pe); G.p.hp = G.p.maxHp;
     if (o.enemyEra === undefined) {
-      G.e.era = pe; G.e.maxHp = baseHpOf(true, pe); G.e.hp = G.e.maxHp; G.e.turret = diff().turretLv[pe];
+      G.e.era = pe; G.e.maxHp = baseHpOf(true, pe); G.e.hp = G.e.maxHp; G.e.turret = enemyTurretLv();
     }
     updateUnitButtons(); renderPreviews();
   }
   if (o.enemyEra !== undefined) {
     var ee = Math.max(0, Math.min(6, o.enemyEra | 0));
-    G.e.era = ee; G.e.maxHp = baseHpOf(true, ee); G.e.hp = G.e.maxHp; G.e.turret = diff().turretLv[ee];
+    G.e.era = ee; G.e.maxHp = baseHpOf(true, ee); G.e.hp = G.e.maxHp; G.e.turret = enemyTurretLv();
   }
   if (o.money !== undefined) G.p.money = o.money;
   if (o.enemyMoney !== undefined) G.e.money = o.enemyMoney;
@@ -7643,7 +8140,7 @@ window.__lwCheat = function(o) {
 };
 window.__lwNoHud = false;
 window.__lwSetEraEnemy = function(v){ ERA_UP_ENEMY = v; return ERA_UP_ENEMY; };
-window.__lwSetEraCost = function(arr){ for (var i = 0; i < 5; i++) if (arr && arr[i] != null) ERA_UP_COST[i] = arr[i]; return ERA_UP_COST.slice(0); };
+window.__lwSetEraCost = function(arr){ for (var i = 0; i < 6; i++) if (arr && arr[i] != null) ERA_UP_COST[i] = arr[i]; return ERA_UP_COST.slice(0); };
 /* v7 진화(골드) 검사용 훅 */
 window.__lwSetXp = function(v){ if (G) { G.p.xp = (v === undefined ? eraNeed(G.p.era) : v); syncUI(); } return G ? G.p.xp : null; };
 window.__lwEraInfo = function(){
@@ -7673,7 +8170,7 @@ window.__lwUnitProbe = function () {
   for (let i = 0; i < G.units.length; i++) {
     const u = G.units[i];
     if (u.dead) continue;
-    const row = { x: Math.round(u.x * 10) / 10, role: u.role, era: u.era, mv: u.moving ? 1 : 0, atk: u.atkAnim > 0 ? 1 : 0, hp: Math.round(u.hp) };
+    const row = { x: Math.round(u.x * 10) / 10, role: u.role, era: u.era, mv: u.moving ? 1 : 0, atk: u.atkAnim > 0 ? 1 : 0, hp: Math.round(u.hp), sl: u.slowT > 0 ? 1 : 0, hero: u.hero || '' };
     (u.side === 0 ? out.my : out.foe).push(row);
   }
   out.my.sort(function (a, b) { return b.x - a.x; });
@@ -7719,6 +8216,54 @@ window.__lwUnitProbe = function () {
   if (out.frontFoe !== null) out.clumpFoe = out.foe.filter(function (r) { return r.x - out.frontFoe <= 60; }).length;
   return out;
 };
+/* v15 검증용: 궁극기 아군 오사(팀킬) 점검 — 양 진영을 섞어 세우고 양쪽 공격을 멈춘 뒤 궁극기만 발동.
+   아군(side 0) HP 가 1 도라도 줄면 오사가 있는 것. (적 기지 피해만 허용) */
+window.__lwUltAllyTest = function (cfg) {
+  if (!G) return null;
+  cfg = cfg || {};
+  const era = Math.max(0, Math.min(6, cfg.era | 0));
+  window.__lwSimHold = true;
+  window.__lwCheat({ era: era, enemyEra: era, money: 9999999, turret: 0 });
+  G.units.length = 0; G.proj.length = 0; G.parts.length = 0; G.floats.length = 0;
+  G.beams.length = 0; G.booms.length = 0; G.rushers.length = 0; G.nades.length = 0;
+  G.drones.length = 0; G.bombs.length = 0; G.nuke = null;
+  G.p.maxHp = G.p.hp = 1e9; G.e.turret = 0;
+  G.e.money = 0; G.e.xp = 0; G.e.spawnTimer = 1e9; G.e.waveTimer = 1e9; G.e.strikeTimer = 1e9;
+  const nMine = (cfg.mine === undefined ? 12 : cfg.mine), nFoe = (cfg.foe === undefined ? 12 : cfg.foe);
+  const place = function (side, n, x0, sp) {
+    for (let i = 0; i < n; i++) {
+      const u = spawnUnit(side, [0, 1, 2][i % 3]);
+      u.guard = 0; u.x = x0 + i * sp; u.cd = 1e9;     // 양쪽 모두 공격 정지 → 궁극기 피해만 측정
+      u.hitFlash = 0;
+    }
+  };
+  place(0, nMine, cfg.myX0 || 232, 8);
+  place(1, nFoe, cfg.foeX0 || 262, 8);
+  const snap = function () {
+    let mHp = 0, mN = 0, fHp = 0, fN = 0;
+    for (let i = 0; i < G.units.length; i++) {
+      const u = G.units[i]; if (u.dead) continue;
+      if (u.side === 0) { mHp += Math.max(0, u.hp); mN++; } else { fHp += Math.max(0, u.hp); fN++; }
+    }
+    return { mHp: Math.round(mHp), mN: mN, fHp: Math.round(fHp), fN: fN, baseHp: Math.round(G.e.hp), baseMax: Math.round(G.e.maxHp) };
+  };
+  const before = snap();
+  G.p.ult = 100; useUltimate();
+  const secs = cfg.secs || 3.4, dt = 1 / 60;
+  let minMy = before.mHp;
+  for (let t = 0; t < secs; t += dt) {
+    step(dt);
+    let mh = 0; for (let i = 0; i < G.units.length; i++) { const u = G.units[i]; if (!u.dead && u.side === 0) mh += Math.max(0, u.hp); }
+    if (mh < minMy) minMy = mh;
+  }
+  const after = snap();
+  window.__lwSimHold = false;
+  return { era: era + 1, name: eraUltName(era), before: before, after: after,
+    myLoss: before.mHp - after.mHp, myLossMin: before.mHp - Math.round(minMy), myDead: before.mN - after.mN,
+    foeLoss: before.fHp - after.fHp, foeDead: before.fN - after.fN,
+    baseDmgPct: Math.round((before.baseHp - after.baseHp) / Math.max(1, before.baseMax) * 1000) / 10 };
+};
+
 /* v14 검증용: 궁극기 실측 — 적 무리를 세우고 궁극기 1방의 피해·처치·기지 피해를 잰다 (게임에는 영향 없음) */
 window.__lwUltTest = function (cfg) {
   if (!G) return null;
@@ -7869,6 +8414,26 @@ window.__lwPngEras = function () {
     eras.push({ era: e + 1, loaded: loaded, baked: baked });
   }
   return { eras: eras, atlasMB: Math.round(bytes / 1048576 * 10) / 10, hgt: PNG_SPR.hgt.join(','), footN: PNG_SPR.foot.length };
+};
+/* v15 QA: 강제로 굽기 + 벡터 폴백 카운터 + 적 궁극기 발동 */
+window.__lwPngForce = function (era) { pngRefreshKeep(); if (era !== undefined) pngEnsureEra(era | 0); return window.__lwPngEras(); };
+window.__lwVecReset = function () { window.__lwVecDraws = 0; window.__lwVecLog = []; return 1; };
+window.__lwFoeUltNow = function () { if (G) { G.e.ult = 0; foeUltimate(); } return G ? Math.round(G.e.ult) : null; };
+window.__lwNukeInfo = function () {
+  if (!G || !G.nuke) return { on: 0, flash: Math.round((G ? (G.flash || 0) : 0) * 100) / 100 };
+  const n = G.nuke;
+  return { on: 1, phase: n.phase, t: Math.round(n.t * 1000) / 1000, flash: Math.round((G.flash || 0) * 100) / 100, booms: G.booms.length };
+};
+window.__lwSpawn = function (side, role, x) { if (!G) return null; const u = spawnUnit(side | 0, role | 0); if (x !== undefined) u.x = x; u.guard = 0.0; return Math.round(u.x); };
+window.__lwLateInfo = function () {
+  if (!G) return null;
+  const D = diff();
+  const LB = lateForEnemy(D);
+  return { diff: diffKey, era: G.e.era + 1, turretLv: G.e.turret, turretRange: (G.e.turret > 0 ? TURRET.range[G.e.turret - 1] : 0),
+    eRangeReal: G.e.turret > 0 ? Math.round(Math.min(TURRET_RANGE_CAP, TURRET.range[G.e.turret - 1] * (LB ? (LB.tRng || 1) : 1))) : 0,
+    pTurretLv: G.p.turret, pRange: G.p.turret > 0 ? Math.round(Math.min(TURRET_RANGE_CAP, TURRET.range[G.p.turret - 1] * atkRangeMul())) : 0,
+    late: LB, eUlt: Math.round((G.e.ult || 0) * 10) / 10, eCap: capE(), strikeCodes: G.nades.length,
+    eFlash: G.e.turretFlash || 0, pFlash: G.p.turretFlash || 0 };
 };
 /* v10 QA: 아틀라스 24포즈마다 '발바닥(불투명 최하단) 행 - 지면행' 을 world px 로 돌려준다
    (그림자는 최대 알파 76 · 발바닥은 100 이상 → alpha>100 으로 재면 발만 잡힌다) */
