@@ -4336,8 +4336,13 @@ function baseEra3(c, col, foe, t) {
   c.fillStyle = 'rgba(255,255,255,0.10)'; rr(c, -52, -90, 40, 2, 1);
   /* 옥상 간판 (글러브 + 띠) */
   ln(c, -50, -96, -50, -110, 2, '#8e9aab'); ln(c, -16, -96, -16, -110, 2, '#8e9aab');
-  c.fillStyle = '#0b1220'; rr(c, -56, -126, 46, 18, 2);
-  c.strokeStyle = neon + '0.95)'; c.lineWidth = 1.4; rrS(c, -56, -126, 46, 18, 2);
+  c.fillStyle = '#0b1220'; rr(c, -56, -120, 46, 18, 2);
+  c.strokeStyle = neon + '0.95)'; c.lineWidth = 1.4; rrS(c, -56, -120, 46, 18, 2);
+  /* 수직 네온 사인 (체육관 간판탑 — 배경 빌딩과 실루엣을 갈라 준다) */
+  c.fillStyle = '#0a1018'; rr(c, -13, -146, 13, 50, 2);
+  c.strokeStyle = neon2 + '0.9)'; c.lineWidth = 1.3; rrS(c, -13, -146, 13, 50, 2);
+  for (let i = 0; i < 4; i++) { c.fillStyle = i % 2 ? neon + '0.9)' : neon2 + '0.85)'; rr(c, -10, -141 + i * 11, 7, 3, 1.2); }
+  dot(c, -6.5, -149, 2.2, neon + '0.95)');
   /* 글러브 픽토그램 */
   c.fillStyle = foe ? '#ff7b6a' : '#e63946';
   rr(c, -52, -121, 11, 8.4, 3.4);
