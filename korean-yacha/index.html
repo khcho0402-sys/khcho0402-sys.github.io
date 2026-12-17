@@ -1,5 +1,10 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v16 (2026-12-18)
+<!-- Korean YACHA: Life War · v17 (2026-12-18)
+     · v17 4번째 초고가 정예 유닛: 1~7단계마다 role 3 정예 1종(보행기 타이탄·태권 흑띠 대장·일진 대장·머슬 타이탄·
+       중장갑 골리앗·오메가 메카·성좌 아크엔젤) — 골드 3배·두꺼운 HP/방어·광역 강타·소환 쿨다운 4초
+     · v17 유닛 버튼 3칸 → 4칸 (정예 버튼은 금테 + 재소환 게이지) · 스프라이트 42 → 56칸 (idx = era*8 + role*2 + side)
+     · v17 슬로우 재조정: 3.2초 · 이동 ×0.50 · 공격간격 ×1.40 / 정예는 절반 저항(1.6초 · ×0.75 · ×1.20)
+     · v17 적 AI도 가끔 정예를 소환해 맞불 (도약 예비비 불가침)
      · v16 성장 속도 완화: 1~7단계 xpNeed ×1.8(110·360·860·1700·3050·9400) · 도약 골드 ×1.8(36·110·340·1010·2700·3780)
        · 처치 XP ×1.35 — 단계마다 터렛·유닛 조합을 굴리며 교전한 뒤 다음 단계로 넘어간다 (노말/하드 6~8분)
      · v16 용어 교체(전쟁시대 느낌 제거): "시대/시대 진화" → "단계/인생 도약", EN "Era/Evolve" → "Chapter/Chapter Up"
@@ -50,7 +55,7 @@
      · 시뮬: 1-D x정렬 전투 판정, 제로-GC 객체 풀, 제자리 압축
      · 물량: 진영당 30기 (양 진영 60기 교전)
      · 밸런스: 초반은 '터렛(건물) 먼저' — 터렛 광역 화력으로 버티고 진화 -->
-<html lang="en" data-wide data-ver="v16">
+<html lang="en" data-wide data-ver="v17">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -193,7 +198,8 @@ body{
   box-shadow: inset 0 2px 0 rgba(255,228,175,.35), inset 0 -1px 0 rgba(0,0,0,.4), 0 -3px 8px rgba(20,10,0,.4);
   padding:7px 6px calc(7px + var(--safe-b)); display:flex; flex-direction:column; gap:6px; z-index:5; flex:none;
 }
-#unitsRow, #actionsRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+#unitsRow{ display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }   /* v17: 정예 포함 4칸 */
+#actionsRow{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
 .ubtn{
   position:relative; display:flex; align-items:center; gap:4px; height:60px; padding:4px 5px 4px 2px;
   border-radius:11px; border:2px solid #5A3B21;
@@ -482,10 +488,11 @@ body{ -webkit-user-select:none; -moz-user-select:none; -ms-user-select:none; use
   .ibtn svg{ width:16px; height:16px; }
   .xptext{ font-size:9px; }
   #bottombar{ padding: 18px 10px calc(6px + var(--safe-b)); gap:6px; }
-  #unitsRow, #actionsRow{ gap:6px; }
+  #unitsRow{ gap:6px; flex:1.32 1 0; max-width:none; }
+  #actionsRow{ gap:6px; }
   .ubtn{ height:46px; padding:3px 4px 3px 2px; gap:3px; }
-  .ubtn .prev{ width:34px; height:38px; }
-  .ubtn .uname{ font-size:10px; }
+  .ubtn .prev{ width:30px; height:36px; }
+  .ubtn .uname{ font-size:9px; letter-spacing:-.2px; }
   .ubtn .ucost{ font-size:15px; }
   .abtn{ height:46px; }
   .abtn .atitle{ font-size:11.5px; }
@@ -658,6 +665,30 @@ input[type=range]::-moz-range-thumb{ width:18px; height:18px; border-radius:50%;
   .langChip{ height:25px; }
   #setFoot{ display:none; }
   #setClose{ width:28px; height:28px; }
+}
+/* ===================== v17: 4번 정예 유닛 버튼 + 쿨다운 바 ===================== */
+.ubtn .cool{ position:absolute; left:0; bottom:0; height:4px; width:var(--coolw,0%); background:linear-gradient(90deg,#A85B00,#FFC24A 70%,#FFE9A8); box-shadow:0 0 7px rgba(255,180,60,.85); opacity:.95; pointer-events:none; border-radius:0 3px 3px 0; }
+.ubtn.cool_on .uname{ opacity:.55; }
+.ubtn.elite{ border-color:#8A5A12; background:linear-gradient(180deg,#FFF6DA 0%,#F7E2AE 46%,#E2BF7C 100%); }
+.ubtn.elite::before{ content:'★'; position:absolute; top:0; right:3px; font-size:9px; line-height:1.2; color:#B7791F; opacity:.9; }
+.ubtn.elite .ucost{ color:#A85B00; }
+.ubtn.elite:active{ background:linear-gradient(180deg,#FFF0C0,#EBCE93); }
+@media (max-width:560px){
+  .ubtn{ height:62px; padding:4px 3px 4px 2px; gap:3px; }
+  .ubtn .prev{ width:30px; height:41px; }
+  .ubtn .uname{ font-size:9px; letter-spacing:-.2px; }
+  .ubtn .ucost{ font-size:16px; }
+}
+@media (max-width:380px){
+  .ubtn{ height:56px; padding:3px 2px 3px 1px; gap:2px; }
+  .ubtn .prev{ width:26px; height:35px; }
+  .ubtn .uname{ font-size:8.5px; letter-spacing:-.3px; }
+  .ubtn .ucost{ font-size:14px; }
+}
+@media (min-width:640px) and (max-width:900px){
+  .ubtn .prev{ width:40px; height:50px; }
+  .ubtn .uname{ font-size:11px; }
+  .ubtn .ucost{ font-size:18px; }
 }
 </style>
 </head>
@@ -982,16 +1013,17 @@ input[type=range]::-moz-range-thumb{ width:18px; height:18px; border-radius:50%;
           <button class="diffBtn hard" data-diff="hard"><span class="dname"><span class="dn">Hard</span><span class="den">HARD</span></span><span class="ddesc">One slip and you lose<br>Enemy income ×1.5 · relentless late game</span><span class="darrow">▶</span></button>
         </div>
         <button id="startBtn"><span class="sb-t">게임 시작</span><span class="sb-s" id="startBtnDiff">NORMAL</span></button>
-        <div class="ctrlhint" id="ctrlHint"><span class="hint-d">Tap/click a unit to summon · 1–3 summon · E chapter up · Q ultimate · T turret · P pause</span><span class="hint-m">Tap a unit to summon · Chapter Up · Ultimate · Pause</span></div>
+        <div class="ctrlhint" id="ctrlHint"><span class="hint-d">Tap/click a unit to summon · 1–4 summon · E chapter up · Q ultimate · T turret · P pause</span><span class="hint-m">Tap a unit to summon · Chapter Up · Ultimate · Pause</span></div>
         <div class="sfoot" id="startFoot">Pick a difficulty, then press Start<br>Press ↻ anytime to change difficulty</div>
       </div>
     </div>
   </main>
   <footer id="bottombar">
     <div id="unitsRow">
-      <button class="ubtn" data-role="0"><canvas class="prev"></canvas><span class="info"><span class="uname"></span><span class="ucost"></span></span></button>
-      <button class="ubtn" data-role="1"><canvas class="prev"></canvas><span class="info"><span class="uname"></span><span class="ucost"></span></span></button>
-      <button class="ubtn" data-role="2"><canvas class="prev"></canvas><span class="info"><span class="uname"></span><span class="ucost"></span></span></button>
+      <button class="ubtn" data-role="0"><i class="cool"></i><canvas class="prev"></canvas><span class="info"><span class="uname"></span><span class="ucost"></span></span></button>
+      <button class="ubtn" data-role="1"><i class="cool"></i><canvas class="prev"></canvas><span class="info"><span class="uname"></span><span class="ucost"></span></span></button>
+      <button class="ubtn" data-role="2"><i class="cool"></i><canvas class="prev"></canvas><span class="info"><span class="uname"></span><span class="ucost"></span></span></button>
+      <button class="ubtn elite" data-role="3"><i class="cool"></i><canvas class="prev"></canvas><span class="info"><span class="uname"></span><span class="ucost"></span></span></button>
     </div>
     <div id="actionsRow">
       <button class="abtn" id="evolveBtn"><i class="fill"></i><span class="atitle">Chapter Up</span><span class="asub">XP 0/55 · $0/36</span></button>
@@ -1195,7 +1227,7 @@ let KILL_MONEY_RATE = 0.4;         // 적 처치 시 버는 달러 = 적 비용 
    ------------------------------------------------------------------ */
 const ERA_SCALE = [1, 2.05, 4.2, 8.6, 17.6, 36, 74];   // 시대별 전투력 배율(터렛 스탯에 적용)
 /* v16: 단계 체류시간을 늘리면서 '처치 XP'도 조금 올려 잡몹 사냥으로도 XP가 차게 맞춘다(×1.35) */
-const KILL_XP   = [ [4,5,4], [9,15,11], [19,30,24], [38,61,49], [68,113,90], [124,208,166], [150,250,200] ]; // [근접, 탱커, 원거리] 처치 XP
+const KILL_XP   = [ [4,5,4,13], [9,15,11,39], [19,30,24,78], [38,61,49,158], [68,113,90,294], [124,208,166,540], [150,250,200,650] ]; // [근접, 탱커, 원거리, 정예] 처치 XP
 let XP_PASSIVE = 0.010;             // 초당 패시브 XP = 다음 시대 필요 XP × 이 값
 let ENEMY_XP_PASSIVE = 0.0045;      // 적 패시브 XP 기본 배율 (× 난이도 xpMul)
 let ENEMY_KILL_XP = 0.42;           // 적이 아군을 잡아 얻는 XP 배율 (적 시대 폭주 방지)
@@ -1391,6 +1423,8 @@ const ERAS = [
       { name: '아기', role: 0, cost: 1, hp: 60, dmg: 8, cd: 0.7, range: 26, speed: 16 },
       { name: '기저귀 탱커', role: 1, cost: 3, hp: 200, dmg: 13, cd: 1.0, range: 26, speed: 13, dr: 0.50 },
       { name: '젖병 던지기', role: 2, cost: 2, hp: 35, dmg: 21, cd: 1.0, range: 100, speed: 9 },
+      /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
+      { name: '보행기 타이탄', role: 3, cost: 9, hp: 760, dmg: 46, cd: 1.35, range: 44, speed: 11, dr: 0.56, splash: 26, elite: 1 },
     ],
   },
   {
@@ -1401,6 +1435,8 @@ const ERAS = [
       { name: '킥보드 돌격', role: 0, cost: 2, hp: 120, dmg: 16, cd: 0.7, range: 28, speed: 52, rush: 1 },
       { name: '헬멧 방패 탱커', role: 1, cost: 5, hp: 400, dmg: 26, cd: 1.0, range: 28, speed: 14, dr: 0.52 },
       { name: '돌 던지기', role: 2, cost: 4, hp: 72, dmg: 43, cd: 1.0, range: 105, speed: 9 },
+      /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
+      { name: '태권 흑띠 대장', role: 3, cost: 15, hp: 1500, dmg: 92, cd: 1.35, range: 46, speed: 11, dr: 0.58, splash: 28, elite: 1 },
     ],
   },
   {
@@ -1411,6 +1447,8 @@ const ERAS = [
       { name: '질풍노도', role: 0, cost: 3, hp: 250, dmg: 33, cd: 0.7, range: 30, speed: 18 },
       { name: '책가방 탱커', role: 1, cost: 9, hp: 820, dmg: 55, cd: 1.0, range: 30, speed: 14, dr: 0.54 },
       { name: '비비탄 소총', role: 2, cost: 7, hp: 150, dmg: 87, cd: 1.0, range: 108, speed: 9 },
+      /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
+      { name: '일진 대장', role: 3, cost: 27, hp: 3100, dmg: 195, cd: 1.35, range: 48, speed: 11, dr: 0.60, splash: 30, elite: 1 },
     ],
   },
   {
@@ -1421,6 +1459,8 @@ const ERAS = [
       { name: '복싱 파이터', role: 0, cost: 5, hp: 520, dmg: 68, cd: 0.7, range: 32, speed: 18 },
       { name: '헤비급 복싱 탱커', role: 1, cost: 16, hp: 1700, dmg: 112, cd: 1.0, range: 32, speed: 14, dr: 0.56 },
       { name: '에너지 드링크', role: 2, cost: 12, hp: 300, dmg: 179, cd: 1.0, range: 115, speed: 9 },
+      /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
+      { name: '머슬 타이탄', role: 3, cost: 48, hp: 6400, dmg: 400, cd: 1.35, range: 50, speed: 11, dr: 0.61, splash: 32, elite: 1 },
     ],
   },
   {
@@ -1431,6 +1471,8 @@ const ERAS = [
       { name: '돌격소총병', role: 0, cost: 9, hp: 1100, dmg: 143, cd: 0.7, range: 34, speed: 18 },
       { name: '방탄방패 탱커', role: 1, cost: 28, hp: 3400, dmg: 234, cd: 1.0, range: 34, speed: 14, dr: 0.58 },
       { name: '저격수', role: 2, cost: 21, hp: 620, dmg: 368, cd: 1.0, range: 180, speed: 8 },
+      /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
+      { name: '중장갑 골리앗', role: 3, cost: 84, hp: 12800, dmg: 830, cd: 1.35, range: 52, speed: 11, dr: 0.62, splash: 34, elite: 1 },
     ],
   },
   {
@@ -1441,6 +1483,8 @@ const ERAS = [
       { name: '경량 배틀봇', role: 0, cost: 16, hp: 2200, dmg: 286, cd: 0.7, range: 36, speed: 19 },
       { name: '타이탄봇', role: 1, cost: 49, hp: 7100, dmg: 468, cd: 1.0, range: 36, speed: 14, dr: 0.60 },
       { name: '미사일봇', role: 2, cost: 36, hp: 1300, dmg: 754, cd: 1.0, range: 130, speed: 9 },
+      /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
+      { name: '오메가 메카', role: 3, cost: 147, hp: 26800, dmg: 1660, cd: 1.35, range: 54, speed: 11, dr: 0.64, splash: 36, elite: 1 },
     ],
   },
   {
@@ -1451,6 +1495,8 @@ const ERAS = [
       { name: '플라즈마 블레이드봇', role: 0, cost: 29, hp: 4500, dmg: 585, cd: 0.7, range: 38, speed: 19 },
       { name: '이지스 쉴드 메카', role: 1, cost: 86, hp: 14000, dmg: 962, cd: 1.0, range: 38, speed: 14, dr: 0.62 },
       { name: '레이저 캐논봇', role: 2, cost: 63, hp: 2600, dmg: 1508, cd: 1.0, range: 145, speed: 9 },
+      /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
+      { name: '성좌 아크엔젤', role: 3, cost: 258, hp: 53000, dmg: 3000, cd: 1.35, range: 56, speed: 11, dr: 0.66, splash: 38, elite: 1 },
     ],
   },
 ];
@@ -1461,13 +1507,13 @@ const HERO_BB      = { hero: 'bb',      era: 2, role: 2, name: '비비탄 소총
 
 /* 유닛 스프라이트 대략 높이(체력바 위치·미리보기 스케일용) */
 const UNIT_H = [
-  [40, 58, 51],
-  [52, 50, 52],
-  [60, 56, 55],
-  [60, 65, 57],
-  [56, 59, 34],
-  [51, 56, 48],
-  [49, 70, 50],
+  [40, 58, 51, 74],
+  [52, 50, 52, 66],
+  [60, 56, 55, 70],
+  [60, 65, 57, 78],
+  [56, 59, 34, 74],
+  [51, 56, 48, 80],
+  [49, 70, 50, 86],
 ];
 /* 시대별 색감 */
 const ERA_MAIN = ['#7ec8e3', '#4caf50', '#3d5afe', '#14b8a6', '#5b7a3a', '#5c7cfa', '#8b5cf6'];
@@ -1478,19 +1524,19 @@ const ERA_CHIP = ['#f7a8b8', '#9be15d', '#8ab4ff', '#4fd1c5', '#c5cf8a', '#7aa2f
 /* ---- EN localization tables (KR text lives in ERAS / DIFFS) ---- */
 const ERA_EN = [
   { tag: 'Chapter 1', name: 'Toddler', alias: 'Baby', ult: 'Stroller Rush', ultHint: 'A runaway stroller blasts through every enemy!',
-    units: ['Baby', 'Diaper Tank', 'Bottle Thrower'] },
+    units: ['Baby', 'Diaper Tank', 'Bottle Thrower', 'Walker Titan'] },
   { tag: 'Chapter 2', name: 'Kid', alias: 'Child', ult: 'Unicorn Kickboard', ultHint: 'Invincible kickboard charge for 8 seconds!',
-    units: ['Kickboard Rush', 'Helmet Shield Tank', 'Rock Thrower'] },
+    units: ['Kickboard Rush', 'Helmet Shield Tank', 'Rock Thrower', 'Taekwondo Captain'] },
   { tag: 'Chapter 3', name: 'Teen', alias: 'Middle Schooler', ult: 'BB Rifle Barrage', ultHint: 'The whole army fires BB rifles for 6 seconds!',
-    units: ['Raging Teen', 'Backpack Tank', 'BB Rifle'] },
+    units: ['Raging Teen', 'Backpack Tank', 'BB Rifle', 'Delinquent Boss'] },
   { tag: 'Chapter 4', name: 'Young Adult', alias: 'Adult', ult: 'Motorbike Run', ultHint: 'Blaze through the enemy lines on a motorbike!',
-    units: ['Boxing Fighter', 'Heavyweight Tank', 'Energy Drink'] },
+    units: ['Boxing Fighter', 'Heavyweight Tank', 'Energy Drink', 'Muscle Titan'] },
   { tag: 'Chapter 5', name: 'Prime', alias: 'Soldier', ult: 'Grenade Barrage', ultHint: 'Grenades rain down on the enemy front!',
-    units: ['Assault Rifleman', 'Riot Shield Tank', 'Sniper'] },
+    units: ['Assault Rifleman', 'Riot Shield Tank', 'Sniper', 'Armored Goliath'] },
   { tag: 'Chapter 6', name: 'Cyber', alias: 'Robot', ult: 'Drone Strike', ultHint: 'A drone squad bombs the enemy from above!',
-    units: ['Light Battle Bot', 'Titan Bot', 'Missile Bot'] },
+    units: ['Light Battle Bot', 'Titan Bot', 'Missile Bot', 'Omega Mech'] },
   { tag: 'Chapter 7', name: 'Transcend', alias: 'Laser Robot', ult: 'Nuclear Launch', ultHint: 'After the warning, a nuke strikes the enemy base!',
-    units: ['Plasma Blade Bot', 'Aegis Shield Mech', 'Laser Cannon Bot'] },
+    units: ['Plasma Blade Bot', 'Aegis Shield Mech', 'Laser Cannon Bot', 'Archangel Mech'] },
 ];
 const DIFF_EN = {
   easy:   { name: 'Easy',   en: 'EASY',   desc: 'Relaxed start<br>Build turret · hold the line' },
@@ -1535,6 +1581,7 @@ function newSide(isFoe) {
     hp: baseHpOf(isFoe, 0), maxHp: baseHpOf(isFoe, 0), hitFlash: 0,
     turret: 0, turretCd: 0, turretAngle: isFoe ? Math.PI + 0.55 : -0.55, siegeCd: 0, turretFlash: 0,
     spawnTimer: 1.0, want: -1, ult: 0, compBag: [], waveTimer: 34, strikeTimer: 26,
+    eliteCd: 0, eliteT: 0,                       // v17: 정예(4번) 소환 쿨다운 / 적 AI 정예 타이머
   };
 }
 
@@ -2316,7 +2363,9 @@ function turretCost(lv) { return Math.round(TURRET.cost[lv] * TURRET_ERA[G.p.era
    특히 탱커(role 1)는 두껍게. 적 유닛에는 적용되지 않는다. */
 const ALLY_HP_MUL = 1.50;
 const ALLY_TANK_HP_MUL = 1.95;
-const ALLY_TANK_DR = 0.05;function allyHpMul(role) { return role === 1 ? ALLY_TANK_HP_MUL : ALLY_HP_MUL; }
+const ALLY_ELITE_HP_MUL = 1.60;        // v17: 정예(role 3)는 적 후반 배율(2.35배)에 맞설 만큼만
+const ALLY_TANK_DR = 0.05;
+function allyHpMul(role) { return role === 3 ? ALLY_ELITE_HP_MUL : (role === 1 ? ALLY_TANK_HP_MUL : ALLY_HP_MUL); }
 
 function spawnUnit(side, role, hero) {
   const eraIdx = side === 0 ? G.p.era : G.e.era;
@@ -2331,7 +2380,7 @@ function spawnUnit(side, role, hero) {
     dr: (cfg.dr || 0) + (side === 0 && r === 1 ? ALLY_TANK_DR : 0), cd: 0.25,
     atkAnim: 0, hitFlash: 0, slowT: 0, kbT: 0, kbv: 0, kbCd: 0, moving: false, dead: false, numAcc: 0, lastNumT: -9, dmgMul: 1,
     guard: 0.7,                                  // 스폰 직후 0.7초 무적 (기지 앞 재건 여지)
-    h: r === 1 ? 30 : 24,
+    h: r === 3 ? 44 : (r === 1 ? 30 : 24),
     hero: hero ? hero.hero : null, life: hero ? hero.life : 0,
     invincible: !!(hero && hero.invincible), baseMul: (hero && hero.baseMul) || 1,
   };
@@ -2357,14 +2406,17 @@ function capE() {
   return d ? Math.min(c, d) : c;
 }
 
+const ELITE_CD = 4.0;      // v17: 4번 정예 재소환 대기(초) — 비싼 만큼 무제한 도배 방지
 function trySpawn(role) {
   if (state !== 'playing' || !G) return;
   const cfg = ERAS[G.p.era].units[role];
+  if (cfg.elite && (G.p.eliteCd || 0) > 0) return;
   if (G.p.money < cfg.cost) return;
   let mine = 0;
   for (let i = 0; i < G.units.length; i++) if (G.units[i].side === 0 && !G.units[i].dead) mine++;
   if (mine >= capP()) return;
   G.p.money -= cfg.cost;
+  if (cfg.elite) { G.p.eliteCd = ELITE_CD; G.pEliteN = (G.pEliteN || 0) + 1; }
   const u = spawnUnit(0, role);
   u.cd = 0.12;
   if (G.parts.length < 340) {
@@ -2723,18 +2775,26 @@ const PROJ_KIND  = ['bottle', 'rock', 'pellet', 'can', null, 'missile', null];
 
 /* ---- v16: 기본 유닛(role 0) 슬로우 + 피격 넉백 ----------------------------------
    각 단계 가장 싼 기본 유닛(아기~플라즈마 블레이드봇)이 적 유닛을 명중시키면
-   2.0초간 이동속도 63% 감소(×0.37) + 공격 간격 35% 증가, 그리고 뒤로 살짝 밀린다(넉백).
-   눈에 보이게: 머리 위 ❄ 확대 + 바닥에 회전하는 서리 링 + 하늘색 빙결 틴트. */
-const SLOW_DUR = 2.0;      // 지속 시간(초) — 명중할 때마다 갱신
-const SLOW_SPD = 0.37;     // 이동속도 배율 (63% 감소) — v15 0.62 에서 대폭 강화
-const SLOW_CDMUL = 1.35;   // 공격 간격 배율 (공속 약 26% 감소)
+   이동속도·공격속도가 함께 떨어지고, 뒤로 살짝 밀린다(넉백).
+   눈에 보이게: 머리 위 ❄ 확대 + 바닥에 회전하는 서리 링 + 하늘색 빙결 틴트.
+   v17 밸런스: 3.2초 · 이동 ×0.50 · 공격 간격 ×1.40 (공속 약 29% 감소).
+   → 싼 유닛 도배만으로는 정예를 못 뚫고, 탱커(2번)+정예(4번) 조합이 살아남는 선.
+   · 정예(role 3)는 덩치값으로 슬로우를 절반만 받는다 (1.6초 · ×0.75 · ×1.20) */
+const SLOW_DUR = 3.2;      // 지속 시간(초) — 명중할 때마다 갱신
+const SLOW_SPD = 0.50;     // 이동속도 배율 (50% 감소)
+const SLOW_CDMUL = 1.40;   // 공격 간격 배율 (공속 약 29% 감소)
+const ELITE_SLOW_DUR = 0.5;    // v17: 정예(role 3) 지속 절반 = 1.6초
+const ELITE_SLOW_SPD = 0.75;   // v17: 정예 이동 배율
+const ELITE_SLOW_CDMUL = 1.20; // v17: 정예 공격 간격 배율
+function slowSpdMul(u) { return u.role === 3 ? ELITE_SLOW_SPD : SLOW_SPD; }
+function slowCdMul(u) { return u.role === 3 ? ELITE_SLOW_CDMUL : SLOW_CDMUL; }
 const KB_SPEED = 22;       // 한 대 맞을 때 밀리는 속도(월드/초)
 const KB_TIME = 0.16;      // 밀리는 시간(초) → 1회 약 3.5 뒤로
 const KB_VMAX = 46;        // 연속 피격 시 속도 상한(다구리 맞아도 과하게 밀리지 않게)
 const KB_CD = 0.55;        // 한 유닛이 다시 밀리기까지의 최소 간격(초) — 둘러싸여도 밀려가기만 하지 않게
 function applySlow(u) {
   if (!u || u.dead) return;
-  u.slowT = SLOW_DUR;
+  u.slowT = u.role === 3 ? SLOW_DUR * ELITE_SLOW_DUR : SLOW_DUR;   // v17: 정예는 슬로우 지속 절반
 }
 /* 피격 넉백: 때린 쪽(fromSide) 반대 방향 = 자기 기지 쪽으로 조금 밀린다 */
 function applyKnock(u, fromSide) {
@@ -2797,7 +2857,7 @@ function stepUnit(u, dt) {
       }
     } else if (u.dmgMul) dmg *= u.dmgMul;
     /* v15: 슬로우에 걸린 유닛은 공격 간격이 조금 길어진다 (이동속도는 이동할 때 배율 적용) */
-    if (u.slowT > 0) cdMax *= SLOW_CDMUL;
+    if (u.slowT > 0) cdMax *= slowCdMul(u);
 
     const front = u.x;      // v12: 몸통 중심으로 거리 판정 (예전 ±6 오프셋은 근접 12만큼 '허공 사거리'를 만들었다)
     /* v12: 전선에서 겹쳐 싸우는 2~4번째 줄만 여유 사거리를 받는다.
@@ -2864,6 +2924,15 @@ function stepUnit(u, dt) {
             spawnHit(target.x, GY - target.h, 0.9);
             /* v15: 가장 싼 기본 유닛(role 0)의 명중 → 짧은 슬로우 디버프 / v16: 넉백까지 */
             if (u.role === 0) { applySlow(target); applyKnock(target, u.side); }
+            /* v17: 정예(role 3)의 강타 — 맞은 적 주변까지 55% 피해 + 충격파 링 + 강한 넉백 */
+            if (u.role === 3) {
+              const er = cfg.splash || 30;
+              ultSplashAround(target.x, er, dmg * 0.55, u.era, u.side, target);
+              applyKnock(target, u.side);
+              if (G.booms.length < 40) G.booms.push({ kind: 'boom', x: target.x, y: GY - 18, r: er * 1.15, t: 0, dur: 0.3 });
+              G.shake = Math.max(G.shake, 2.4);
+              sfxThrottle('boom', 0.14);
+            }
             /* v14: 유니콘 킥보드는 부딪친 적 주변까지 날린다 */
             if (u.hero === 'unicorn') ultSplashAround(target.x, ULT_TUNE[1].rad, dmg * 0.8, u.era, u.side, target);
           } else {
@@ -2874,7 +2943,7 @@ function stepUnit(u, dt) {
         }
       }
     } else {
-      const nx = u.x + dir * cfg.speed * (u.slowT > 0 ? SLOW_SPD : 1) * dt;
+      const nx = u.x + dir * cfg.speed * (u.slowT > 0 ? slowSpdMul(u) : 1) * dt;
       /* v8 버그수정: 근접 유닛이 적 기지를 지나쳐 x=W-30 에 멈춰 서서
          기지를 영원히 때리지 못하던 문제 — 기지 앞에서 멈춘다. */
       const lo = u.side === 0 ? BASE_PLAYER_X - 2 : BASE_PLAYER_X + 6;
@@ -3237,6 +3306,23 @@ function stepAI(dt) {
   const eCap = capE();
   let cntAll = 0;
   for (let i = 0; i < G.units.length; i++) if (!G.units[i].dead && G.units[i].side === 1) cntAll++;
+  /* v17: 적 AI도 가끔 4번 정예를 뽑아 맞불을 건다.
+     · 도약 예비비는 절대 건드리지 않고, 수 상한에 여유가 있을 때만 (너무 과하지 않게)
+     · 간격: 이지 36~51초 · 노말 27~37초 · 하드 20~28초 */
+  e.eliteT = (e.eliteT || 0) - dt;
+  if (e.eliteT <= 0) {
+    const UE = U0[3];
+    if (e.era >= 1 && UE && e.money - UE.cost >= reserve && cntAll <= eCap - 2) {
+      e.money -= UE.cost;
+      spawnUnit(1, 3);
+      G.foeEliteN = (G.foeEliteN || 0) + 1;
+      e.eliteT = (D.key === 'hard' ? 20 : (D.key === 'easy' ? 36 : 27)) + Math.random() * 9;
+      addFloat(BASE_ENEMY_X - 34, GY - 78, L('Enemy elite!', '적 정예 출격!'), '#ff9b8a', 13);
+      sfxThrottle('warning', 1.4);
+    } else {
+      e.eliteT = 3 + Math.random() * 3;
+    }
+  }
   // 대공세: 일정 간격마다 여러 기를 한꺼번에 쏟아내 전선을 밀어붙인다 (궁극기·터렛을 쓸 타이밍)
   // v6: 수 상한에 막혀 적이 돈만 쌓이던 문제를 없애기 위해, 대공세는 상한을 over 만큼 넘어설 수 있다
   e.waveTimer -= dt;
@@ -3539,6 +3625,7 @@ function step(dt) {
   /* v13: 시대가 바뀌면 그 시대 아틀라스만 남기고 정리 (캔버스 메모리 상한) */
   if (pngKeepP !== p.era || pngKeepE !== e.era) pngRefreshKeep();
   p.money += ERAS[p.era].income * dt;
+  if (p.eliteCd > 0) p.eliteCd -= dt;            // v17: 정예 소환 쿨다운
   if (p.era < 6) p.xp = Math.min(eraNeed(p.era), p.xp + eraNeed(p.era) * XP_PASSIVE * dt);
   p.ult = Math.min(100, p.ult + ULT_PASSIVE * dt);
   /* v8: 다음 시대 스프라이트를 미리 구워 진화 순간의 멈칫을 없앤다 */
@@ -5063,13 +5150,7 @@ function unitPal(u) {
 }
 
 function drawUnitBody(c, u, A) {
-  if (u.era === 0) bodyEra1(c, u.role, A);
-  else if (u.era === 1) bodyEra2(c, u.role, A);
-  else if (u.era === 2) bodyEra3(c, u.role, A);
-  else if (u.era === 3) bodyEra4(c, u.role, A);
-  else if (u.era === 4) bodyEra5(c, u.role, A);
-  else if (u.era === 5) bodyEra6(c, u.role, A);
-  else bodyEra7(c, u.role, A);
+  drawBodyEra(c, u.era, u.role, A);   // v17: 정예(role 3) 폴백 매핑 포함
 }
 function drawBBGun(c) {
   c.fillStyle = '#2f3644'; rr(c, 6, -26, 16, 4.6, 1.4);
@@ -5143,7 +5224,7 @@ function drawUnit(c, u) {
     if (spr && (spr.bmp || spr.src) && spr.w) { bx = u.x + spr.l; by = GY + yo + spr.t; bw = spr.w; bh2 = spr.h; }
     else { const uh1 = UNIT_H[u.era][u.role] || 40; bx = u.x - 12; by = GY + yo - uh1; bw = 24; bh2 = uh1; }
     const pad = 2;
-    c.globalAlpha = 0.90;
+    c.globalAlpha = u.role === 3 ? 0.34 : 0.90;    // v17: 정예는 큰 스프라이트라 틴트를 옅게
     c.drawImage(frostTintSprite(), bx - pad, by - pad, (bw + pad * 2) * 0.94, bh2 + pad);
     c.globalAlpha = 1;
   }
@@ -5925,7 +6006,7 @@ function renderPreviews() {
     pc.clearRect(0, 0, w, h);
     const era = G.p.era;
     /* v13: 전 시대(1~7) 고퀄 일러스트 원본을 그대로 카드 아이콘으로 */
-    const pIdx = era * 6 + role * 2;
+    const pIdx = era * 8 + role * 2;
     if (PNG_SPR.img[pIdx] && PNG_SPR.img[pIdx].width) {
       const im = PNG_SPR.img[pIdx];
       const gh = h - 3, gw = gh * im.width / im.height;
@@ -5943,13 +6024,7 @@ function renderPreviews() {
     pc.lineCap = 'round';
     const pal = { m: ERA_MAIN[era], d: ERA_DARK[era], a: ERA_ACC[era], foe: false };
     const A = { t: 0.7, walk: 0, atk: 0, lunge: 0, pal: pal, moving: false, bb: false };
-    if (era === 0) bodyEra1(pc, role, A);
-    else if (era === 1) bodyEra2(pc, role, A);
-    else if (era === 2) bodyEra3(pc, role, A);
-    else if (era === 3) bodyEra4(pc, role, A);
-    else if (era === 4) bodyEra5(pc, role, A);
-    else if (era === 5) bodyEra6(pc, role, A);
-    else bodyEra7(pc, role, A);
+    drawBodyEra(pc, era, role, A);
     pc.restore();
   }
 }
@@ -6902,6 +6977,7 @@ const SPR = {
 const _SPR_MISS = { bmp: null, src: null, l: -SPR_AX, t: -SPR_AY, w: SPR_W, h: SPR_H, sx: 0, sy: 0, sw: 0, sh: 0 };
 
 function drawBodyEra(c, era, role, A) {
+  if (role === 3) role = 1;          // v17: 정예는 벡터 폴백에서 탱커 실루엣을 빌린다 (정상 플레이에선 PNG)
   if (era === 0) bodyEra1(c, role, A);
   else if (era === 1) bodyEra2(c, role, A);
   else if (era === 2) bodyEra3(c, role, A);
@@ -7113,42 +7189,44 @@ function evictSpritesExcept(keep) {
    1시대 6칸은 v11 그대로, 2~7시대 36칸은 era2_7_manifest.json 의 foot 실측값을 쓴다. */
 const PNG_SPR = {
   files: [
-    'baby_ally', 'baby_foe', 'tank_ally', 'tank_foe', 'thrower_ally', 'thrower_foe',
-    'e2r0_ally', 'e2r0_foe', 'e2r1_ally', 'e2r1_foe', 'e2r2_ally', 'e2r2_foe',
-    'e3r0_ally', 'e3r0_foe', 'e3r1_ally', 'e3r1_foe', 'e3r2_ally', 'e3r2_foe',
-    'e4r0_ally', 'e4r0_foe', 'e4r1_ally', 'e4r1_foe', 'e4r2_ally', 'e4r2_foe',
-    'e5r0_ally', 'e5r0_foe', 'e5r1_ally', 'e5r1_foe', 'e5r2_ally', 'e5r2_foe',
-    'e6r0_ally', 'e6r0_foe', 'e6r1_ally', 'e6r1_foe', 'e6r2_ally', 'e6r2_foe',
-    'e7r0_ally', 'e7r0_foe', 'e7r1_ally', 'e7r1_foe', 'e7r2_ally', 'e7r2_foe',
+    /* v17: idx = era*8 + role*2 + side — era 0 = 1단계 … era 6 = 7단계,
+       role 0 근접 · 1 탱커 · 2 원거리 · 3 정예(보스급) / side 0 아군 · 1 적군 = 56칸 */
+    'baby_ally', 'baby_foe', 'tank_ally', 'tank_foe', 'thrower_ally', 'thrower_foe', 'e1r3_ally', 'e1r3_foe',
+    'e2r0_ally', 'e2r0_foe', 'e2r1_ally', 'e2r1_foe', 'e2r2_ally', 'e2r2_foe', 'e2r3_ally', 'e2r3_foe',
+    'e3r0_ally', 'e3r0_foe', 'e3r1_ally', 'e3r1_foe', 'e3r2_ally', 'e3r2_foe', 'e3r3_ally', 'e3r3_foe',
+    'e4r0_ally', 'e4r0_foe', 'e4r1_ally', 'e4r1_foe', 'e4r2_ally', 'e4r2_foe', 'e4r3_ally', 'e4r3_foe',
+    'e5r0_ally', 'e5r0_foe', 'e5r1_ally', 'e5r1_foe', 'e5r2_ally', 'e5r2_foe', 'e5r3_ally', 'e5r3_foe',
+    'e6r0_ally', 'e6r0_foe', 'e6r1_ally', 'e6r1_foe', 'e6r2_ally', 'e6r2_foe', 'e6r3_ally', 'e6r3_foe',
+    'e7r0_ally', 'e7r0_foe', 'e7r1_ally', 'e7r1_foe', 'e7r2_ally', 'e7r2_foe', 'e7r3_ally', 'e7r3_foe'
   ],
   /* 발 중심 x 비율 — 방패·킥보드처럼 무게중심이 치우친 유닛이 제자리에 서게 (manifest 실측) */
   foot: [
-    0.500, 0.500, 0.437, 0.437, 0.524, 0.524,
-    0.5964, 0.5964, 0.3901, 0.3901, 0.4672, 0.4672,
-    0.6493, 0.6493, 0.4050, 0.4050, 0.4084, 0.4084,
-    0.3793, 0.3793, 0.4086, 0.4086, 0.4954, 0.4954,
-    0.3732, 0.3732, 0.4797, 0.4797, 0.2764, 0.2764,
-    0.2413, 0.2413, 0.4229, 0.4229, 0.4281, 0.4281,
-    0.2481, 0.2481, 0.4556, 0.4556, 0.4051, 0.4051,
+    0.5000, 0.5000, 0.4370, 0.4370, 0.5240, 0.5240, 0.4407, 0.4407,
+    0.5964, 0.5964, 0.3901, 0.3901, 0.4672, 0.4672, 0.3535, 0.3535,
+    0.6493, 0.6493, 0.4050, 0.4050, 0.3991, 0.3991, 0.4624, 0.4624,
+    0.3793, 0.3793, 0.4086, 0.4086, 0.4954, 0.4954, 0.5477, 0.5477,
+    0.3732, 0.3732, 0.4797, 0.4797, 0.2764, 0.2764, 0.4801, 0.4801,
+    0.2413, 0.2413, 0.4229, 0.4229, 0.4281, 0.4281, 0.4537, 0.4537,
+    0.2481, 0.2481, 0.4556, 0.4556, 0.4051, 0.4051, 0.4665, 0.4665,
   ],
-  bot: new Array(42).fill(1),                         // v10: 누끼의 실제 불투명 최하단(발바닥) 행 비율 — 굽을 때 실측
+  bot: new Array(56).fill(1),                         // v10: 누끼의 실제 불투명 최하단(발바닥) 행 비율 — 굽을 때 실측
   /* v11: 기어다니는 아기는 낮고 가로로 길다 (50 → 40). 그 외는 UNIT_H[era][role] 값 */
   hgt: [
-    40, 40, 58, 58, 51, 51,
-    52, 52, 50, 50, 52, 52,
-    60, 60, 56, 56, 55, 55,
-    60, 60, 65, 65, 57, 57,
-    56, 56, 59, 59, 34, 34,
-    51, 51, 56, 56, 48, 48,                           // v13: e6r1 타이탄봇 60 → 56 (aspect 1.30)
-    49, 49, 70, 70, 50, 50,
+    40, 40, 58, 58, 51, 51, 74, 74,
+    52, 52, 50, 50, 52, 52, 66, 66,
+    60, 60, 56, 56, 55, 55, 70, 70,
+    60, 60, 65, 65, 57, 57, 78, 78,
+    56, 56, 59, 59, 34, 34, 74, 74,
+    51, 51, 56, 56, 48, 48, 80, 80,
+    49, 49, 70, 70, 50, 50, 86, 86,
   ],
-  crawl: [1, 1, 0, 0, 0, 0].concat(new Array(36).fill(0)),   // v11: 1시대 아기만 네 발 기어가기 모션
-  img: new Array(42).fill(null),
-  at: new Array(42).fill(null),
-  ok: new Array(42).fill(0),
+  crawl: [1, 1, 0, 0, 0, 0, 0, 0].concat(new Array(48).fill(0)),   // v11: 1단계 아기만 네 발 기어가기 모션
+  img: new Array(56).fill(null),
+  at: new Array(56).fill(null),
+  ok: new Array(56).fill(0),
   NW: 6, NA: 4,                                       // 걷기 6프레임 × 공격 4프레임
 };
-const PNG_N = 42;
+const PNG_N = 56;
 let pngBakeTimer = 0;
 
 function loadPngSprites() {
@@ -7210,8 +7288,8 @@ function pngKickBake(delay) {
    굽기가 늦어 유닛이 벡터로 보이는 순간을 없앤다. */
 function pngEnsureEra(era) {
   if (era < 0 || era > 6) return;
-  for (let j = 0; j < 6; j++) {
-    const i = era * 6 + j;
+  for (let j = 0; j < 8; j++) {
+    const i = era * 8 + j;
     if (!PNG_SPR.at[i] && PNG_SPR.ok[i] && PNG_SPR.img[i]) {
       try { bakePngAtlas(i); } catch (e) { PNG_SPR.ok[i] = 0; }
     }
@@ -7222,7 +7300,7 @@ function pngRefreshKeep() {
   pngKeep = pngKeepList();
   pngKeepP = G ? G.p.era : -1; pngKeepE = G ? G.e.era : -1;
   for (let i = 0; i < PNG_N; i++) {
-    if (PNG_SPR.at[i] && pngKeep.indexOf((i / 6) | 0) < 0) PNG_SPR.at[i] = null;
+    if (PNG_SPR.at[i] && pngKeep.indexOf((i / 8) | 0) < 0) PNG_SPR.at[i] = null;
   }
   pngKickBake(16);
 }
@@ -7233,7 +7311,7 @@ function pngBakeOrder() {
   const eras = [];
   for (let k = 0; k < pngKeep.length; k++) eras.push(pngKeep[k]);
   const order = [];
-  for (let k = 0; k < eras.length; k++) for (let j = 0; j < 6; j++) order.push(eras[k] * 6 + j);
+  for (let k = 0; k < eras.length; k++) for (let j = 0; j < 8; j++) order.push(eras[k] * 8 + j);
   return order;
 }
 
@@ -7408,7 +7486,7 @@ function bakePngAtlas(i) {
 
 /* 지금 그릴 포즈 셀 — 아직 안 구웠으면 즉석에서 굽는다 (v15: 벡터 폴백 원천 차단) */
 function pngCell(era, role, side, phase, atk, moving) {
-  const i = era * 6 + role * 2 + (side ? 1 : 0);
+  const i = era * 8 + role * 2 + (side ? 1 : 0);
   let at = PNG_SPR.at[i];
   if (!at && PNG_SPR.ok[i] && PNG_SPR.img[i]) {
     /* v15: 펌프가 아직 손대지 못한 아틀라스라도 그림이 로드돼 있으면 여기서 바로 굽는다.
@@ -7630,8 +7708,8 @@ function applyLang() {
   setText($id('startSub'), L('Build the turret first — its kills pay for your chapter up', '터렛(건물)을 먼저 지어라 — 터렛이 잡은 적이 도약 자금이 된다'));
   setText($id('startJourney'), L('Toddler → Kid → Teen → Young Adult → Prime → Cyber → Transcend', '유아기 → 아동기 → 청소년기 → 청년기 → 전성기 → 미래기 → 초월기'));
   const hint = $id('ctrlHint');
-  if (hint) hint.innerHTML = '<span class="hint-d">' + L('Tap/click a unit to summon · 1–3 summon · E chapter up · Q ultimate · T turret · P pause',
-      '유닛 탭 소환 · 1–3 소환 · E 도약 · Q 궁극기 · T 터렛 · P 일시정지')
+  if (hint) hint.innerHTML = '<span class="hint-d">' + L('Tap/click a unit to summon · 1–4 summon · E chapter up · Q ultimate · T turret · P pause',
+      '유닛 탭 소환 · 1–4 소환 · E 도약 · Q 궁극기 · T 터렛 · P 일시정지')
     + '</span><span class="hint-m">' + L('Tap a unit to summon · Chapter Up · Ultimate · Pause',
       '유닛 탭 소환 · 도약 · 궁극기 · 일시정지') + '</span>';
   const foot = $id('startFoot');
@@ -7713,8 +7791,17 @@ function syncUI() {
   // 유닛 버튼 (v6: class 변경도 값이 바뀔 때만)
   for (let i = 0; i < UI.units.length; i++) {
     const b = UI.units[i];
-    const cost = ERAS[G.p.era].units[+b.dataset.role].cost;
-    setCls(b, 'cant', G.p.money < cost || state !== 'playing');
+    const role = +b.dataset.role;
+    const cost = ERAS[G.p.era].units[role].cost;
+    const elite = ERAS[G.p.era].units[role].elite;
+    const left = elite ? Math.max(0, G.p.eliteCd || 0) : 0;
+    setCls(b, 'cant', G.p.money < cost || state !== 'playing' || left > 0);
+    if (elite) {
+      /* v17: 정예 버튼 — 쿨다운이 남은 동안 하단에 게이지가 줄어든다 */
+      const w = left > 0 ? Math.max(0, Math.min(100, left / ELITE_CD * 100)).toFixed(0) + '%' : '0%';
+      if (b._coolw !== w) { b._coolw = w; b.style.setProperty('--coolw', w); }
+      setCls(b, 'cool_on', left > 0);
+    }
   }
   /* 진화 버튼 → 7시대 최종 시대부터는 ⚡ 공격력 강화 Lv.1~10(종결 MAX) 버튼 */
   if (G.p.era >= 6) {
@@ -7873,6 +7960,7 @@ function init() {
     if (k === '1') trySpawn(0);
     else if (k === '2') trySpawn(1);
     else if (k === '3') trySpawn(2);
+    else if (k === '4') trySpawn(3);
     else if (k === 'e') tryEvolve();
     else if (k === 'q') useUltimate();
     else if (k === 't') tryUpgradeTurret();
@@ -7995,6 +8083,27 @@ window.__lwBalance = function (cfg) {
     if (strat === 'units') {
       /* 아무 건물도 짓지 않고 유닛만 계속 뽑는다 */
       spawnCheap();
+    } else if (strat === 'cheap') {
+      /* 검증용: 제일 싼 유닛만 계속 뽑되 도약은 제때 한다 (도배 플레이) */
+      if (G.p.ult >= 100) { useUltimate(); ultN++; }
+      else spawnCheap();
+      tryEvolveMaybe();
+    } else if (strat === 'ranged') {
+      /* 검증용: 제일 싼 유닛만 잔뜩 두고 나머지는 전부 원거리 */
+      const U = ERAS[G.p.era].units;
+      if (G.p.turret < 1 && G.p.money >= turretCost(0)) tryUpgradeTurret();
+      else if (G.p.ult >= 100) { useUltimate(); ultN++; }
+      else if (G.p.money >= U[2].cost) { trySpawn(2); if (G.p.money >= U[0].cost * 2) trySpawn(0); }
+      else spawnCheap();
+      tryEvolveMaybe();
+    } else if (strat === 'elite') {
+      /* 검증용: 돈 모아 4번 정예 위주로 뽑기 */
+      const U = ERAS[G.p.era].units;
+      if (G.p.turret < 1 && G.p.money >= turretCost(0)) tryUpgradeTurret();
+      else if (G.p.ult >= 100) { useUltimate(); ultN++; }
+      else if (G.p.money >= U[3].cost && !(G.p.eliteCd > 0)) trySpawn(3);
+      else if (G.p.money >= U[1].cost) trySpawn(1);
+      tryEvolveMaybe();
     } else if (strat === 'turret') {
       /* 건물 우선: 유닛 줄은 얇게 유지하고, 돈이 모이면 터렛 층부터 올린다 */
       const tc = G.p.turret < TURRET_MAX ? turretCost(G.p.turret) : 1e9;
@@ -8030,6 +8139,7 @@ window.__lwBalance = function (cfg) {
     myHpPct: Math.round(G.p.hp / G.p.maxHp * 100), foeHpPct: Math.round(G.e.hp / G.e.maxHp * 100),
     minMyHpPct: Math.round(minP * 100), kills: G.kills, turret: G.p.turret, atkLv: G.p.atkLv || 0,
     money: Math.round(G.p.money), maxUnits: maxUnits, marks: marks,
+    pElite: G.pEliteN || 0, foeElite: G.foeEliteN || 0,
   };
   window.__lwSimHold = false;
   return out;
@@ -8042,8 +8152,8 @@ window.__lifeWarDebug = function() {
     player: { era: G.p.era, money: Math.floor(G.p.money), xp: Math.floor(G.p.xp), hp: Math.ceil(G.p.hp), maxHp: G.p.maxHp, turret: G.p.turret, ult: Math.floor(G.p.ult), atkLv: G.p.atkLv || 0, atkMul: Math.round(atkMul(0) * 100) / 100, atkCd: atkCdMul(), atkRng: atkRangeMul(), atkDr: atkDrAdd(), maxed: atkMaxed() },
     enemy: { era: G.e.era, money: Math.floor(G.e.money), xp: Math.floor(G.e.xp), hp: Math.ceil(G.e.hp), maxHp: G.e.maxHp, turret: G.e.turret, ult: Math.floor(G.e.ult || 0) },
     units: G.units.length, myUnits: G.units.filter(function(u){ return u.side === 0; }).length, foeUnits: G.units.filter(function(u){ return u.side === 1; }).length,
-    myRoles: [0,1,2].map(function(r){ return G.units.filter(function(u){ return u.side === 0 && u.role === r; }).length; }),
-    foeRoles: [0,1,2].map(function(r){ return G.units.filter(function(u){ return u.side === 1 && u.role === r; }).length; }),
+    myRoles: [0,1,2,3].map(function(r){ return G.units.filter(function(u){ return u.side === 0 && u.role === r; }).length; }),
+    foeRoles: [0,1,2,3].map(function(r){ return G.units.filter(function(u){ return u.side === 1 && u.role === r; }).length; }),
     frontMy: Math.max.apply(null, [0].concat(G.units.filter(function(u){ return u.side === 0; }).map(function(u){ return Math.round(u.x); }))),
     frontFoe: Math.min.apply(null, [W].concat(G.units.filter(function(u){ return u.side === 1; }).map(function(u){ return Math.round(u.x); }))),
     proj: G.proj.length, parts: G.parts.length, booms: G.booms.length,
@@ -8354,6 +8464,142 @@ window.__lwSlowKnock = function (cfg) {
   out.trace = trace;
   window.__lwSimHold = false;
   return out;
+};
+/* ============ v17 검증용 훅 (게임에는 영향 없음) ==========================
+   ① __lwEliteTest : 4번 정예의 스탯·광역 강타·탱킹 실측
+   ② __lwSlowV17   : 슬로우 지속/이동/공속 배율 + 정예 저항 실측
+   ③ __lwEliteCd   : 정예 재소환 쿨다운이 두 번째 소환을 막는지 ============================ */
+function __lwClearField() {
+  G.units.length = 0; G.proj.length = 0; G.parts.length = 0; G.floats.length = 0;
+  G.beams.length = 0; G.booms.length = 0; G.rushers.length = 0; G.nades.length = 0;
+  G.drones.length = 0; G.bombs.length = 0; G.nuke = null;
+  G.p.maxHp = G.p.hp = 1e9; G.e.maxHp = G.e.hp = 1e9;
+  G.e.money = 0; G.e.xp = 0; G.e.spawnTimer = 1e9; G.e.waveTimer = 1e9; G.e.strikeTimer = 1e9;
+  G.e.turret = 0; G.p.turret = 0;
+  state = 'playing';
+}
+window.__lwEliteTest = function (cfg) {
+  if (!G) return null;
+  cfg = cfg || {};
+  const era = Math.max(0, Math.min(6, (cfg.era === undefined ? 3 : cfg.era) | 0));
+  const nFoe = cfg.foes || 6;
+  window.__lwSimHold = true;
+  window.__lwCheat({ era: era, enemyEra: era, money: 0, turret: 0 });
+  __lwClearField();
+  const e = ERAS[era].units[3];
+  const elite = spawnUnit(0, 3);
+  elite.guard = 0; elite.x = 200; elite.cd = 0;
+  const foes = [], hp0 = [];
+  for (let i = 0; i < nFoe; i++) {
+    const u = spawnUnit(1, 0);
+    u.guard = 0; u.x = 222 + i * 4;
+    foes.push(u); hp0.push(u.hp);
+  }
+  const sum0 = hp0.reduce(function (a, b) { return a + b; }, 0);
+  const dt = 1 / 60;
+  let maxHurt = 0;
+  for (let t = 0; t < (cfg.secs || 3.2); t += dt) {
+    step(dt); T += dt;
+    let hurt = 0;
+    for (let i = 0; i < foes.length; i++) if (!foes[i].dead && foes[i].hp < hp0[i] - 1e-6) hurt++;
+    if (hurt > maxHurt) maxHurt = hurt;
+  }
+  let dead = 0, hpSum = 0;
+  for (let i = 0; i < foes.length; i++) { if (foes[i].dead) dead++; else hpSum += foes[i].hp; }
+  const out = {
+    era: era + 1, name: eraUnitName(era, 3), cost: e.cost, hpCfg: e.hp, hpSpawn: Math.round(elite.maxHp),
+    dmg: e.dmg, dr: Math.round(elite.dr * 100) / 100, cd: e.cd, range: e.range, splash: e.splash,
+    eliteAlive: !elite.dead, eliteHpPct: Math.round(elite.hp / elite.maxHp * 100),
+    foeDead: dead, foeN: nFoe, foeHpLeftPct: Math.round(hpSum / Math.max(1, sum0) * 100),
+    maxHurtAtOnce: maxHurt, slowT: Math.round(elite.slowT * 100) / 100,
+  };
+  window.__lwSimHold = false;
+  return out;
+};
+window.__lwSlowV17 = function () {
+  if (!G) return null;
+  window.__lwSimHold = true;
+  window.__lwCheat({ era: 3, enemyEra: 3, money: 0, turret: 0 });
+  __lwClearField();
+  const dt = 1 / 60;
+  const mk = function (side, role, x) {
+    const u = spawnUnit(side, role);
+    u.guard = 0; u.x = x; u.hp = u.maxHp = 1e9; u.cd = 99; u.invincible = false;
+    return u;
+  };
+  /* 한 대 맞은 직후의 슬로우 지속시간 */
+  const hitDur = function (role) {
+    G.units.length = 0;
+    const atk = mk(0, 0, 200), tgt = mk(1, role, 213);
+    atk.cd = 0;
+    let dur = 0;
+    for (let t = 0; t < 1.2; t += dt) {
+      rebuildSorted(); stepUnit(atk, dt); stepUnit(tgt, dt);
+      if (tgt.slowT > 0 && !dur) dur = tgt.slowT;
+    }
+    return Math.round(dur * 100) / 100;
+  };
+  /* 1초 전진 거리 (슬로우 고정) */
+  const walk = function (role, slow) {
+    G.units.length = 0;
+    const u = mk(1, role, 400);
+    const x0 = u.x;
+    for (let t = 0; t < 1; t += dt) {
+      u.slowT = slow ? 99 : 0;
+      rebuildSorted(); stepUnit(u, dt);
+    }
+    return Math.round((x0 - u.x) * 100) / 100;
+  };
+  /* 5초 동안 공격 횟수 (슬로우 고정) */
+  const atkCount = function (role, slow) {
+    G.units.length = 0;
+    const atk = mk(0, role, 200), tgt = mk(1, 0, 220);
+    atk.cd = 0;
+    let n = 0;
+    for (let t = 0; t < 5; t += dt) {
+      atk.slowT = slow ? 99 : 0;
+      tgt.hp = tgt.maxHp;
+      rebuildSorted();
+      const before = atk.cd;
+      stepUnit(atk, dt);
+      if (atk.cd > before + 0.01) n++;
+    }
+    return n;
+  };
+  const out = {
+    durNormal: hitDur(0), durElite: hitDur(3),
+    walkNormal: walk(0, false), walkSlowed: walk(0, true),
+    walkEliteNormal: walk(3, false), walkEliteSlowed: walk(3, true),
+    atkNormal: atkCount(0, false), atkSlowed: atkCount(0, true),
+    atkEliteNormal: atkCount(3, false), atkEliteSlowed: atkCount(3, true),
+    spdMul: { normal: SLOW_SPD, elite: ELITE_SLOW_SPD }, cdMul: { normal: SLOW_CDMUL, elite: ELITE_SLOW_CDMUL },
+    dur: { normal: SLOW_DUR, elite: SLOW_DUR * ELITE_SLOW_DUR },
+  };
+  window.__lwSimHold = false;
+  return out;
+};
+/* v17 QA: 원하는 진영·역할·위치에 유닛을 세운다 (스크린샷용) */
+window.__lwSpawn = function (side, role, x) {
+  if (!G) return null;
+  const u = spawnUnit(side | 0, role | 0);
+  if (x !== undefined) u.x = x;
+  u.guard = 0;
+  u.hp = u.maxHp;
+  return u;
+};
+window.__lwClearUnits = function () {
+  if (!G) return 1;
+  G.units.length = 0; G.proj.length = 0; G.parts.length = 0; G.floats.length = 0;
+  G.booms.length = 0; G.beams.length = 0;
+  return 1;
+};
+window.__lwEliteCd = function () {
+  if (!G) return null;
+  window.__lwCheat({ era: 6, money: 9999999 });
+  G.p.eliteCd = 0;
+  const a = G.units.length; trySpawn(3); const b = G.units.length;
+  trySpawn(3); const c = G.units.length;
+  return { first: b - a, second: c - b, cdLeft: Math.round(G.p.eliteCd * 100) / 100, cdMax: ELITE_CD };
 };
 /* v16 검증용: 적 기지 앞 '공성' 생존력 — 적 터렛 사거리 안에서 아군 전열이 몇 초 버티는지 */
 window.__lwSiegeTest = function (cfg) {
@@ -8696,8 +8942,8 @@ window.__lwPngEras = function () {
   let bytes = 0;
   for (let e = 0; e < 7; e++) {
     let baked = 0, loaded = 0;
-    for (let j = 0; j < 6; j++) {
-      const i = e * 6 + j;
+    for (let j = 0; j < 8; j++) {
+      const i = e * 8 + j;
       if (PNG_SPR.img[i]) loaded++;
       const at = PNG_SPR.at[i];
       if (at) { baked++; bytes += at.src.width * at.src.height * 4; }
