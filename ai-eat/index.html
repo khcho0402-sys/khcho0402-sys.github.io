@@ -1513,7 +1513,7 @@ function loadAnimalKey() {
   const k = getRaw(PREFIX + 'profile_animal');
   return animalByKey(k) ? k : ANIMAL_DEFAULT;
 }
-function saveAnimalKey(k) { if (animalByKey(k)) setRaw(PREFIX + 'profile_animal', k); }
+function saveAnimalKey(k) { if (animalByKey(k)) { setRaw(PREFIX + 'profile_animal', k); sbProfilePush(); } }
 function myAnimal() { return animalByKey(loadAnimalKey()) || ANIMALS[0]; }
 function avatarHTML(name, size, mine, animalKey) {
   const a = mine ? myAnimal() : (animalByKey(animalKey) || animalForName(name));
@@ -2415,8 +2415,218 @@ const state = {
   lastDrawnBadgeId: null,
   detailBadgeId: null,
   pickedAnimal: null,
-  game: null
+  game: null,
+  dbPosts: [],
+  dbComments: {},
+  mineIds: new Set(),
+  dbOn: false,
+  pendingDelete: null
 };
+
+/* ══════════════════════════════════════════════════════════
+   Supabase 실시간 DB (ai-eat)
+   · 글·댓글·좋아요·프로필이 모든 사용자에게 실시간 공유된다
+   · anon 키는 공개용 키(RLS로 보호). service_role·DB 비번은 쓰지 않는다
+   · 페이지가 미니앱처럼 외부 네트워크가 막히면 같은 기능을 api/rest 프록시로 보낸다
+   ══════════════════════════════════════════════════════════ */
+const SB_URL = 'https://wmyzorvnmgndskdngdfa.supabase.co';
+const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndteXpvcnZubWduZHNrZG5nZGZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MzUwMDYsImV4cCI6MjExMzAxMTAwNn0.pTgjsz14biJL2U6YnHU6NavSYoOO5P_KwvK-GRmf1GE';
+const SB = { mode: 'direct', online: false, realtime: false, poll: null, refreshTimer: null, ws: null, wsRef: 0, closed: false };
+// 미니앱처럼 외부 네트워크가 막힌 화면 점검용: 주소에 ?sbmode=proxy 를 붙이면 처음부터 백엔드 프록시로 보낸다
+try { if (/[?&]sbmode=proxy/.test(location.search)) SB.mode = 'proxy'; } catch (e) {}
+
+function randomId() {
+  try { if (crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+  return 'dev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
+}
+const SB_DEVICE = (() => { let v = getRaw(PREFIX + 'device'); if (!v || v.length < 8) { v = randomId(); setRaw(PREFIX + 'device', v); } return v; })();
+const SB_DELKEY = (() => { let v = getRaw(PREFIX + 'delkey'); if (!v || v.length < 16) { v = randomId(); setRaw(PREFIX + 'delkey', v); } return v; })();
+
+function sbErrorText(text, status) {
+  try { const j = JSON.parse(text); if (j && j.message) return j.message; } catch (e) {}
+  return text ? String(text).slice(0, 120) : ('오류 ' + status);
+}
+
+async function sbFetch(path, opts) {
+  opts = opts || {};
+  const method = opts.method || (opts.body ? 'POST' : 'GET');
+  const prefer = opts.prefer || (opts.body ? 'return=representation' : null);
+  if (SB.mode !== 'proxy') {
+    const headers = { apikey: SB_ANON, Authorization: 'Bearer ' + SB_ANON, 'x-device-id': SB_DEVICE };
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    if (prefer) headers.Prefer = prefer;
+    const ac = ('AbortController' in window) ? new AbortController() : null;
+    const timer = ac ? setTimeout(() => { try { ac.abort(); } catch (e) {} }, 6000) : null;
+    try {
+      const res = await fetch(SB_URL + '/rest/v1/' + path, { method, headers, body: opts.body ? JSON.stringify(opts.body) : undefined, signal: ac ? ac.signal : undefined });
+      if (timer) clearTimeout(timer);
+      const text = await res.text();
+      if (!res.ok) { const e = new Error(sbErrorText(text, res.status)); e.status = res.status; throw e; }
+      SB.online = true;
+      return text ? JSON.parse(text) : null;
+    } catch (err) {
+      if (timer) clearTimeout(timer);
+      if (err && err.status) throw err;
+      SB.mode = 'proxy';
+    }
+  }
+  const res = await fetch('api/rest', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ path, method, body: opts.body || null, device: SB_DEVICE, prefer })
+  });
+  const text = await res.text();
+  if (!res.ok) { const e = new Error(sbErrorText(text, res.status)); e.status = res.status; throw e; }
+  SB.online = true;
+  try { return text ? JSON.parse(text) : null; } catch (e) { return null; }
+}
+
+function relTime(ms) {
+  if (!ms) return '방금 전';
+  const diff = Math.max(0, Date.now() - ms);
+  const m = Math.floor(diff / 60000);
+  if (m < 1) return '방금 전';
+  if (m < 60) return m + '분 전';
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + '시간 전';
+  const d = Math.floor(h / 24);
+  if (d < 7) return d + '일 전';
+  const dt = new Date(ms);
+  return (dt.getMonth() + 1) + '월 ' + dt.getDate() + '일';
+}
+
+function mapDbPost(row) {
+  const at = Date.parse(row.created_at || '') || Date.now();
+  return {
+    id: row.id, db: true, room: row.room, author: row.author, initial: row.initial || String(row.author || '?').slice(0, 1),
+    av: Number(row.av || 0), animal: row.animal_key || 'lion', views: Number(row.views || 0), likes: Number(row.likes || 0),
+    commentCount: Number(row.comment_count || 0), createdAt: at, time: relTime(at),
+    mine: state.mineIds.has(row.id), title: row.title, body: row.body, prompt: row.prompt || '', comments: []
+  };
+}
+
+function loadMineIds() {
+  state.mineIds = new Set();
+  keysWith(PREFIX + 'mine_').forEach(k => { state.mineIds.add(k.slice((PREFIX + 'mine_').length)); });
+}
+function markMine(id) { state.mineIds.add(id); setRaw(PREFIX + 'mine_' + id, '1'); }
+
+function setDbComments(rows) {
+  const map = {};
+  (rows || []).forEach(c => {
+    if (!c || !c.post_id) return;
+    (map[c.post_id] = map[c.post_id] || []).push({
+      id: c.id, author: c.author, animal: c.animal_key || null, text: c.body,
+      at: Date.parse(c.created_at || '') || 0, mine: state.mineIds.has(c.id)
+    });
+  });
+  state.dbComments = map;
+}
+
+async function dbRefresh() {
+  const [posts, comments, likes] = await Promise.all([
+    sbFetch('posts?select=id,room,group_id,author,initial,animal_key,av,title,body,prompt,views,likes,comment_count,created_at&hidden=eq.false&order=created_at.desc&limit=120'),
+    sbFetch('comments?select=id,post_id,author,animal_key,body,created_at&hidden=eq.false&order=created_at.asc&limit=800'),
+    sbFetch('likes?select=post_id&limit=1000')
+  ]);
+  state.dbPosts = (posts || []).map(mapDbPost);
+  setDbComments(comments);
+  state.likes = {};
+  (likes || []).forEach(l => { state.likes[l.post_id] = true; setRaw(PREFIX + 'like_' + l.post_id, '1'); });
+  rebuildPostMap();
+}
+
+async function dbBoot() {
+  loadMineIds();
+  try {
+    await dbRefresh();
+    state.dbOn = true;
+    const liveEl = document.getElementById('liveCount');
+    if (liveEl) liveEl.textContent = '오늘 ' + allPosts().length + '개 공유됨';
+    renderFeed();
+    updateFavCounts();
+    sbProfileSync();
+    sbRealtimeStart();
+  } catch (err) {
+    // 네트워크도 프록시도 없으면 예전처럼 로컬 모드로 동작한다
+    SB.online = false;
+    state.dbOn = false;
+  }
+}
+
+function sbScheduleRefresh() {
+  if (SB.refreshTimer) clearTimeout(SB.refreshTimer);
+  SB.refreshTimer = setTimeout(async () => {
+    SB.refreshTimer = null;
+    try { await dbRefresh(); renderFeed(); } catch (e) {}
+  }, 350);
+}
+
+function sbPollStart() {
+  if (SB.poll) return;
+  SB.poll = setInterval(() => {
+    if (document.hidden) return;
+    dbRefresh().then(renderFeed).catch(() => {});
+  }, 6000);
+}
+
+function sbRealtimeStart() {
+  if (SB.mode === 'proxy') { sbPollStart(); return; }
+  if (!('WebSocket' in window)) { sbPollStart(); return; }
+  let ws;
+  try {
+    ws = new WebSocket(SB_URL.replace(/^https/, 'wss') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(SB_ANON) + '&vsn=1.0.0');
+  } catch (e) { sbPollStart(); return; }
+  SB.ws = ws;
+  SB.wsRef = 0;
+  const nextRef = () => String(++SB.wsRef);
+  let beat = null;
+  const joinRef = nextRef();
+  const changes = ['posts', 'comments', 'likes'].map(t => ({ event: '*', schema: 'public', table: t }));
+  ws.onopen = () => {
+    ws.send(JSON.stringify({
+      topic: 'realtime:ai-eat-feed', event: 'phx_join', ref: joinRef, join_ref: joinRef,
+      payload: { config: { broadcast: { self: false }, presence: { key: '' }, postgres_changes: changes, private: false }, access_token: SB_ANON }
+    }));
+    beat = setInterval(() => {
+      if (ws.readyState === 1) ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: nextRef(), join_ref: null }));
+    }, 25000);
+  };
+  ws.onmessage = (ev) => {
+    let msg; try { msg = JSON.parse(ev.data); } catch (e) { return; }
+    const status = msg.payload && msg.payload.status;
+    if (msg.event === 'phx_reply' && msg.payload && msg.payload.status === 'ok') { SB.realtime = true; return; }
+    if (msg.event === 'phx_reply' && status && status !== 'ok') { if (beat) clearInterval(beat); sbPollStart(); return; }
+    if (msg.event === 'postgres_changes') { sbScheduleRefresh(); }
+  };
+  ws.onclose = () => {
+    if (beat) clearInterval(beat);
+    SB.realtime = false;
+    if (!SB.closed) { setTimeout(() => { if (!SB.realtime) sbPollStart(); }, 1500); }
+  };
+  ws.onerror = () => { SB.realtime = false; sbPollStart(); };
+}
+
+async function sbProfileSync() {
+  try {
+    const rows = await sbFetch('profiles?select=nick,animal_key&device_id=eq.' + encodeURIComponent(SB_DEVICE) + '&limit=1');
+    const mine = rows && rows[0];
+    if (mine) {
+      if (mine.nick && mine.nick.trim()) saveNick(mine.nick.trim());
+      if (animalByKey(mine.animal_key)) saveAnimalKey(mine.animal_key);
+    }
+    await sbProfilePush();
+  } catch (e) {}
+}
+
+async function sbProfilePush() {
+  if (!SB.online) return;
+  try {
+    await sbFetch('profiles', {
+      method: 'POST', prefer: 'resolution=merge-duplicates,return=minimal',
+      body: [{ device_id: SB_DEVICE, nick: loadNick(), animal_key: loadAnimalKey() }]
+    });
+  } catch (e) {}
+}
 
 /* ── Local data loaders ── */
 function loadUserPosts() {
@@ -2445,16 +2655,22 @@ function loadFavorites() {
 function rebuildPostMap() {
   state.postMap = {};
   state.userPosts.forEach(p => { state.postMap[p.id] = p; });
+  if (state.dbOn) {
+    state.dbPosts.forEach(p => { p.mine = state.mineIds.has(p.id); state.time = relTime(p.createdAt); state.postMap[p.id] = p; });
+    return;
+  }
   SEED_POSTS.forEach(p => { state.postMap[p.id] = p; });
 }
 function allPosts() {
+  // DB에 붙었으면 서버 글이 진짜 피드, 못 붙었을 때만 내장 시드로 보여 준다
+  if (state.dbOn) return [...state.userPosts, ...state.dbPosts];
   return [...state.userPosts, ...SEED_POSTS];
 }
 function loadNick() {
   const n = getRaw(PREFIX + 'profile_nick');
   return (n && n.trim()) ? n.trim() : '규희';
 }
-function saveNick(n) { setRaw(PREFIX + 'profile_nick', n); }
+function saveNick(n) { setRaw(PREFIX + 'profile_nick', n); sbProfilePush(); }
 function loadTheme() {
   const t = getRaw(PREFIX + 'theme');
   return t === 'light' ? 'light' : 'dark';
@@ -2663,7 +2879,15 @@ function storedComments(postId) {
   return list;
 }
 function commentCountFor(p) {
+  if (p.db) return Math.max(p.commentCount || 0, (state.dbComments[p.id] || []).length + storedComments(p.id).length);
   return (p.comments ? p.comments.length : 0) + storedComments(p.id).length;
+}
+function commentsFor(p) {
+  const list = [];
+  (p.comments || []).forEach(c => list.push({ author: c.a, animal: c.an, text: c.t, at: 0, mine: false }));
+  if (p.db) (state.dbComments[p.id] || []).forEach(c => list.push(c));
+  storedComments(p.id).forEach(c => list.push({ author: c.author, text: c.text, at: c.at || 0, mine: true }));
+  return list;
 }
 function isFavId(id) { return !!state.favorites[id]; }
 
@@ -2678,17 +2902,11 @@ function feedRowHTML(p) {
   const hasPrompt = !!p.prompt;
   let commentsHTML = '';
   if (open) {
-    const base = (p.comments || []).map(c => `
+    const all = commentsFor(p).map(c => `
       <div class="comment-item">
-        ${avatarHTML(c.a, 24, false, c.an)}
-        <div class="comment-body"><div class="comment-top"><span class="comment-author">${esc(c.a)}</span></div><p class="comment-text">${esc(c.t)}</p></div>
+        ${avatarHTML(c.author, 24, false, c.animal)}
+        <div class="comment-body"><div class="comment-top"><span class="comment-author">${esc(c.author)}</span>${c.mine ? '<span class="comment-new">내 댓글</span>' : ''}</div><p class="comment-text">${esc(c.text)}</p></div>
       </div>`).join('');
-    const stored = storedComments(p.id).map(c => `
-      <div class="comment-item">
-        ${avatarHTML(c.author, 24, true)}
-        <div class="comment-body"><div class="comment-top"><span class="comment-author">${esc(c.author)}</span><span class="comment-new">NEW</span></div><p class="comment-text">${esc(c.text)}</p></div>
-      </div>`).join('');
-    const all = base + stored;
     const draft = state.commentDrafts[p.id] || '';
     commentsHTML = `
       <div class="comments-panel">
@@ -2737,6 +2955,10 @@ function feedRowHTML(p) {
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg>
               <span>복사</span>
             </button>` : `<span class="meta-item" style="color:var(--muted)">프롬프트 없음</span>`}
+          ${(p.mine && p.db) ? `
+            <button class="icon-btn del-btn" type="button" data-action="delete-post" aria-label="내 글 삭제" title="내 글 삭제">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V5h5v2M6.5 7l.8 12.2A1.8 1.8 0 0 0 9.1 21h5.8a1.8 1.8 0 0 0 1.8-1.8L17.5 7"/></svg>
+            </button>` : ''}
         </div>
       </div>
       ${commentsHTML}
@@ -2849,18 +3071,67 @@ function toggleLike(postId, btnEl) {
   const p = state.postMap[postId];
   if (!p) return;
   const was = !!state.likes[postId];
+  // 화면은 먼저 반응하고, 서버 응답이 오면 실제 숫자로 맞춘다
   if (was) {
     delRaw(PREFIX + 'like_' + postId);
     delete state.likes[postId];
+    if (p.likes > 0) p.likes -= 1;
     showToast('좋아요를 취소했어요');
   } else {
     setRaw(PREFIX + 'like_' + postId, '1');
     state.likes[postId] = true;
+    p.likes = (p.likes || 0) + 1;
     const granted = grantPointsOnce(PREFIX + 'pt_like_' + postId, 2);
     showToast(granted ? '좋아요 · +2P 적립!' : '좋아요를 눌렀어요', granted ? 'good' : null);
   }
   renderFeed();
+
+  if (!p.db || !SB.online) return;
+  sbFetch('rpc/toggle_like', { body: { p_post_id: postId, p_device_id: SB_DEVICE } }).then(res => {
+    if (!res) return;
+    p.likes = Number(res.likes || 0);
+    if (res.liked) { state.likes[postId] = true; setRaw(PREFIX + 'like_' + postId, '1'); }
+    else { delete state.likes[postId]; delRaw(PREFIX + 'like_' + postId); }
+    renderFeed();
+  }).catch(err => {
+    if (was) { state.likes[postId] = true; setRaw(PREFIX + 'like_' + postId, '1'); p.likes = (p.likes || 0) + 1; }
+    else { delete state.likes[postId]; delRaw(PREFIX + 'like_' + postId); p.likes = Math.max(0, (p.likes || 0) - 1); }
+    renderFeed();
+    showToast('좋아요 저장이 안 됐어요: ' + (err.message || '오류'));
+  });
 }
+
+async function deleteMyPost(postId) {
+  if (state.pendingDelete !== postId) {
+    state.pendingDelete = postId;
+    showToast('한 번 더 누르면 내 글을 지워요');
+    setTimeout(() => { if (state.pendingDelete === postId) state.pendingDelete = null; }, 4000);
+    return;
+  }
+  state.pendingDelete = null;
+  try {
+    await sbFetch('rpc/delete_post', { body: { p_post_id: postId, p_token: SB_DELKEY } });
+    state.dbPosts = state.dbPosts.filter(p => p.id !== postId);
+    delete state.postMap[postId];
+    delete state.dbComments[postId];
+    delRaw(PREFIX + 'mine_' + postId);
+    state.mineIds.delete(postId);
+    showToast('글을 지웠어요');
+    renderFeed();
+  } catch (err) {
+    showToast('삭제가 안 됐어요: ' + (err.message || '오류'));
+  }
+}
+function bumpViewsOnce(postId) {
+  const p = state.postMap[postId];
+  if (!p || !p.db || !SB.online) return;
+  let key = null;
+  try { key = 'luden_hub_view_' + postId; if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) {}
+  sbFetch('rpc/bump_views', { body: { p_post_id: postId } }).then(v => {
+    if (typeof v === 'number') { p.views = v; renderFeed(); }
+  }).catch(() => {});
+}
+
 async function toggleFavPost(postId, btnEl) {
   const p = state.postMap[postId];
   if (!p || !p.prompt) return;
@@ -2949,13 +3220,14 @@ function openPostModal() {
   }
   setTimeout(() => { const t = document.getElementById('postTitle'); if (t) t.focus(); }, 120);
 }
-function submitPostForm(e) {
+async function submitPostForm(e) {
   e && e.preventDefault();
   const titleEl = document.getElementById('postTitle');
   const bodyEl = document.getElementById('postBody');
   const promptEl = document.getElementById('postPrompt');
   const errT = document.getElementById('postTitleError');
   const errB = document.getElementById('postBodyError');
+  const submitBtn = document.querySelector('#postForm button[type="submit"]');
   const title = titleEl.value.trim();
   const body = bodyEl.value.trim();
   const prompt = promptEl.value.trim();
@@ -2974,11 +3246,54 @@ function submitPostForm(e) {
   }
   if (bad) { (title.length < 2 ? titleEl : bodyEl).focus(); return; }
 
-  const id = 'p' + Date.now().toString(36);
   const nick = loadNick();
-  const colors = AV[state.userPosts.length % AV.length];
+  const av = state.userPosts.length % AV.length;
+
+  // 1) 서버(실시간 DB)에 올리는 길 — 모두에게 바로 보인다
+  if (SB.online) {
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      const row = await sbFetch('rpc/create_post', {
+        body: {
+          p_room: room, p_author: nick, p_animal_key: loadAnimalKey(), p_av: av,
+          p_title: title, p_body: body, p_prompt: prompt || null,
+          p_device_id: SB_DEVICE, p_token: SB_DELKEY
+        }
+      });
+      const post = mapDbPost(row);
+      post.mine = true;
+      post.time = '방금 전';
+      state.dbOn = true;
+      state.dbPosts.unshift(post);
+      state.postMap[post.id] = post;
+      markMine(post.id);
+      grantPointsOnce(PREFIX + 'pt_post_' + post.id, 30);
+      titleEl.value = ''; bodyEl.value = ''; promptEl.value = '';
+      closeModal('postModal');
+      const targetRoom = ROOMS[room] || null;
+      state.group = targetRoom ? targetRoom.group : 'all';
+      state.filter = targetRoom ? targetRoom.id : 'all';
+      switchTab('home');
+      renderFeed();
+      updateFavCounts();
+      showToast('+30P · 새 글이 올라갔어요', 'good');
+      setTimeout(() => {
+        const rowEl = document.getElementById('post-' + post.id);
+        if (rowEl) { rowEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); rowEl.classList.add('flash'); }
+      }, 120);
+      return;
+    } catch (err) {
+      showToast('글을 서버에 올리지 못했어요: ' + (err.message || '오류'));
+      return;
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  }
+
+  // 2) 서버에 못 닿을 때만 기기에 저장(예전 방식)
+  const id = 'p' + Date.now().toString(36);
   const post = {
-    id, room, author: nick, initial: nick.slice(0, 1), av: state.userPosts.length % AV.length,
+    id, room, author: nick, initial: nick.slice(0, 1), av,
     time: '방금 전', views: 1, likes: 0, mine: true, createdAt: Date.now(),
     title, body, prompt, comments: []
   };
@@ -2996,7 +3311,7 @@ function submitPostForm(e) {
   switchTab('home');
   renderFeed();
   updateFavCounts();
-  showToast('+30P · 새 글이 올라갔어요', 'good');
+  showToast('+30P · 이 기기에만 저장됐어요', 'good');
   setTimeout(() => {
     const row = document.getElementById('post-' + id);
     if (row) { row.scrollIntoView({ behavior: 'smooth', block: 'center' }); row.classList.add('flash'); }
@@ -3697,10 +4012,12 @@ document.addEventListener('click', (e) => {
       const postId = row.dataset.post;
       const action = actionBtn.dataset.action;
       if (action === 'like') { toggleLike(postId, actionBtn); return; }
+      if (action === 'delete-post') { deleteMyPost(postId); return; }
       if (action === 'comments') {
         if (state.openComments.has(postId)) state.openComments.delete(postId); else state.openComments.add(postId);
         renderFeed();
         if (state.openComments.has(postId)) {
+          bumpViewsOnce(postId);
           setTimeout(() => { const rowEl = document.getElementById('post-' + postId); if (rowEl) { const input = rowEl.querySelector('.comment-input'); if (input) input.focus({ preventScroll: true }); } }, 30);
         }
         return;
@@ -3831,10 +4148,43 @@ document.addEventListener('submit', (e) => {
     const input = form.querySelector('.comment-input');
     const text = input ? input.value.trim() : '';
     if (!text) { showToast('댓글을 한 줄 써주세요'); if (input) input.focus(); return; }
-    const key = PREFIX + 'comment_' + postId + '_' + Date.now().toString(36);
     const nick = loadNick();
-    setRaw(key, JSON.stringify({ author: nick, text, at: Date.now() }));
+    const post = state.postMap[postId];
     delete state.commentDrafts[postId];
+
+    // 서버에 붙어 있고 서버 글(또는 서버에 있는 글)이면 바로 DB에 쌓는다
+    if (post && post.db && SB.online) {
+      if (input) { input.value = ''; input.disabled = true; }
+      sbFetch('comments', {
+        method: 'POST',
+        body: { post_id: postId, author: nick, animal_key: loadAnimalKey(), body: text, device_id: SB_DEVICE }
+      }).then(rows => {
+        const row = rows && rows[0];
+        if (row) {
+          markMine(row.id);
+          (state.dbComments[postId] = state.dbComments[postId] || []).push({
+            id: row.id, author: row.author, animal: row.animal_key, text: row.body,
+            at: Date.parse(row.created_at || '') || Date.now(), mine: true
+          });
+          post.commentCount = (post.commentCount || 0) + 1;
+        }
+        renderFeed();
+        showToast('댓글을 달았어요', 'good');
+        const newRow = document.getElementById('post-' + postId);
+        if (newRow) newRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }).catch(err => {
+        if (input) input.disabled = false;
+        const key = PREFIX + 'comment_' + postId + '_' + Date.now().toString(36);
+        setRaw(key, JSON.stringify({ author: nick, text, at: Date.now() }));
+        renderFeed();
+        showToast('서버 저장 실패 — 내 기기에만 남겼어요: ' + (err.message || '오류'));
+      });
+      return;
+    }
+
+    const key = PREFIX + 'comment_' + postId + '_' + Date.now().toString(36);
+    setRaw(key, JSON.stringify({ author: nick, text, at: Date.now() }));
+    if (input) input.value = '';
     const row = document.getElementById('post-' + postId);
     renderFeed();
     showToast('댓글을 달았어요', 'good');
@@ -3879,6 +4229,8 @@ function init() {
   renderBadges();
   renderProfile();
   switchTab('home', { keepScroll: true });
+  // 실시간 DB 붙기 (백그라운드) — 실패하면 로컬 모드로 계속 동작
+  dbBoot();
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
