@@ -546,6 +546,62 @@ html[data-theme="light"] .showcase-prompt{background:#FAF8F6;}
 .openroom-note{display:flex;align-items:center;gap:6px;margin:4px 1px 0;font-size:10.5px;color:var(--muted);}
 .openroom-note svg{width:12px;height:12px;flex:none;}
 
+/* ── Premium prompts ──────────────────── */
+.pm-rail{
+  display:flex;align-items:center;gap:9px;width:100%;margin:12px 0 0;padding:9px 11px;min-width:0;
+  border-radius:14px;border:1px solid var(--coral-line);text-align:left;
+  background:linear-gradient(100deg,var(--coral-soft) 0%,rgba(225,59,75,.03) 58%,transparent 100%);
+  transition:border-color .18s,background .18s,transform .12s;
+}
+html[data-theme="light"] .pm-rail{background:linear-gradient(100deg,rgba(216,47,64,.09) 0%,rgba(216,47,64,.02) 58%,transparent 100%);}
+.pm-rail:hover{border-color:var(--coral-bright);}
+.pm-rail:active{transform:scale(.995);}
+.pm-rail-lock{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:13px;background:var(--surface-2);border:1px solid var(--coral-line);}
+.pm-rail-txt{min-width:0;flex:1;}
+.pm-rail-txt b{display:block;font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pm-rail-txt small{display:block;margin-top:1px;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pm-rail-go{flex:none;font-family:var(--f-mono);font-size:9.5px;font-weight:700;color:var(--coral-bright);white-space:nowrap;display:inline-flex;align-items:center;gap:3px;}
+.pm-rail-go svg{width:11px;height:11px;}
+
+.pm-wallet{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 13px;}
+.pm-wallet .eyebrow{margin-bottom:2px;}
+.pm-wallet-earn{text-align:right;font-size:10px;color:var(--muted);line-height:1.6;font-weight:700;}
+.pm-wallet-earn b{color:var(--coral-bright);font-family:var(--f-mono);font-size:11px;}
+.pm-wallet-open{display:block;margin-top:3px;font-size:9.5px;font-weight:700;color:var(--muted);}
+.pm-wallet-open b{color:var(--green);font-family:var(--f-mono);}
+
+.pm-list{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+.pm-card{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:14px;min-width:0;}
+.pm-card.open{border-color:var(--line-strong);background:linear-gradient(180deg,var(--surface) 0%,var(--bg-deep) 100%);}
+.pm-card.open::before{content:"";position:absolute;width:180px;height:180px;right:-90px;top:-100px;border-radius:50%;background:radial-gradient(circle,rgba(54,211,153,.16),transparent 70%);pointer-events:none;}
+.pm-top{display:flex;align-items:center;gap:7px;min-width:0;position:relative;}
+.pm-tag{font-size:9px;font-weight:800;letter-spacing:.02em;padding:2px 6px;border-radius:5px;background:var(--surface-2);border:1px solid var(--line);color:var(--text-2);white-space:nowrap;line-height:1.4;}
+.pm-cost{margin-left:auto;flex:none;font-family:var(--f-mono);font-size:10px;font-weight:700;color:var(--coral-bright);white-space:nowrap;}
+.pm-cost.done{color:var(--green);}
+.pm-card h3{margin:9px 0 0;font-family:var(--f-title);font-size:15.5px;font-weight:800;line-height:1.4;letter-spacing:-.02em;position:relative;}
+.pm-desc{margin:5px 0 0;font-size:11.5px;line-height:1.55;color:var(--text-2);letter-spacing:-.01em;position:relative;}
+.pm-blur{position:relative;margin-top:11px;padding:11px 12px 16px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;}
+.pm-blur p{margin:0;font-size:10.5px;line-height:1.65;color:var(--muted);filter:blur(3.2px);-webkit-user-select:none;user-select:none;pointer-events:none;white-space:pre-line;}
+.pm-blur::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,var(--surface-2) 94%);}
+.pm-lockbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;margin-top:11px;border-radius:12px;background:var(--coral);color:#fff;font-size:12px;font-weight:800;letter-spacing:-.1px;box-shadow:0 8px 20px rgba(225,59,75,.22);transition:background .18s,transform .12s;}
+.pm-lockbtn:hover{background:#EA4555;}
+.pm-lockbtn:active{transform:scale(.985);}
+.pm-lockbtn.short{background:var(--surface-3);color:var(--text-2);border:1px solid var(--line);box-shadow:none;}
+.pm-lockbtn.short:hover{background:var(--surface-4);color:var(--text);}
+.pm-lockbtn b{font-family:var(--f-mono);font-size:12px;}
+.pm-body{margin-top:11px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;position:relative;}
+.pm-body pre{margin:0;padding:12px 13px 13px;max-height:330px;overflow-y:auto;overscroll-behavior:contain;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;font-family:var(--f-body);font-size:11.5px;line-height:1.62;letter-spacing:-.01em;color:var(--text-2);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;-webkit-user-select:text;user-select:text;}
+.pm-body pre::-webkit-scrollbar{width:5px;}
+.pm-body pre::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px;}
+.pm-actions{display:flex;gap:7px;margin-top:11px;position:relative;}
+.pm-actions .btn-coral,.pm-actions .btn-dark{flex:1;min-width:0;}
+.pm-notice{margin:10px 0 0;padding:9px 11px;border-radius:11px;background:var(--amber-soft);border:1px solid rgba(244,183,64,.24);color:var(--text-2);font-size:11px;line-height:1.55;letter-spacing:-.01em;}
+.pm-notice b{color:var(--amber);font-family:var(--f-mono);}
+.pm-foot{margin:14px 1px 0;font-size:10.5px;line-height:1.6;color:var(--muted);text-align:center;}
+.pm-foot b{color:var(--text-2);}
+.pm-next{display:flex;flex-direction:column;gap:10px;margin-top:9px;}
+.pm-next .link-card{display:block;}
+
 /* ── Badges ───────────────────────────── */
 .badge-hero{
   position:relative;overflow:hidden;background:linear-gradient(145deg,var(--surface) 0%,var(--bg-deep) 100%);
@@ -632,8 +688,8 @@ html[data-theme="light"] .showcase-prompt{background:#FAF8F6;}
 .metric-num{display:flex;align-items:baseline;gap:3px;}
 .metric-num b{font-family:var(--f-mono);font-size:25px;font-weight:700;line-height:1.1;color:var(--text);}
 .metric-num span{font-family:var(--f-mono);font-size:11px;font-weight:700;color:var(--coral-bright);}
-.earn-row{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;}
-.earn-chip{flex:1;min-width:94px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:8px 8px;text-align:center;font-size:9.5px;font-weight:700;color:var(--muted);white-space:nowrap;}
+.earn-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px;}
+.earn-chip{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:8px 8px;text-align:center;font-size:9.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .earn-chip b{display:block;font-family:var(--f-mono);font-size:11px;color:var(--coral-bright);margin-bottom:1px;}
 .profile-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 1px 9px;}
 .profile-section-title h3{margin:0;font-family:var(--f-title);font-size:14px;font-weight:800;line-height:1.4;letter-spacing:-0.02em;display:flex;align-items:center;gap:6px;}
@@ -661,7 +717,7 @@ html[data-theme="light"] .showcase-prompt{background:#FAF8F6;}
   position:fixed;left:50%;transform:translateX(-50%);z-index:60;
   bottom:calc(14px + env(safe-area-inset-bottom, 0px));
   width:calc(100% - 28px);max-width:430px;height:64px;padding:6px 7px;
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;align-items:stretch;
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;align-items:stretch;
   border-radius:999px;border:1px solid rgba(255,255,255,.12);
   background:rgba(22,22,26,.88);
   -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
@@ -888,6 +944,11 @@ html[data-theme="light"] .nav-btn.active{color:var(--coral);background:rgba(216,
   <!-- TAB 1: HOME FEED -->
   <section class="view active" id="view-home" data-view="home" aria-label="홈 피드 · AI를 잡아먹다">
     <p class="home-sub">AI 자동화·수익화·부업 실전 소통방 · 닷츠·챗GPT·피클</p>
+    <button class="pm-rail" type="button" data-tab-jump="premium" aria-label="프리미엄 프롬프트 열기">
+      <span class="pm-rail-lock" aria-hidden="true">🔒</span>
+      <span class="pm-rail-txt"><b>프리미엄 프롬프트</b><small>루덴 실전 프롬프트 4종 · 포인트로 평생 열기</small></span>
+      <span class="pm-rail-go">열기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
+    </button>
     <div class="tabs-wrap">
       <div class="home-tabs" id="groupTabs" role="tablist" aria-label="소통방 그룹"></div>
     </div>
@@ -901,7 +962,7 @@ html[data-theme="light"] .nav-btn.active{color:var(--coral);background:rgba(216,
       </span>
     </div>
     <div class="feed-list" id="feedList"></div>
-    <div class="empty-state" id="feedEmpty" hidden><b>이 소통방에는 아직 글이 없어요</b>첫 글을 올리면 +30P를 드려요.</div>
+    <div class="empty-state" id="feedEmpty" hidden><b>이 소통방에는 아직 글이 없어요</b>첫 글을 올리면 +2P를 드려요.</div>
   </section>
 
   <!-- TAB 2: PROMPT BUILDER -->
@@ -1109,6 +1170,65 @@ html[data-theme="light"] .nav-btn.active{color:var(--coral);background:rgba(216,
     </div>
   </section>
 
+  <!-- TAB 3.5: PREMIUM PROMPTS -->
+  <section class="view" id="view-premium" data-view="premium" aria-label="프리미엄 프롬프트">
+    <div class="view-head">
+      <span class="eyebrow">PREMIUM PROMPT</span>
+      <h2>포인트로 여는<br>루덴 실전 프롬프트</h2>
+      <p>루덴이 실제로 돌리는 프롬프트만 모았어요. 글 <b>+2P</b> · 댓글 <b>+1P</b>로 모아서 한 번 열면 계속 내 것으로 남아요.</p>
+    </div>
+
+    <div class="pm-wallet">
+      <div>
+        <span class="eyebrow" style="margin-bottom:2px">MY POINT</span>
+        <div class="metric-num"><b data-points>40</b><span>P</span></div>
+      </div>
+      <div class="pm-wallet-earn">
+        글 <b>+2P</b> · 댓글 <b>+1P</b>
+        <span class="pm-wallet-open">열린 프롬프트 <b id="pmOpenCount">0</b>/4</span>
+      </div>
+    </div>
+
+    <div class="pm-list" id="premiumList"></div>
+
+    <p class="pm-foot">열린 프롬프트는 <b>이 계정에 계속 남아요</b>.<br>포인트는 글·댓글로만 모아요. 결제 없이 다 열 수 있어요.</p>
+
+    <div class="profile-section-title">
+      <h3>이걸로 시작했다면</h3>
+      <span class="n">다음 단계</span>
+    </div>
+    <div class="pm-next">
+      <div class="link-card">
+        <div class="link-top">
+          <div class="link-ico" aria-hidden="true">🧩</div>
+          <div class="link-txt">
+            <b>스레드 세팅 · 프롬프트팩</b>
+            <small>리틀리 · 복사해서 바로 쓰는 실전 세트</small>
+          </div>
+        </div>
+        <p>위 프롬프트보다 더 깊게 - 계정 세팅부터 판매 문구까지 한 번에 받는 세트예요.</p>
+        <a class="btn-coral full btn-sm" href="https://litt.ly/threads_" target="_blank" rel="noopener">
+          리틀리에서 보기
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </a>
+      </div>
+      <div class="link-card">
+        <div class="link-top">
+          <div class="link-ico" aria-hidden="true">🛠️</div>
+          <div class="link-txt">
+            <b>크몽 · AI 자동화 실전 가이드</b>
+            <small>루덴AI스튜디오 · 프롬프트를 일로 바꾸는 단계</small>
+          </div>
+        </div>
+        <p>프롬프트 하나로 부족할 때 - 세팅부터 수익 구조까지 같이 가는 실전서예요.</p>
+        <a class="btn-dark full btn-sm" href="https://kmong.com/gig/868647" target="_blank" rel="noopener">
+          크몽에서 보기
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
   <!-- TAB 4: BADGES -->
   <section class="view" id="view-badges" data-view="badges" aria-label="뱃지">
     <div class="view-head">
@@ -1178,7 +1298,8 @@ html[data-theme="light"] .nav-btn.active{color:var(--coral);background:rgba(216,
     </div>
 
     <div class="earn-row" aria-label="포인트 적립 방법">
-      <div class="earn-chip"><b>+30P</b>글 작성</div>
+      <div class="earn-chip"><b>+2P</b>글 작성</div>
+      <div class="earn-chip"><b>+1P</b>댓글</div>
       <div class="earn-chip"><b>+5P</b>프롬프트 복사</div>
       <div class="earn-chip"><b>+2P</b>좋아요</div>
     </div>
@@ -1226,6 +1347,10 @@ html[data-theme="light"] .nav-btn.active{color:var(--coral);background:rgba(216,
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v3a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/><path d="M12 12v4M8.5 20h7M9.5 16h5v4h-5z"/></svg>
     <span>뱃지</span>
   </button>
+  <button class="nav-btn" type="button" data-tab="premium" aria-label="프리미엄 프롬프트">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10" width="15" height="10.5" rx="2.6"/><path d="M8 10V7.2a4 4 0 0 1 8 0V10"/><path d="M12 14.2v2.4"/></svg>
+    <span>프리미엄</span>
+  </button>
   <button class="nav-btn" type="button" data-tab="profile" aria-label="프로필">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg>
     <span>프로필</span>
@@ -1263,9 +1388,9 @@ html[data-theme="light"] .nav-btn.active{color:var(--coral);background:rgba(216,
       </div>
       <div class="modal-actions">
         <button class="btn-dark" type="button" data-close-modal="postModal">취소</button>
-        <button class="btn-coral" type="submit">올리기 · +30P</button>
+        <button class="btn-coral" type="submit">올리기 · +2P</button>
       </div>
-      <p class="form-note">올리면 피드에 바로 보이고, <b>+30P</b>가 적립돼요</p>
+      <p class="form-note">올리면 피드에 바로 보이고, <b>+2P</b>가 적립돼요</p>
     </form>
   </div>
 </div>
@@ -2393,6 +2518,126 @@ const BADGES = [
 
 const WELCOME_POINTS = 40;
 
+/* ── 프리미엄 프롬프트(포인트로 잠금 해제) ── */
+const PREMIUM_PROMPTS = [
+  {
+    id: 'threads', tag: 'SNS 바이럴', title: '스레드 바이럴 자동화 설계', cost: 10,
+    desc: '30일 캘린더·훅 5패턴·댓글 유도까지. 하루 30분으로 돌리는 스레드 설계도.',
+    teaser: '너는 한국에서 계정 3개를 키우며 스레드로 월 매출을 만드는 1인 마케터야.\n[내 조건] 파는 것 / 타깃 / 계정 성격 / 하루 시간\n[출력] 포지셔닝 3안 · 30일 캘린더 20글 · 훅 패턴 5종 · 전환 3단계 · 하루 30분 루틴',
+    prompt: `너는 한국에서 계정 3개를 키우며 스레드(Threads)로 월 매출을 만드는 1인 마케터야.
+아래 [내 조건]을 읽고, 오늘부터 30일 동안 스레드만으로 유입을 만드는 실행 설계도를 만들어줘.
+
+[내 조건]
+- 파는 것: (예: 남성의류 자사몰 39,000원 / 스레드 마케팅 대행 / 프롬프트 PDF)
+- 타깃: (예: 20~30대 남성 직장인)
+- 계정 성격: (예: 정보형 / 후기형 / 공감형 중 택1) · 현재 팔로워: (예: 0명)
+- 하루 쓸 수 있는 시간: (예: 30분)
+
+[출력 형식]
+1. 한 줄 포지셔닝 3안 (프로필 소개란에 그대로 쓸 문장, 20자 이내)
+2. 30일 콘텐츠 캘린더: 요일별로 '주제 → 첫 문장(훅) → 마지막 줄'을 표로. 총 20개 글
+3. 훅 패턴 5종: 숫자·손실·반전·질문·고백. 패턴마다 실제 첫 문장 예시 3개씩
+4. 댓글 유도 설계: 글마다 달 댓글 2개(질문 1 + 정보 보강 1)와, 답글에 링크를 거는 타이밍
+5. 전환 3단계: 프로필 → 리틀리·스마트스토어로 보내는 문장 (광고 티 안 나게)
+6. 하루 30분 루틴: 오전·점심·밤에 각각 무엇을 하는지
+7. 30일 후 판단 지표: 조회수·저장·프로필 클릭 중 무엇을 몇 개 기준으로 볼지
+
+[조건]
+- 존댓말 금지, 반말 카피로. '여러분·함께·혁신·꿀팁' 같은 AI 티 단어 금지
+- 매출 보장·수익 인증 표현 금지 (수수료·원가 빼고 계산)
+- 각 글 100자 안팎, 한 문장은 25자 안쪽으로 짧게
+- 표는 마크다운으로, 복사해서 바로 쓸 수 있게`
+  },
+  {
+    id: 'seo', tag: '상품 SEO', title: '스마트스토어·쿠팡 상품명/상세 SEO', cost: 15,
+    desc: '상품 정보만 넣으면 상품명 5안·키워드 조합표·상세 8섹션·금지어 체크까지.',
+    teaser: '너는 위탁판매로 상품등록을 돌리는 담당자야.\n[상품 정보] 상품 / 가격 / 사이즈 / 경쟁사 / 강점\n[출력] 상품명 5안 · 키워드 조합표 · 상세 8섹션 · 썸네일 문구 · 금지어 10개',
+    prompt: `너는 스마트스토어·쿠팡에서 위탁판매를 돌리는 상품등록 담당자야.
+아래 [상품 정보]만 보고, 검색에서 걸리는 상품명과 상세페이지 구성안을 뽑아줘.
+
+[상품 정보]
+- 상품: (예: 남성 오버핏 후드집업, 기모, 블랙/그레이/차콜)
+- 가격: (예: 39,000원 / 배송비 3,000원)
+- 사이즈: (예: M~XL, 실측 표 있음)
+- 경쟁사: (예: 바이도 35,000원, 무신사 스탠다드 49,000원)
+- 강점: (예: 기모 두께, 어깨 라인, 국내 배송 2일)
+
+[출력 형식]
+1. 상품명 5안: 각 50자 이내. (브랜드 + 카테고리 + 핵심특징 + 타깃 + 색상/사이즈) 조합, 단어 중복 없이
+2. 키워드 조합표: 메인 1개 / 서브 4개 / 롱테일 6개 (검색될 가능성 순)
+3. 키워드 배치: 상품명·태그·속성·상세 상단 중 어디에 무엇을 넣을지
+4. 상세페이지 8섹션: 섹션마다 (제목 / 넣을 이미지 지시 / 카피 2줄)
+5. 썸네일 문구 3안 (10자 이내) + 문구를 넣을 위치
+6. 첫 3줄 후킹 카피 3안 (스크롤을 멈추게 하는 문장)
+7. 피해야 할 것: 지재권·과대광고·금지어 체크리스트 10개
+8. 가격·배송 문구: 경쟁 상품 대비 어떻게 표현할지 (할인율 계산 포함)
+
+[조건]
+- 실제로 검색될 법한 한국어 키워드만. 영어 남발 금지
+- 상품명에 특수문자·중복 단어 금지
+- '최고·1위·완벽' 같은 과장 표현 금지 (플랫폼 제재 대상)
+- 결과는 표와 번호 목록으로, 바로 붙여넣을 수 있게`
+  },
+  {
+    id: 'shorts', tag: '숏폼 대본', title: '쇼츠 3초 훅 + 대본 3종', cost: 15,
+    desc: '한 소재로 대본 3개, 훅·컷 지시·고정댓글·해시태그까지. 촬영은 아이폰 1대.',
+    teaser: '너는 조회수 100만 쇼츠를 반복해서 뽑아낸 숏폼 PD야.\n[소재] 주제 / 보여줄 것 / 타깃 / 목적\n[출력] 대본 3개 · 0~3초 훅 · 컷 지시 · 제목 3안 · 고정댓글 · 편집 지시',
+    prompt: `너는 조회수 100만 쇼츠를 반복해서 뽑아낸 숏폼 PD야.
+아래 [소재]로 25~40초 쇼츠 대본 3개를 만들어줘. 촬영은 아이폰 1대, 편집은 캡컷 무료 기능만 쓴다.
+
+[소재]
+- 주제: (예: 3만원대 남자 후드집업 / 40대 다이어트 / 자동화 부업)
+- 보여줄 것: (예: 착샷 5컷, 전후 사진, 화면 녹화)
+- 타깃: (예: 20~30대 남성)
+- 목적: (예: 팔로우 / 프로필 클릭 / 구매)
+
+[출력 형식] 대본 3개를 각각 이 형식으로
+- 0~3초 훅: 화면 자막(12자 이내) + 말할 한 문장 + 첫 프레임 지시
+- 3~10초: 문제 제기 (자막 + 말 + 컷 지시)
+- 10~25초: 해결·정보 3포인트 (포인트마다 컷 지시와 자막 위치)
+- 25~35초: 반전 또는 손실 회피 문장
+- 마지막 2초: CTA 1개만 (프로필 / 댓글 / 저장 중 택1)
+- 제목 3안, 해시태그 5개, 고정댓글 1개 (링크 자리는 [링크]로 표시)
+- 편집 지시: 컷 전환 3곳, 자막 폰트·위치, BGM 무료 트랙 분위기
+
+[조건]
+- 3초 안에 상황이 바뀌는 훅만. 인사·자기소개로 시작 금지
+- 자막은 한 줄 12자 이내, 얼굴을 가리지 않게
+- 대가성 문구가 필요한 경우 넣을 위치까지 표시
+- 출처 표기가 필요한 소재는 쓰지 않기
+- 대본은 읽었을 때 말하듯 자연스럽게, 번역체 금지`
+  },
+  {
+    id: 'pipeline', tag: '수익 구조', title: '1인 AI 수익화 파이프라인 기획', cost: 20,
+    desc: '가진 자산을 진단해 무료→저가→고가 관로, 30일 캘린더, 숫자 시뮬레이션까지.',
+    teaser: '너는 1인 사업자의 매출 구조를 설계하는 컨설턴트야.\n[내 자산] 가진 것 / 잘하는 것 / 현재 매출 / 목표\n[출력] 자산 진단 · 3단 판로 · 30일 캘린더 · 도구 비용 · 카피 3종 · 시나리오 3개',
+    prompt: `너는 1인 사업자의 매출 구조를 설계하는 수익화 컨설턴트야.
+아래 [내 자산]을 진단하고, 30일 안에 첫 결제가 나오는 파이프라인을 설계해줘.
+
+[내 자산]
+- 가진 것: (예: 인스타 1,200명, 스레드 300명, 전자책 1종, 위탁 상품 40종, 하루 3시간)
+- 잘하는 것: (예: 운동 지도 / 상세페이지 카피 / 자동화 세팅)
+- 현재 매출: (예: 월 40만원, 리틀리 결제 3건)
+- 목표: (예: 30일 안에 300만원)
+
+[출력 형식]
+1. 자산 진단: 지금 구조에서 돈이 새는 곳 3개 (근거 숫자 포함)
+2. 수익 파이프라인 3단: 무료(미끼) → 저가(1~3만원) → 고가(10만원+). 각각 상품명·가격·제작 난이도·예상 전환율
+3. 30일 실행 캘린더: 1주 단위로 '무엇을 만들고 / 어디에 올리고 / 무엇을 측정할지'
+4. 도구 스택: 필요한 도구와 월 비용 합계 (무료 대안 먼저, 유료는 마지막)
+5. 카피 3종: 무료 미끼 제목 / 저가 상품 첫 문장 / 고가 상품 상담 유도 DM 문장
+6. 숫자 시뮬레이션: 노출 → 클릭 → 결제 전환을 보수·기본·공격 3가지 시나리오로
+7. 리스크: 30일 안에 망가질 수 있는 지점 3개와 미리 막는 방법
+8. 오늘 바로 할 일 5개 (30분 안에 끝나는 것만)
+
+[조건]
+- 매출 보장·수익 인증 금지. 수수료·원가·환불률을 빼고 계산
+- '강의'가 아니라 '결과물'을 파는 구조로 설계
+- 반말 실행 지시로. '상황에 따라 다르다' 같은 애매한 조언 금지
+- 표와 번호 목록으로, 오늘 바로 실행할 수 있게`
+  }
+];
+
 /* ── App state ── */
 const state = {
   tab: 'home',
@@ -2414,6 +2659,7 @@ const state = {
   },
   lastDrawnBadgeId: null,
   detailBadgeId: null,
+  premiumNotice: null,
   pickedAnimal: null,
   game: null,
   dbPosts: [],
@@ -2732,6 +2978,7 @@ function updatePointsUI() {
     if (hint) hint.textContent = '뱃지 컬렉션 완성!';
     if (btn) { btn.classList.add('is-poor'); btn.setAttribute('aria-disabled', 'true'); }
   }
+  if (state.tab === 'premium') renderPremium();
 }
 
 /* ── Toast ── */
@@ -2827,7 +3074,7 @@ async function handlePromptCopy(text, ptId, btnEl) {
 
 /* ── Navigation / tabs ── */
 function switchTab(tab, opts) {
-  if (!['home', 'builder', 'lab', 'badges', 'profile'].includes(tab)) tab = 'home';
+  if (!['home', 'builder', 'lab', 'premium', 'badges', 'profile'].includes(tab)) tab = 'home';
   state.tab = tab;
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.dataset.view === tab));
   document.querySelectorAll('.nav-btn').forEach(b => {
@@ -2836,6 +3083,7 @@ function switchTab(tab, opts) {
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   if (tab === 'builder') { updateBuilderControls(); renderBuilderPrompt(); }
+  if (tab === 'premium') { state.premiumNotice = null; renderPremium(); }
   if (tab === 'badges') renderBadges();
   if (tab === 'profile') renderProfile();
   if (tab === 'home') renderFeed();
@@ -3267,7 +3515,7 @@ async function submitPostForm(e) {
       state.dbPosts.unshift(post);
       state.postMap[post.id] = post;
       markMine(post.id);
-      grantPointsOnce(PREFIX + 'pt_post_' + post.id, 30);
+      grantPointsOnce(PREFIX + 'pt_post_' + post.id, 2);
       titleEl.value = ''; bodyEl.value = ''; promptEl.value = '';
       closeModal('postModal');
       const targetRoom = ROOMS[room] || null;
@@ -3276,7 +3524,7 @@ async function submitPostForm(e) {
       switchTab('home');
       renderFeed();
       updateFavCounts();
-      showToast('+30P · 새 글이 올라갔어요', 'good');
+      showToast('+2P · 새 글이 올라갔어요', 'good');
       setTimeout(() => {
         const rowEl = document.getElementById('post-' + post.id);
         if (rowEl) { rowEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); rowEl.classList.add('flash'); }
@@ -3303,7 +3551,7 @@ async function submitPostForm(e) {
   }
   state.userPosts.unshift(post);
   state.postMap[id] = post;
-  grantPointsOnce(PREFIX + 'pt_post_' + id, 30);
+  grantPointsOnce(PREFIX + 'pt_post_' + id, 2);
   closeModal('postModal');
   const targetRoom = ROOMS[room] || null;
   state.group = targetRoom ? targetRoom.group : 'all';
@@ -3311,7 +3559,7 @@ async function submitPostForm(e) {
   switchTab('home');
   renderFeed();
   updateFavCounts();
-  showToast('+30P · 이 기기에만 저장됐어요', 'good');
+  showToast('+2P · 이 기기에만 저장됐어요', 'good');
   setTimeout(() => {
     const row = document.getElementById('post-' + id);
     if (row) { row.scrollIntoView({ behavior: 'smooth', block: 'center' }); row.classList.add('flash'); }
@@ -3529,6 +3777,81 @@ function toggleShowcasePrompt(id, btnEl) {
   }
 }
 
+/* ── Premium prompts ── */
+function isPremiumOpen(id) { return getRaw(PREFIX + 'premium_' + id) !== null; }
+function premiumOpenCount() { return PREMIUM_PROMPTS.filter(p => isPremiumOpen(p.id)).length; }
+function renderPremium() {
+  const list = document.getElementById('premiumList');
+  if (!list) return;
+  const pts = getPoints();
+  const cnt = document.getElementById('pmOpenCount');
+  if (cnt) cnt.textContent = String(premiumOpenCount());
+  list.innerHTML = PREMIUM_PROMPTS.map(p => {
+    const open = isPremiumOpen(p.id);
+    const short = pts < p.cost;
+    const notice = (!open && state.premiumNotice === p.id)
+      ? `<p class="pm-notice">지금 <b>${pts}P</b> · <b>${p.cost - pts}P</b>만 더 모으면 열려요.<br>글 <b>+2P</b>·댓글 <b>+1P</b> 활동으로 포인트를 모으면 바로 열 수 있어요.</p>`
+      : '';
+    if (open) {
+      return `<article class="pm-card open" id="pm-${esc(p.id)}">
+        <div class="pm-top"><span class="pm-tag">${esc(p.tag)}</span><span class="pm-cost done">열림 · ${p.cost}P</span></div>
+        <h3>${esc(p.title)}</h3>
+        <p class="pm-desc">${esc(p.desc)}</p>
+        <div class="pm-body"><pre>${esc(p.prompt)}</pre></div>
+        <div class="pm-actions">
+          <button class="btn-coral" type="button" data-pm-copy="${esc(p.id)}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.6"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-6A2.5 2.5 0 0 0 4 5.5v6A2.5 2.5 0 0 0 6.5 14"/></svg>
+            <span>복사하기</span>
+          </button>
+        </div>
+      </article>`;
+    }
+    return `<article class="pm-card" id="pm-${esc(p.id)}">
+      <div class="pm-top"><span class="pm-tag">${esc(p.tag)}</span><span class="pm-cost">🔒 ${p.cost}P</span></div>
+      <h3>${esc(p.title)}</h3>
+      <p class="pm-desc">${esc(p.desc)}</p>
+      <div class="pm-blur" aria-hidden="true"><p>${esc(p.teaser)}</p></div>
+      ${notice}
+      <button class="pm-lockbtn${short ? ' short' : ''}" type="button" data-pm-unlock="${esc(p.id)}">
+        🔒 <b>${p.cost}P</b>${short ? ` 필요 · 지금 ${pts}P` : '로 잠금 해제'}
+      </button>
+    </article>`;
+  }).join('');
+}
+function unlockPremium(id) {
+  const p = PREMIUM_PROMPTS.find(x => x.id === id);
+  if (!p || isPremiumOpen(id)) return;
+  const pts = getPoints();
+  if (pts < p.cost) {
+    state.premiumNotice = id;
+    renderPremium();
+    showToast(`지금 ${pts}P · ${p.cost - pts}P만 더 모으면 열려요`);
+    return;
+  }
+  spendPoints(PREFIX + 'pt_spend_premium_' + id + '_' + Date.now().toString(36).slice(-4), p.cost);
+  setRaw(PREFIX + 'premium_' + id, JSON.stringify({ at: Date.now(), cost: p.cost }));
+  state.premiumNotice = null;
+  renderPremium();
+  showToast(`잠금 해제 · -${p.cost}P · 지금 ${getPoints()}P`, 'good');
+  setTimeout(() => {
+    const card = document.getElementById('pm-' + id);
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 80);
+}
+function copyPremiumPrompt(id, btnEl) {
+  const p = PREMIUM_PROMPTS.find(x => x.id === id);
+  if (!p || !isPremiumOpen(id)) return;
+  const ok = copyText(p.prompt);
+  if (!ok) { openCopyFallback(p.prompt); return; }
+  showToast('복사 완료 · 그대로 붙여넣으세요', 'good');
+  if (btnEl) {
+    const label = btnEl.querySelector('span');
+    const prev = label ? label.textContent : null;
+    if (label) label.textContent = '복사됨';
+    setTimeout(() => { if (label && btnEl.isConnected) label.textContent = prev; }, 1500);
+  }
+}
+
 /* ── Badges ── */
 function getUnlockedBadgeIds() {
   return keysWith(PREFIX + 'badge_').map(k => k.slice((PREFIX + 'badge_').length)).filter(id => BADGES.some(b => b.id === id));
@@ -3686,7 +4009,7 @@ function renderProfile() {
   const mp = document.getElementById('myPosts');
   if (mp) {
     if (state.userPosts.length === 0) {
-      mp.innerHTML = `<div class="mini-empty"><b>아직 쓴 글이 없어요</b>첫 글을 올리면 +30P를 드려요.<br><button class="btn-coral btn-sm" type="button" data-open-post>첫 글 쓰기</button></div>`;
+      mp.innerHTML = `<div class="mini-empty"><b>아직 쓴 글이 없어요</b>첫 글을 올리면 +2P를 드려요.<br><button class="btn-coral btn-sm" type="button" data-open-post>첫 글 쓰기</button></div>`;
     } else {
       mp.innerHTML = state.userPosts.map(p => {
         const room = roomOf(p);
@@ -4062,6 +4385,12 @@ document.addEventListener('click', (e) => {
   if (t.closest('[data-gw-next]')) { nextLifeWar(); return; }
   if (t.closest('[data-gw-restart]')) { resetLifeWar(); renderLifeWar(); return; }
 
+  // premium prompts
+  const pmUnlock = t.closest('[data-pm-unlock]');
+  if (pmUnlock) { unlockPremium(pmUnlock.dataset.pmUnlock); return; }
+  const pmCopy = t.closest('[data-pm-copy]');
+  if (pmCopy) { copyPremiumPrompt(pmCopy.dataset.pmCopy, pmCopy); return; }
+
   // badges
   if (t.closest('#drawBadgeBtn')) { drawBadge(); return; }
   if (t.closest('#copySelectBtn')) { selectFallbackCopy(); return; }
@@ -4167,9 +4496,10 @@ document.addEventListener('submit', (e) => {
             at: Date.parse(row.created_at || '') || Date.now(), mine: true
           });
           post.commentCount = (post.commentCount || 0) + 1;
+          grantPointsOnce(PREFIX + 'pt_comment_' + row.id, 1);
         }
         renderFeed();
-        showToast('댓글을 달았어요', 'good');
+        showToast('댓글을 달았어요 · +1P', 'good');
         const newRow = document.getElementById('post-' + postId);
         if (newRow) newRow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }).catch(err => {
@@ -4186,8 +4516,9 @@ document.addEventListener('submit', (e) => {
     setRaw(key, JSON.stringify({ author: nick, text, at: Date.now() }));
     if (input) input.value = '';
     const row = document.getElementById('post-' + postId);
+    grantPointsOnce(PREFIX + 'pt_comment_' + key.slice((PREFIX + 'comment_').length), 1);
     renderFeed();
-    showToast('댓글을 달았어요', 'good');
+    showToast('댓글을 달았어요 · +1P', 'good');
     if (row) {
       const newRow = document.getElementById('post-' + postId);
       if (newRow) newRow.scrollIntoView({ behavior:'smooth', block:'nearest' });
@@ -4226,6 +4557,7 @@ function init() {
   renderFeed();
   updateBuilderControls();
   renderBuilderPrompt();
+  renderPremium();
   renderBadges();
   renderProfile();
   switchTab('home', { keepScroll: true });
