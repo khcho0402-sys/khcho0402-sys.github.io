@@ -1,5 +1,16 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v34 (2026-12-18)
+<!-- Korean YACHA: Life War · v35 (2026-12-18)
+     · v35 (규희님 요청: "좀더 큼지막 하고 미니멀하고 해주고 글씨 글꼴서식도 좀 고급지게 바꿔줘") — UI·타이포·레이아웃만 개편, 밸런스·BGM·로직은 v34 그대로:
+       ① 고급 타이포: UI 전반 Pretendard(+시스템 fallback) · 숫자/금액/HP/타이머 Barlow Condensed + font-variant-numeric:tabular-nums
+          · 자간 -0.02em · 굵기 위계 500/600/700/800 · 메인 타이틀은 레터스페이싱 + 절제된 샴페인 골드 그라디언트
+          · 캔버스 HUD(기지 체력·적 웨이브)도 Barlow Condensed + 더 큰 글씨 · 배너/일시정지 타이포 정리
+       ② 미니멀·큼지막: 나무결 패턴·이중 베벨·과한 네온/외곽선 제거 → 헤어라인 + 여백 중심
+          · 상단 HUD: 골드 26px(가로 29px)·단계 14px·XP 12.5px · 아이콘 버튼 42px(가로 44px)
+          · 하단: 모바일 유닛 카드 세로형(92px · 이름 11.5px · 가격 22px) + 액션 2×2(58px · 제목 15px) · 가로 유닛 74px/액션 74px
+          · 액션 버튼 다크 글래스 + 골드 타이포, 이모지 장식 제거(⚡🏗🔫) · 층 건설 부제는 가격 하나만
+          · 시작 화면: 여백·타이포 중심 타이틀/난이도 카드/게임 시작 버튼 · 결과·설정 모달도 다크 글래스로 통일
+       · data-ver="v35" · 스프라이트/BGM ?v=35 · QA 훅은 v34 그대로
+     · v34 (2026-12-18)
      · v34 (규희님 요청):
        ① 유닛 2종 상향(규희님: '질풍노도 그 속도랑 저격병 속도 좀 올려줘.' → '저격수는 속도 조금만 올리고 사거리를 더 많이 늘려 줘.'):
           · 질풍노도(3단계 청소년기 근접, 1번 슬롯): 이동속도 speed 21 → 30 (+43%) · 공격 간격 cd 0.7 → 0.56 (공속 +25%)
@@ -243,7 +254,7 @@
      · 시뮬: 1-D x정렬 전투 판정, 제로-GC 객체 풀, 제자리 압축
      · 물량: 진영당 30기 (양 진영 60기 교전)
      · 밸런스: 초반은 '터렛(건물) 먼저' — 터렛 광역 화력으로 버티고 진화 -->
-<html lang="en" data-wide data-ver="v34">
+<html lang="en" data-wide data-ver="v35">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -909,6 +920,670 @@ input[type=range]::-moz-range-thumb{ width:18px; height:18px; border-radius:50%;
   .ubtn .ucost{ font-size:18px; }
 }
 </style>
+<style id="v35-css">
+/* ===================== v35: 큼지막 · 미니멀 · 고급 타이포 UI ===================== */
+/* v35 — 규희님: "좀더 큼지막 하고 미니멀하고 해주고 글씨 글꼴서식도 좀 고급지게 바꿔줘"
+   · 폰트: UI = Pretendard(+시스템 fallback) · 숫자/금액/HP = Barlow Condensed + tabular-nums
+   · 장식 최소화: 나무결 패턴·이중 베벨·과한 네온/외곽선 제거, 얇은 헤어라인 + 여백 중심
+   · 큼지막: 상단 HUD(골드·단계·기지 체력) / 하단 유닛·액션 버튼 / 시작 화면 타이틀·난이도 카드
+   · 밸런스·BGM·게임 로직은 v34 그대로 (스타일·타이포·레이아웃·문구 표기만 변경) */
+:root{
+  --f-ui:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR','Malgun Gothic',sans-serif;
+  --f-title:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR','Malgun Gothic',sans-serif;
+  --f-serif:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR','Noto Sans CJK KR','Malgun Gothic',sans-serif;
+  --f-num:'Barlow Condensed','Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;
+  --f-cond:'Barlow Condensed','Pretendard',-apple-system,'Apple SD Gothic Neo','Noto Sans CJK KR',sans-serif;
+  --v35-gold:#EBC985; --v35-gold-2:#F6DFAE; --v35-gold-d:#C79A52;
+  --v35-ink:#F4E8D3; --v35-ink-2:#D4C2A4; --v35-muted:#9C8A72;
+  --v35-line:rgba(235,201,133,.18);
+  --v35-line-2:rgba(235,201,133,.30);
+  --v35-dark-1:#1C1510; --v35-dark-2:#120E0A; --v35-dark-3:#2A2017;
+}
+html,body{ background:#0C0906; }
+body{ font-family:var(--f-ui); -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+#app{ background:#100C08; }
+
+/* ---------- 상단 HUD ---------- */
+#topbar{
+  gap:8px; padding:calc(10px + var(--safe-t)) 12px 10px;
+  background:linear-gradient(180deg,#18120C 0%,#120E09 100%);
+  border-bottom:1px solid var(--v35-line);
+  box-shadow:none;
+}
+#topbar::after{ display:none; }
+.hudrow{ gap:8px; }
+.coin{
+  gap:6px; padding:4px 11px 4px 8px; border-radius:12px;
+  background:linear-gradient(180deg,#F8EACB 0%,#E8CE97 100%);
+  border:1px solid #B88E4B; color:#2A1B0C;
+  font-family:var(--f-num); font-weight:700; font-size:26px; line-height:1.05;
+  letter-spacing:.01em; font-variant-numeric:tabular-nums;
+  box-shadow:0 2px 6px rgba(0,0,0,.3); text-shadow:none;
+}
+.coin .coin-ic{ width:21px; height:21px; }
+.coin b{ font-weight:700; }
+.xpwrap{ gap:8px; min-width:0; }
+.xpbar{
+  min-width:0; height:7px; border-radius:999px; overflow:hidden;
+  background:#241B12; border:1px solid rgba(235,201,133,.2);
+  box-shadow:none;
+}
+.xpbar i{ border-radius:999px; background:linear-gradient(90deg,#B98A45,#F0CE8E); box-shadow:none; }
+.xptext{
+  font-family:var(--f-num); font-weight:600; font-size:12.5px; letter-spacing:.02em;
+  color:#D6BC8C; font-variant-numeric:tabular-nums;
+}
+.era{
+  padding:6px 12px 6px 20px; max-width:44vw;
+  font-family:var(--f-ui); font-weight:700; font-size:14px; letter-spacing:-.01em; line-height:1.2;
+  color:#F4E7D0; background:#1E1610; border:1px solid rgba(235,201,133,.22);
+  box-shadow:none;
+}
+.era::before{ left:9px; width:6px; height:6px; margin-top:-3px; box-shadow:none; }
+.hudctl{ gap:8px; }
+.diffbadge{
+  gap:6px; padding:0; border:0; border-radius:0; background:none; box-shadow:none;
+  font-family:var(--f-ui); font-weight:700; font-size:12.5px; letter-spacing:0; line-height:1.2;
+  color:#CDB68D;
+}
+.diffbadge::before{ width:7px; height:7px; border-radius:50%; transform:none; flex:none; }
+#topctl{ gap:6px; }
+.ibtn{
+  height:42px; max-width:48px; border-radius:12px;
+  background:rgba(255,238,205,.05); border:1px solid rgba(235,201,133,.18);
+  color:#E7CF9E; box-shadow:none;
+}
+.ibtn svg{ width:19px; height:19px; }
+.ibtn .lbl{ font-family:var(--f-num); font-weight:600; font-size:15px; letter-spacing:.06em; }
+.ibtn:active{ transform:translateY(1px); box-shadow:none; background:rgba(255,238,205,.1); }
+.ibtn.on{
+  background:linear-gradient(180deg,#F2D79B,#D2A960); color:#22160A; border-color:#B88E4B;
+  box-shadow:none;
+}
+#pauseBtn .ic-play{ display:none; }
+#pauseBtn.paused .ic-pause{ display:none; }
+#pauseBtn.paused .ic-play{ display:block; }
+#muteBtn .ic-off{ display:none; }
+#muteBtn.muted .ic-on{ display:none; }
+#muteBtn.muted .ic-off{ display:block; }
+#muteBtn.muted{ color:#E2604A; }
+
+/* ---------- 하단 조작부 ---------- */
+#bottombar{
+  gap:8px; padding:10px 12px calc(12px + var(--safe-b));
+  background:linear-gradient(180deg,#1A140E 0%,#110D09 100%);
+  border-top:1px solid var(--v35-line); box-shadow:none;
+}
+#queueBar{ display:flex; align-items:center; justify-content:center; gap:6px; height:30px; flex:none; }
+.qslot{
+  width:28px; height:28px; border-radius:8px;
+  border:1px solid rgba(235,201,133,.2); background:rgba(255,238,205,.04);
+  box-shadow:none;
+}
+.qslot.empty{ opacity:.5; }
+.qslot.qhead{ border-color:var(--v35-gold); box-shadow:0 0 0 1px rgba(235,201,133,.3); }
+.qslot .qfill{ background:linear-gradient(90deg,#C9964A,#F2D49A); box-shadow:none; border-radius:0 2px 2px 0; }
+#unitsRow{ gap:8px; }
+#actionsRow{ gap:8px; }
+
+/* 유닛 카드 — 아이보리 카드 + 골드 숫자 */
+.ubtn{
+  height:76px; padding:6px 8px 6px 6px; gap:8px; border-radius:14px;
+  border:1px solid #C6AE83;
+  background:linear-gradient(180deg,#FAF3E4 0%,#EFE2CA 100%);
+  color:#251B11; font-family:var(--f-ui);
+  box-shadow:0 2px 8px rgba(0,0,0,.28);
+}
+.ubtn .prev{ width:42px; height:56px; }
+.ubtn .info{ gap:0; line-height:1.1; }
+.ubtn .uname{
+  font-family:var(--f-ui); font-weight:700; font-size:13.5px; letter-spacing:-.02em;
+  color:#2A1F14; line-height:1.14;
+}
+.ubtn .ucost{
+  font-family:var(--f-num); font-weight:700; font-size:25px; line-height:1.02; letter-spacing:.01em;
+  color:#8E5A14; font-variant-numeric:tabular-nums; text-shadow:none;
+}
+.ubtn:active{ background:linear-gradient(180deg,#FFF7E6,#EBDCBE); transform:translateY(1px); box-shadow:0 1px 3px rgba(0,0,0,.3); }
+.ubtn.cant{ opacity:.52; }
+.ubtn.cant .ucost{ color:#A83A2A; }
+.ubtn.cool_on .uname{ opacity:.55; }
+.ubtn.elite{ border-color:#D6AE64; background:linear-gradient(180deg,#FFF6DD 0%,#F1DCAD 100%); }
+.ubtn.elite::before{ top:2px; right:5px; font-size:11px; color:#C18E32; opacity:1; }
+.ubtn.elite .ucost{ color:#8A5208; }
+.ubtn.elite:active{ background:linear-gradient(180deg,#FFF1C9,#EBD3A0); }
+.ubtn .cool{ height:3px; background:linear-gradient(90deg,#C9964A,#F2D49A); box-shadow:none; }
+.ubtn[data-q]::after{
+  top:2px; left:3px; min-width:16px; height:15px; padding:0 4px; border-radius:8px;
+  background:#EBC985; color:#2A1B0C; font-family:var(--f-num); font-weight:700; font-size:11px; line-height:15px;
+  box-shadow:none;
+}
+
+/* 액션 버튼 — 다크 글래스 + 골드 타이포 */
+.abtn{
+  height:60px; min-height:60px; padding:4px 6px; border-radius:14px; gap:2px;
+  border:1px solid var(--v35-line-2);
+  background:linear-gradient(180deg,#2A2017 0%,#1B1510 100%);
+  color:var(--v35-ink);
+  box-shadow:0 2px 8px rgba(0,0,0,.28);
+}
+.abtn .fill{ opacity:.22; }
+.abtn .atitle{
+  font-family:var(--f-ui); font-weight:700; font-size:14.5px; letter-spacing:-.01em;
+  color:#F5E8D0; line-height:1.15;
+}
+.abtn .asub{
+  font-family:var(--f-num); font-weight:600; font-size:13px; letter-spacing:.01em;
+  color:#DCB873; line-height:1.12; font-variant-numeric:tabular-nums;
+}
+#evolveBtn.solo{ padding:4px 6px; }
+#evolveBtn.solo .asub{ white-space:pre-line; font-size:13px; line-height:1.14; letter-spacing:0; text-align:center; }
+#ultBtn .asub{ white-space:normal; line-height:1.14; }
+#evolveBtn.atk .atitle{ font-size:13.5px; letter-spacing:-.02em; }
+#evolveBtn.atk .asub, #turretBtn .asub, #floorBtn .asub{ white-space:pre-line; font-size:12px; line-height:1.18; text-align:center; }
+.abtn:active{ transform:translateY(1px); box-shadow:0 1px 3px rgba(0,0,0,.3); }
+#evolveBtn.ready{
+  border-color:var(--v35-gold);
+  box-shadow:inset 0 0 0 1px rgba(235,201,133,.55), 0 0 22px rgba(235,190,90,.32);
+  animation:pulse 1.1s infinite;
+}
+#evolveBtn.ready .atitle{ color:#FFDF9E; }
+#evolveBtn.ready .fill{ background:linear-gradient(90deg,#E8A93A,#FFE08A); opacity:.26; }
+#evolveBtn.maxed{ filter:none; }
+#evolveBtn.needgold{ border-color:var(--v35-gold-d); }
+#evolveBtn.needgold .atitle{ color:var(--v35-gold); }
+#evolveBtn.needgold .asub{ color:var(--v35-gold); font-weight:700; }
+#evolveBtn.needgold .fill{ background:linear-gradient(90deg,#D9A24A,#F6D48C); opacity:.32; }
+#evolveBtn.maxed .fill{ opacity:.2; }
+#evolveBtn.atk{
+  background:linear-gradient(180deg,#3B2B15 0%,#241A0E 100%);
+  border-color:rgba(235,201,133,.42);
+}
+#evolveBtn.atk .atitle{ color:#F7DFA4; }
+#evolveBtn.atk .asub{ color:#E3BE7C; }
+#evolveBtn.atk .fill{ background:linear-gradient(90deg,#D9A24A,#F6D48C); opacity:.26; }
+#evolveBtn.atk.ready{
+  border-color:#F2C55C;
+  box-shadow:inset 0 0 0 1px rgba(242,197,92,.6), 0 0 24px rgba(242,197,92,.4);
+  animation:pulse 1.1s infinite;
+}
+#evolveBtn.atk.ready .atitle{ color:#FFE3A6; }
+#evolveBtn.atk.maxatk{
+  background:linear-gradient(180deg,#4B3616 0%,#2C1F0E 100%);
+  border-color:#E0B363;
+}
+#evolveBtn.atk.maxatk .atitle{ color:#FFE7B0; }
+#ultBtn .fill{ background:linear-gradient(90deg,#C0392B,#E06B4A); opacity:.2; }
+#ultBtn.ready{
+  border-color:#E06B4A;
+  box-shadow:inset 0 0 0 1px rgba(224,107,74,.55), 0 0 22px rgba(210,70,50,.34);
+  animation:pulse 1.1s infinite;
+}
+#ultBtn.ready .atitle{ color:#FFA691; }
+#ultBtn.ready .fill{ background:linear-gradient(90deg,#E06B4A,#FFB07A); opacity:.24; }
+#turretBtn .fill{ background:linear-gradient(90deg,#B08A58,#E6CB9C); opacity:.24; }
+#turretBtn.cant{ opacity:.62; }
+#turretBtn.maxed .asub{ color:#EBC985; }
+#floorBtn .fill{ background:linear-gradient(90deg,#7FAE5A,#C6E39B); opacity:.22; }
+#floorBtn.cant{ opacity:.62; }
+#floorBtn.maxed .asub{ color:#B4D88E; }
+
+/* ---------- 결과 패널 ---------- */
+#overlay{
+  background:radial-gradient(circle at 50% 35%, rgba(20,14,9,.5), rgba(8,5,3,.86) 78%);
+  padding:16px; z-index:40;
+}
+#overlay .panel{
+  width:min(360px,94%); border-radius:22px; padding:24px 22px 20px;
+  background:linear-gradient(180deg,#231A12 0%,#15100B 100%);
+  border:1px solid var(--v35-line-2);
+  box-shadow:0 24px 60px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,240,210,.07);
+}
+#ovIcon{ font-size:42px; line-height:1; filter:none; }
+#ovTitle{
+  font-family:var(--f-ui); font-weight:800; font-size:30px; letter-spacing:-.01em;
+  margin:8px 0 4px; color:#F4E0B8; text-shadow:none;
+}
+#overlay.win #ovTitle{ color:#F3D58F; }
+#overlay.lose #ovTitle{ color:#F0907F; }
+#ovDesc{ margin:0 0 14px; font-family:var(--f-ui); font-size:14px; font-weight:500; color:#C9B79C; }
+#ovStats{
+  gap:8px 18px; margin-bottom:16px; font-family:var(--f-ui);
+  font-size:11.5px; font-weight:600; color:#9C8A70; letter-spacing:.02em;
+}
+#ovStats .ovatk{ font-size:12px; font-weight:700; color:#D9B878; }
+#ovStats b{
+  font-family:var(--f-num); font-size:24px; font-weight:700; color:#F4E7D0;
+  margin-top:3px; letter-spacing:.01em; font-variant-numeric:tabular-nums;
+}
+#againBtn{
+  height:52px; border-radius:14px; border:1px solid #C79A52;
+  background:linear-gradient(180deg,#F6DFA8 0%,#E2B765 100%);
+  color:#2A1B0A; font-family:var(--f-ui); font-weight:800; font-size:18px; letter-spacing:.02em;
+  box-shadow:0 6px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,246,224,.6); text-shadow:none;
+}
+#againBtn:active{ transform:translateY(1px); box-shadow:0 2px 6px rgba(0,0,0,.35); }
+.ovDiffRow{ margin-top:12px; }
+.ovDiffRow .lbl{ font-size:11.5px; font-weight:600; color:#A8957A; margin-bottom:8px; }
+.ovDiffBtn{
+  height:40px; border-radius:10px; border:1px solid rgba(235,201,133,.24);
+  background:rgba(255,238,205,.05); color:#E6D4B4;
+  font-family:var(--f-ui); font-weight:700; font-size:13.5px; box-shadow:none;
+}
+.ovDiffBtn.easy{ border-color:rgba(134,211,155,.4); color:#9FE0B1; background:rgba(134,211,155,.08); }
+.ovDiffBtn.normal{ border-color:rgba(235,201,133,.5); color:#EBC985; background:rgba(235,201,133,.1); }
+.ovDiffBtn.hard{ border-color:rgba(232,138,118,.45); color:#F09C8A; background:rgba(232,138,118,.08); }
+.ovDiffBtn.cur{ transform:none; box-shadow:inset 0 0 0 1px #EBC985; }
+.ovDiffBtn:active{ transform:translateY(1px); }
+
+/* ---------- 시작 화면 — 여백·타이포 중심 ---------- */
+#start{
+  padding:calc(20px + var(--safe-t)) 16px calc(18px + var(--safe-b));
+  background:#0D0906;
+}
+#start .spanel{ width:min(440px,100%); gap:14px; }
+#start .spanel::before{
+  inset:-44px -30px -36px;
+  background:radial-gradient(62% 54% at 50% 48%, rgba(7,5,3,.78) 0%, rgba(7,5,3,.5) 48%, rgba(7,5,3,0) 80%);
+}
+#start .sseal{
+  width:32px; height:32px; border-radius:8px; transform:none;
+  background:linear-gradient(180deg,#A8322A,#7E1C16);
+  border:1px solid rgba(245,214,164,.55);
+  font-family:var(--f-ui); font-weight:800; font-size:16px; line-height:1;
+  box-shadow:0 4px 14px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,220,180,.14);
+}
+#start h1{ margin:0; font-family:var(--f-ui); line-height:1; }
+#start h1 .tl1{
+  display:block; font-family:var(--f-num); font-weight:700;
+  font-size:clamp(44px,13.5vw,62px); letter-spacing:.035em; line-height:.95;
+  background:linear-gradient(180deg,#FFF4D6 0%,#EBC987 52%,#C3934A 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  text-shadow:none; filter:drop-shadow(0 8px 22px rgba(0,0,0,.55));
+  padding:0 .05em;
+}
+#start h1 .tl2{
+  display:block; margin-top:10px; font-family:var(--f-ui); font-weight:600; font-size:13px;
+  letter-spacing:.36em; color:#D9B979; text-shadow:none;
+}
+#start .ssub{
+  margin:0; font-family:var(--f-ui); font-size:15px; font-weight:500;
+  color:#E4D6BF; letter-spacing:.02em; line-height:1.4;
+}
+#start .sjourney{
+  max-width:100%; padding:0; border:0; border-radius:0; background:none;
+  font-family:var(--f-ui); font-weight:500; font-size:11px; letter-spacing:-.02em; line-height:1.6;
+  color:#9E8C72;
+}
+.diffList{ gap:10px; }
+.diffBtn{
+  min-height:62px; padding:12px 6px; border-radius:14px; gap:4px;
+  background:rgba(24,17,11,.72); border:1px solid rgba(235,201,133,.18);
+  color:#D6C5A8; box-shadow:inset 0 1px 0 rgba(255,240,210,.04);
+  transition:border-color .15s ease, background .15s ease, box-shadow .15s ease;
+}
+.diffBtn .dname{ gap:3px; }
+.diffBtn .dn{ font-family:var(--f-ui); font-weight:700; font-size:17px; line-height:1.15; letter-spacing:-.01em; color:#E9D9BE; }
+.diffBtn .den{ font-family:var(--f-num); font-weight:600; font-size:11px; letter-spacing:.22em; opacity:.9; }
+.diffBtn.sel{
+  border-color:rgba(235,201,133,.75);
+  background:linear-gradient(180deg,rgba(235,201,133,.16),rgba(235,201,133,.06));
+  box-shadow:inset 0 0 0 1px rgba(235,201,133,.3), 0 8px 26px rgba(0,0,0,.35);
+}
+.diffBtn.sel .dn{ color:#FBE9C2; }
+.diffBtn.sel::after{ top:8px; right:8px; width:6px; height:6px; box-shadow:none; }
+#startBtn{
+  width:100%; min-height:62px; margin-top:4px; padding:8px 14px; border-radius:16px;
+  border:1px solid #D6AE64;
+  background:linear-gradient(180deg,#F8E3AE 0%,#E3BA6A 100%);
+  color:#2A1A08; font-family:var(--f-ui);
+  box-shadow:0 10px 28px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,248,226,.7);
+}
+#startBtn .sb-t{ font-family:var(--f-ui); font-weight:800; font-size:21px; letter-spacing:.02em; line-height:1.15; }
+#startBtn .sb-s{ font-family:var(--f-num); font-weight:700; font-size:11px; letter-spacing:.26em; color:#7A4A12; margin-top:1px; }
+#startBtn:active{ transform:translateY(1px); box-shadow:0 4px 12px rgba(0,0,0,.4); }
+.ctrlhint{ margin-top:2px; font-family:var(--f-ui); font-size:11.5px; font-weight:500; color:#9C8A72; line-height:1.5; }
+#start .sfoot{ font-family:var(--f-ui); font-size:11px; font-weight:500; color:#7E6E5A; line-height:1.5; }
+#startTools{ top:calc(10px + var(--safe-t)); right:12px; gap:8px; }
+.toolBtn, #startTools #startLang{
+  width:40px; height:40px; padding:0; border-radius:12px;
+  background:rgba(20,14,9,.72); border:1px solid rgba(235,201,133,.22); color:#E7CF9E;
+  font-family:var(--f-num); font-weight:600; font-size:14px; letter-spacing:.04em;
+  box-shadow:none;
+}
+.toolBtn svg, #startTools #startLang svg{ width:19px; height:19px; }
+.toolBtn.off{ color:#E2604A; border-color:rgba(226,96,74,.45); }
+.toolBtn:active{ transform:translateY(1px); }
+
+/* ---------- 사운드 설정 모달 ---------- */
+#settings{ background:rgba(8,5,3,.78); padding:14px; }
+#settings .setPanel{
+  width:min(380px,100%); border-radius:22px; padding:18px 18px calc(16px + var(--safe-b));
+  background:linear-gradient(180deg,#231A12 0%,#15100B 100%);
+  border:1px solid var(--v35-line-2);
+  box-shadow:0 24px 60px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,240,210,.07);
+}
+#settings .setHead{ padding-bottom:12px; margin-bottom:6px; border-bottom:1px solid rgba(235,201,133,.14); }
+#settings .setHead b{ font-family:var(--f-ui); font-weight:700; font-size:19px; letter-spacing:-.01em; color:#F4E6CD; text-shadow:none; }
+#settings .setHead .sub{ font-family:var(--f-num); font-weight:600; font-size:11px; letter-spacing:.22em; color:#A8936E; margin-top:2px; }
+#setClose{
+  width:36px; height:36px; border-radius:10px; border:1px solid rgba(235,201,133,.22);
+  background:rgba(255,238,205,.05); color:#E7CF9E; font-size:15px; font-weight:700; box-shadow:none;
+}
+#setClose:active{ transform:translateY(1px); box-shadow:none; }
+.setRow{ padding:12px 2px; border-bottom:1px solid rgba(235,201,133,.09); }
+.setTop{ gap:10px; }
+.setTop .ico{ width:24px; height:24px; font-size:16px; color:#E3C080; }
+.setTop .lbl{ font-family:var(--f-ui); font-weight:600; font-size:14.5px; color:#F1E4CD; line-height:1.25; }
+.setTop .lbl small{ font-weight:500; font-size:11px; color:#9E8C72; margin-top:2px; letter-spacing:0; }
+.sw{ border:1px solid rgba(235,201,133,.25); background:#2A2017; box-shadow:none; }
+.sw i{ background:linear-gradient(180deg,#F8ECD2,#E7D3AC); box-shadow:0 1px 3px rgba(0,0,0,.4); }
+.sw.on{ background:linear-gradient(180deg,#EBC985,#C79A52); border-color:#D6AE64; }
+.slideWrap{ margin-top:8px; padding-left:34px; }
+.slideWrap .pc{ font-family:var(--f-num); font-weight:700; font-size:14px; color:#E3C080; }
+input[type=range]::-webkit-slider-runnable-track{ height:6px; border-radius:99px; background:#2A2017; border:1px solid rgba(235,201,133,.16); box-shadow:none; }
+input[type=range]::-webkit-slider-thumb{ width:18px; height:18px; margin-top:-7px; border-radius:50%; background:#F2D79B; border:1px solid #B88E4B; box-shadow:0 1px 3px rgba(0,0,0,.5); }
+input[type=range]::-moz-range-track{ height:6px; border-radius:99px; background:#2A2017; border:1px solid rgba(235,201,133,.16); }
+input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%; background:#F2D79B; border:1px solid #B88E4B; }
+.langChip{
+  width:52px; height:32px; border-radius:10px; border:1px solid rgba(235,201,133,.22);
+  background:rgba(255,238,205,.05); color:#CDB68D;
+  font-family:var(--f-ui); font-weight:600; font-size:12px; letter-spacing:.02em;
+}
+.langChip.on{ background:linear-gradient(180deg,#EBC985,#C79A52); border-color:#D6AE64; color:#2A1B0A; }
+.setFoot{ margin-top:12px; font-size:11px; font-weight:500; color:#9E8C72; }
+
+/* ---------- 모바일 세로 (≤560px): HUD 3줄(골드·단계 / XP / 조작) · 유닛 카드 세로형 · 액션 2×2 ---------- */
+@media (max-width:560px){
+  .hudmain{ flex-wrap:wrap; row-gap:8px; gap:8px; }
+  .hudmain .coin{ order:1; }
+  .hudmain .era{ order:2; margin-left:auto; max-width:none; }
+  .hudmain .xpwrap{ order:3; flex:1 1 100%; width:100%; gap:10px; }
+  .hudmain .xpbar{ height:8px; }
+  #bottombar{ padding:10px 8px calc(12px + var(--safe-b)); gap:8px; }
+  #queueBar{ height:30px; gap:6px; }
+  #unitsRow{ gap:5px; }
+  .ubtn{
+    flex-direction:column; align-items:center; justify-content:center; text-align:center;
+    height:92px; padding:4px 4px 5px; gap:2px; border-radius:14px;
+  }
+  .ubtn .prev{ width:38px; height:36px; }
+  .ubtn .info{ flex:0 0 auto; width:100%; align-items:center; gap:0; }
+  .ubtn .uname{ font-size:11.5px; letter-spacing:-.02em; line-height:1.12; text-align:center; }
+  .ubtn .ucost{ font-size:22px; line-height:1.02; }
+  .ubtn.elite::before{ top:3px; right:6px; font-size:10px; }
+  .ubtn[data-q]::after{ top:3px; left:4px; }
+  #actionsRow{ grid-template-columns:repeat(2,1fr); gap:6px; }
+  .abtn{ height:58px; min-height:58px; padding:4px 8px; }
+  .abtn .atitle{ font-size:15px; }
+  .abtn .asub{ font-size:12.5px; line-height:1.16; }
+  #evolveBtn.solo .asub{ font-size:13px; }
+  #evolveBtn.atk .asub, #turretBtn .asub, #floorBtn .asub{ font-size:12px; line-height:1.18; }
+  /* 시작 화면 — 여유 있는 세로 리듬 */
+  #start .spanel{ gap:14px; }
+  #start h1 .tl2{ font-size:12.5px; letter-spacing:.32em; }
+  .diffBtn{ min-height:60px; }
+  #startBtn{ min-height:60px; }
+  .ctrlhint{ font-size:11px; }
+  #start .sfoot{ font-size:10.5px; }
+}
+
+/* ---------- 아주 좁은 폰(≤380px) ---------- */
+@media (max-width:380px){
+  #topbar{ padding-left:9px; padding-right:9px; gap:7px; }
+  .hudrow{ gap:6px; }
+  .coin{ font-size:23px; padding:4px 9px 4px 6px; }
+  .coin .coin-ic{ width:18px; height:18px; }
+  .era{ font-size:13px; padding:5px 9px 5px 17px; max-width:none; }
+  .xptext{ font-size:11.5px; }
+  .ibtn{ height:38px; }
+  .ubtn{ height:88px; }
+  .ubtn .uname{ font-size:10.5px; }
+  .ubtn .ucost{ font-size:20px; }
+  .abtn .atitle{ font-size:14px; }
+  #start h1 .tl1{ font-size:38px; }
+  .diffBtn .dn{ font-size:15px; }
+  #startBtn .sb-t{ font-size:19px; }
+}
+
+/* ---------- 태블릿 세로(561px+ · 세로 비율) ---------- */
+@media (min-width:561px) and (max-aspect-ratio: 5/4){
+  #start .spanel{ width:min(520px,100%); }
+  #start h1 .tl1{ font-size:clamp(52px,8vw,72px); }
+  #start h1 .tl2{ font-size:15px; }
+  #start .ssub{ font-size:17px; }
+  #start .sjourney{ font-size:13px; }
+  .diffBtn{ min-height:72px; }
+  .diffBtn .dn{ font-size:20px; }
+  #startBtn{ min-height:70px; }
+  #startBtn .sb-t{ font-size:24px; }
+  .ctrlhint{ font-size:13px; }
+  #start .sfoot{ font-size:12px; }
+  #topbar{ padding-left:18px; padding-right:18px; }
+  #topctl{ justify-content:flex-end; }
+  #bottombar{ padding-left:18px; padding-right:18px; padding-bottom:calc(16px + var(--safe-b)); }
+  .coin{ font-size:30px; }
+  .era{ font-size:16px; }
+  .xptext{ font-size:14px; }
+  .ibtn{ flex:0 0 52px; height:48px; max-width:52px; }
+  .ubtn{ height:88px; }
+  .ubtn .prev{ width:50px; height:66px; }
+  .ubtn .uname{ font-size:16px; }
+  .ubtn .ucost{ font-size:30px; }
+  .abtn{ height:68px; min-height:68px; }
+  .abtn .atitle{ font-size:16px; }
+  .abtn .asub{ font-size:14px; }
+}
+
+/* ---------- 가로 화면 (PC 1024×600 · 가로 폰): 상·하단 오버레이 ---------- */
+@media (min-aspect-ratio: 5/4){
+  #topbar{
+    flex-direction:row; align-items:center; gap:16px;
+    padding:calc(10px + var(--safe-t)) 20px 16px;
+    background:linear-gradient(180deg, rgba(14,10,7,.94) 0%, rgba(14,10,7,.6) 58%, rgba(14,10,7,0) 100%);
+    border-bottom:0; box-shadow:none;
+  }
+  .hudmain{ flex:none; gap:12px; }
+  .hudctl{ margin-left:auto; flex:none; gap:10px; }
+  #topctl{ flex:none; gap:8px; }
+  .coin{ min-width:0; font-size:29px; padding:4px 14px 4px 9px; gap:7px; }
+  .coin .coin-ic{ width:23px; height:23px; }
+  .xpwrap{ min-width:150px; gap:10px; }
+  .xpbar{ height:8px; }
+  .xptext{ font-size:13.5px; }
+  .era{ max-width:none; font-size:15px; padding:7px 14px 7px 22px; }
+  .era::before{ left:10px; width:7px; height:7px; margin-top:-3.5px; }
+  .diffbadge{ font-size:13px; }
+  .ibtn{ flex:none; width:44px; height:44px; max-width:none; border-radius:12px; }
+  .ibtn svg{ width:20px; height:20px; }
+  .ibtn .lbl{ font-size:16px; }
+
+  #bottombar{
+    flex-direction:row; align-items:flex-end; justify-content:center; gap:10px;
+    padding:30px 14px calc(12px + var(--safe-b));
+    background:linear-gradient(0deg, rgba(12,9,6,.97) 0%, rgba(12,9,6,.78) 58%, rgba(12,9,6,0) 100%);
+    border-top:0; box-shadow:none;
+  }
+  #unitsRow{ flex:1.18 1 0; max-width:860px; gap:8px; }
+  #actionsRow{ flex:1 1 0; max-width:700px; gap:8px; }
+  .ubtn{ height:74px; padding:6px 6px 6px 5px; gap:6px; border-radius:14px; }
+  .ubtn .prev{ width:38px; height:58px; }
+  .ubtn .uname{ font-size:13.5px; line-height:1.13; }
+  html[lang=en] .ubtn .uname{ font-size:12px; letter-spacing:-.02em; }
+  .ubtn .ucost{ font-size:26px; }
+  .abtn{ height:74px; min-height:74px; padding:4px 6px; border-radius:14px; }
+  .abtn .atitle{ font-size:14.5px; }
+  html[lang=en] #evolveBtn .atitle{ font-size:13.5px; letter-spacing:-.02em; }
+  .abtn .asub{ font-size:12.5px; }
+  #evolveBtn.solo .asub{ font-size:12.5px; }
+  #evolveBtn.atk .atitle{ font-size:13.5px; }
+  #evolveBtn.atk .asub, #turretBtn .asub, #floorBtn .asub{ font-size:12px; line-height:1.18; }
+  #queueBar{
+    position:absolute; left:50%; bottom:calc(100% - 14px); transform:translateX(-50%);
+    height:auto; padding:5px 10px; gap:6px;
+    background:rgba(14,10,7,.72); border:1px solid rgba(235,201,133,.16); border-radius:12px;
+    box-shadow:none;
+  }
+  .qslot{ width:28px; height:28px; }
+
+  /* 시작 화면 가로 */
+  #start{ padding:16px 24px; }
+  #start .spanel{ width:min(680px,94%); gap:12px; }
+  #start .sseal{ display:none; }
+  #start h1 .tl1{ font-size:clamp(48px,7vw,78px); letter-spacing:.04em; }
+  #start h1 .tl2{ margin-top:10px; font-size:13px; letter-spacing:.42em; }
+  #start .ssub{ font-size:15px; }
+  #start .sjourney{ font-size:12px; letter-spacing:0; }
+  .diffList{ gap:12px; }
+  .diffBtn{ min-height:64px; padding:12px 8px; }
+  .diffBtn .dn{ font-size:18px; }
+  .diffBtn .den{ font-size:11px; }
+  #startBtn{ min-height:60px; max-width:440px; margin-top:2px; }
+  #startBtn .sb-t{ font-size:22px; }
+  .ctrlhint{ font-size:12px; }
+  #start .sfoot{ font-size:11.5px; }
+
+  /* 결과 패널 가로 */
+  #overlay{ padding:64px 16px 96px; }
+  #overlay .panel{ width:min(440px,92%); padding:18px 20px 16px; }
+  #ovIcon{ font-size:34px; }
+  #ovTitle{ font-size:27px; margin:4px 0; }
+  #ovDesc{ font-size:13.5px; margin-bottom:10px; }
+  #ovStats{ margin-bottom:10px; }
+  #ovStats b{ font-size:20px; }
+  #againBtn{ height:46px; font-size:17px; }
+  .ovDiffRow{ margin-top:10px; }
+  .ovDiffBtn{ height:36px; }
+  #settings{ padding:14px; }
+}
+
+/* ---------- 낮은 가로 화면 (가로 폰 · 작은 창, 높이 ≤540) ---------- */
+@media (min-aspect-ratio: 5/4) and (max-height:540px){
+  #topbar{ padding:calc(6px + var(--safe-t)) 14px 10px; gap:10px; }
+  .hudmain{ gap:10px; }
+  .hudctl{ gap:8px; }
+  #topctl{ gap:6px; }
+  .coin{ font-size:22px; padding:3px 10px 3px 7px; }
+  .coin .coin-ic{ width:18px; height:18px; }
+  .xpwrap{ min-width:100px; gap:8px; }
+  .xpbar{ height:6px; }
+  .xptext{ font-size:11.5px; }
+  .era{ font-size:13px; padding:5px 10px 5px 18px; }
+  .era::before{ left:8px; width:6px; height:6px; margin-top:-3px; }
+  .diffbadge{ font-size:12px; }
+  .ibtn{ width:36px; height:36px; border-radius:10px; }
+  .ibtn svg{ width:17px; height:17px; }
+  #bottombar{ padding:22px 12px calc(8px + var(--safe-b)); gap:8px; }
+  #unitsRow{ gap:6px; }
+  #actionsRow{ gap:6px; }
+  .ubtn{ height:58px; border-radius:12px; padding:4px 5px 4px 4px; gap:5px; }
+  .ubtn .prev{ width:28px; height:46px; }
+  .ubtn .uname{ font-size:11.5px; }
+  html[lang=en] .ubtn .uname{ font-size:10px; letter-spacing:-.02em; line-height:1.12; }
+  .ubtn .ucost{ font-size:20px; }
+  .abtn{ height:58px; min-height:58px; padding:3px 5px; }
+  .abtn .atitle{ font-size:12px; }
+  html[lang=en] .abtn .atitle{ font-size:11px; letter-spacing:-.03em; }
+  html[lang=en] #evolveBtn.solo .atitle{ font-size:10px; }
+  .abtn .asub{ font-size:11px; }
+  #evolveBtn.solo .asub{ font-size:11px; }
+  #evolveBtn.atk .atitle{ font-size:12px; }
+  #evolveBtn.atk .asub, #turretBtn .asub, #floorBtn .asub{ font-size:10.5px; line-height:1.14; }
+  #queueBar{ bottom:calc(100% - 10px); padding:4px 8px; gap:4px; }
+  .qslot{ width:24px; height:24px; }
+  #start{ padding:10px 16px; }
+  #start .spanel{ width:min(700px,95%); gap:8px; }
+  #start h1 .tl1{ font-size:clamp(34px,4.8vw,46px); }
+  #start h1 .tl2{ font-size:11px; margin-top:5px; }
+  #start .ssub{ font-size:13px; }
+  #start .sjourney{ display:none; }
+  .diffBtn{ min-height:50px; padding:7px 6px; }
+  .diffBtn .dn{ font-size:14px; }
+  #startBtn{ min-height:48px; }
+  #startBtn .sb-t{ font-size:18px; }
+  .ctrlhint{ font-size:10.5px; }
+  #start .sfoot{ font-size:10px; }
+  #startTools{ top:calc(8px + var(--safe-t)); right:12px; gap:6px; }
+  .toolBtn, #startTools #startLang{ width:34px; height:34px; border-radius:10px; font-size:12px; }
+  .toolBtn svg, #startTools #startLang svg{ width:16px; height:16px; }
+  #overlay{ padding:44px 12px 70px; }
+  #overlay .panel{ width:min(400px,90%); padding:12px 14px; }
+  #ovIcon{ font-size:24px; }
+  #ovTitle{ font-size:22px; margin:2px 0; }
+  #ovDesc{ font-size:12px; margin-bottom:6px; }
+  #ovStats{ margin-bottom:6px; }
+  #ovStats b{ font-size:18px; }
+  #againBtn{ height:40px; font-size:15px; }
+  .ovDiffRow{ margin-top:6px; }
+  .ovDiffBtn{ height:32px; font-size:12px; }
+  #settings{ padding:8px; }
+  #settings .setPanel{ padding:10px 14px; }
+  #settings .setHead{ padding-bottom:6px; margin-bottom:4px; }
+  #settings .setHead b{ font-size:17px; }
+  #settings .setHead .sub{ display:none; }
+  .setRow{ padding:7px 2px; }
+  .setTop .lbl{ font-size:13px; }
+  .setTop .lbl small{ display:none; }
+  .setTop .ico{ width:18px; height:18px; font-size:13px; }
+  .sw{ width:44px; height:25px; }
+  .sw i{ width:17px; height:17px; }
+  .sw.on i{ transform:translateX(19px); }
+  .slideWrap{ margin-top:4px; }
+  .langChip{ height:26px; }
+  #setFoot{ display:none; }
+  #setClose{ width:28px; height:28px; }
+}
+
+/* ---------- 큰 데스크톱 (1500px+) ---------- */
+@media (min-aspect-ratio: 5/4) and (min-width:1500px){
+  #topbar{ padding:calc(12px + var(--safe-t)) 28px 20px; gap:20px; }
+  .hudmain{ gap:16px; }
+  .hudctl{ gap:14px; }
+  #topctl{ gap:10px; }
+  .coin{ font-size:34px; padding:5px 18px 5px 12px; }
+  .coin .coin-ic{ width:27px; height:27px; }
+  .xpwrap{ min-width:220px; }
+  .xpbar{ height:10px; }
+  .xptext{ font-size:16px; }
+  .era{ font-size:17px; padding:8px 16px 8px 26px; }
+  .diffbadge{ font-size:15px; }
+  .ibtn{ width:50px; height:50px; }
+  .ibtn svg{ width:23px; height:23px; }
+  #bottombar{ padding:36px 28px calc(16px + var(--safe-b)); gap:16px; }
+  #unitsRow{ max-width:980px; gap:12px; }
+  #actionsRow{ max-width:800px; gap:12px; }
+  .ubtn{ height:88px; padding:8px 10px; gap:10px; border-radius:16px; }
+  .ubtn .prev{ width:52px; height:70px; }
+  .ubtn .uname{ font-size:16px; }
+  .ubtn .ucost{ font-size:32px; }
+  .abtn{ height:88px; min-height:88px; border-radius:16px; }
+  .abtn .atitle{ font-size:17px; }
+  .abtn .asub{ font-size:15px; }
+  #evolveBtn.solo .asub{ font-size:15px; }
+  #evolveBtn.atk .atitle{ font-size:16px; }
+  #evolveBtn.atk .asub, #turretBtn .asub, #floorBtn .asub{ font-size:14px; }
+  #queueBar{ padding:6px 12px; gap:8px; }
+  .qslot{ width:32px; height:32px; }
+  #start .spanel{ width:min(860px,92%); gap:14px; }
+  #start h1 .tl1{ font-size:78px; }
+  #start h1 .tl2{ font-size:15px; }
+  #start .ssub{ font-size:17px; }
+  #start .sjourney{ font-size:13px; }
+  .diffBtn{ min-height:72px; }
+  .diffBtn .dn{ font-size:21px; }
+  #startBtn{ min-height:68px; max-width:520px; }
+  #startBtn .sb-t{ font-size:25px; }
+  .ctrlhint{ font-size:14px; }
+  #start .sfoot{ font-size:13px; }
+  .toolBtn, #startTools #startLang{ width:46px; height:46px; }
+  #overlay .panel{ width:min(560px,92%); padding:24px 28px 22px; }
+  #ovTitle{ font-size:36px; }
+  #ovDesc{ font-size:16px; }
+  #ovStats b{ font-size:26px; }
+  #againBtn{ height:54px; font-size:21px; }
+  .ovDiffBtn{ height:44px; font-size:16px; }
+}
+</style>
 </head>
 <body>
 <div id="app">
@@ -1253,8 +1928,8 @@ input[type=range]::-moz-range-thumb{ width:18px; height:18px; border-radius:50%;
     <div id="actionsRow">
       <button class="abtn" id="evolveBtn"><i class="fill"></i><span class="atitle">Chapter Up</span><span class="asub">XP 0/55 · $0/36</span></button>
       <button class="abtn" id="ultBtn"><i class="fill"></i><span class="atitle">Ultimate</span><span class="asub">0%</span></button>
-      <button class="abtn" id="floorBtn"><i class="fill"></i><span class="atitle">🏗 Build 1F</span><span class="asub">$9</span></button>
-      <button class="abtn" id="turretBtn"><i class="fill"></i><span class="atitle">🔫 Turret Up</span><span class="asub">Lv.0→8</span></button>
+      <button class="abtn" id="floorBtn"><i class="fill"></i><span class="atitle">Build 1F</span><span class="asub">$9</span></button>
+      <button class="abtn" id="turretBtn"><i class="fill"></i><span class="atitle">Turret Up</span><span class="asub">Lv.0→8</span></button>
     </div>
   </footer>
   <div id="settings" class="hidden" role="dialog" aria-modal="true" aria-label="Sound settings">
@@ -2268,7 +2943,7 @@ function ensureBgmEl(name) {
   a.loop = true;
   a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', '');
   a.setAttribute('data-aud', name);
-  a.src = AU.dir + name + '.mp3?v=34';   // v34: 캐시 버스터
+  a.src = AU.dir + name + '.mp3?v=35';   // v34: 캐시 버스터
   a.addEventListener('error', function () {
     AU.dead[name] = 1;
     if (AU.errors.indexOf(name) < 0) AU.errors.push(name);
@@ -7445,7 +8120,7 @@ function textSprite(str, size, weight, color) {
   try {
     if (!_txtCtx) _txtCtx = document.createElement('canvas').getContext('2d');
     if (!_txtCtx) return null;
-    const font = weight + ' ' + size + 'px Pretendard, sans-serif';
+    const font = weight + ' ' + size + 'px "Barlow Condensed", Pretendard, "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif';
     _txtCtx.font = font;
     const w = Math.ceil(_txtCtx.measureText(str).width) + 3;
     const h = Math.ceil(size * 1.5);
@@ -7465,18 +8140,19 @@ function textSprite(str, size, weight, color) {
 }
 let _hudKey = '', _hudL = '', _hudR = '', _hudC = '';
 function drawHUD(c) {
-  const pad = IS_LAND ? 14 : 8;
-  const bw = IS_LAND ? Math.max(140, Math.min(300, cssW * 0.24)) : Math.max(96, Math.min(190, cssW * 0.35));
-  const bh = IS_LAND ? 13 : 11, y = 7 + HUD_TOP;
+  /* v35: 기지 체력 바·숫자를 더 큼지막하고 선명하게 (Barlow Condensed 숫자 + Pretendard 한글) */
+  const pad = IS_LAND ? 20 : 10;
+  const bw = IS_LAND ? Math.max(180, Math.min(340, cssW * 0.27)) : Math.max(120, Math.min(200, cssW * 0.38));
+  const bh = IS_LAND ? 16 : 14, y = (IS_LAND ? 8 : 7) + HUD_TOP;
   /* v6: 모바일은 글자에 외곽선(strokeText)을 두 번 그리지 않는다 — 얇은 판 위에 fillText 만 */
   const mob = IS_MOBILE;
   if (mob) {
-    c.fillStyle = 'rgba(8,12,22,0.42)';
-    c.fillRect(0, y - 5, cssW, bh + 20);
+    c.fillStyle = 'rgba(10,7,4,0.5)';
+    c.fillRect(0, y - 7, cssW, bh + 46);
   }
   drawBar(c, pad, y, bw, bh, G.p.hp / G.p.maxHp, '#34d399', '#0b3b2c', 5 + G.p.era);
   drawBar(c, cssW - pad - bw, y, bw, bh, G.e.hp / G.e.maxHp, '#f87171', '#4a1616', 5 + G.e.era);
-  setFont(c, (IS_LAND ? '700 ' + Math.round(Math.max(12, Math.min(16, cssW * 0.0115))) : '600 10') + 'px Pretendard, sans-serif'); c.textBaseline = 'top';
+  setFont(c, (IS_LAND ? '700 ' + Math.round(Math.max(15, Math.min(18, cssW * 0.0138))) : '700 13') + 'px "Barlow Condensed", Pretendard, "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif'); c.textBaseline = 'top';
   c.fillStyle = 'rgba(240,246,255,0.97)';
   /* v14: 체력 숫자 문자열은 값이 바뀔 때만 만든다 (매 프레임 fmtNum·문자열 연결 제거) */
   const hk = (G.p.hp | 0) + '|' + G.p.maxHp + '|' + (G.e.hp | 0) + '|' + G.e.maxHp + '|' + G.e.era + '|' + (mob ? 1 : 0) + '|' + LANG;
@@ -7487,40 +8163,44 @@ function drawHUD(c) {
     _hudC = mob ? eraFull(G.e.era) : L('Enemy: ', '적 : ') + eraFull(G.e.era);
   }
   const ltxt = _hudL, rtxt = _hudR, ctxt = _hudC;
+  const lx = pad + 3, rx = cssW - pad - 3, ty = y + bh + 5;
   if (!mob) {
-    c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = 'rgba(10,16,30,0.72)';
+    c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = 'rgba(8,10,16,0.86)';
     c.textAlign = 'left';
-    c.strokeText(ltxt, pad + 2, y + bh + 4);
+    c.strokeText(ltxt, lx, ty);
     c.textAlign = 'right';
-    c.strokeText(rtxt, cssW - pad - 2, y + bh + 4);
+    c.strokeText(rtxt, rx, ty);
     c.textAlign = 'center';
-    c.strokeStyle = 'rgba(10,16,30,0.72)'; c.fillStyle = 'rgba(255,236,214,0.95)';
-    c.strokeText(ctxt, cssW / 2, y + bh + 4);
+    c.strokeStyle = 'rgba(8,10,16,0.86)'; c.fillStyle = 'rgba(255,236,214,0.96)';
+    c.strokeText(ctxt, cssW / 2, ty);
+  } else {
+    c.shadowColor = 'rgba(0,0,0,0.9)'; c.shadowBlur = 5; c.shadowOffsetY = 1;
   }
   c.textAlign = 'left';
-  c.fillText(ltxt, pad + 2, y + bh + 4);
+  c.fillText(ltxt, lx, ty);
   c.textAlign = 'right';
-  c.fillText(rtxt, cssW - pad - 2, y + bh + 4);
+  c.fillText(rtxt, rx, ty);
   c.textAlign = 'center';
-  c.fillStyle = 'rgba(255,236,214,0.95)';
-  const eraSpr = mob ? textSprite(ctxt, 10, '600', 'rgba(255,236,214,0.95)') : null;
-  if (eraSpr) c.drawImage(eraSpr.c, Math.round((cssW - eraSpr.w) / 2), Math.round(y + bh + 4 - (eraSpr.h - 10) / 2 - 1), eraSpr.w, eraSpr.h);
-  else c.fillText(ctxt, cssW / 2, y + bh + 4);
+  c.fillStyle = 'rgba(255,236,214,0.96)';
+  const eraSpr = mob ? textSprite(ctxt, 13, '700', 'rgba(255,236,214,0.96)') : null;
+  if (eraSpr) c.drawImage(eraSpr.c, Math.round((cssW - eraSpr.w) / 2), Math.round(ty - eraSpr.h / 2 + 0.5), eraSpr.w, eraSpr.h);
+  else c.fillText(ctxt, cssW / 2, ty);
+  if (mob) { c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0; }
   /* v22: 적 웨이브 상태 — 출격 중이면 '적 웨이브 N기', 휴지기면 '다음 웨이브 X.X초' (오른쪽 기지 바 아래) */
   if (G.e && G.e.wvPhase) {
     let wvTxt;
     if (G.e.wvPhase === 'march') wvTxt = L('Enemy wave  ', '적 웨이브  ') + Math.max(0, G.e.wvLeft) + L('', '기');
     else wvTxt = L('Next wave  ', '다음 웨이브  ') + Math.max(0, G.e.wvT).toFixed(1) + L('s', '초');
-    const wy = y + bh + (mob ? 17 : 23);
+    const wy = y + bh + (mob ? 21 : 26);
     const wcol = G.e.wvPhase === 'march' ? 'rgba(255,178,160,0.98)' : 'rgba(255,224,150,0.95)';
     if (mob) {
-      const ws = textSprite(wvTxt, 10, '600', wcol);
-      if (ws) c.drawImage(ws.c, Math.round(cssW - pad - ws.w + 2), Math.round(wy - 5), ws.w, ws.h);
+      const ws = textSprite(wvTxt, 12.5, '700', wcol);
+      if (ws) c.drawImage(ws.c, Math.round(cssW - pad - ws.w + 3), Math.round(wy - 4), ws.w, ws.h);
     } else {
       c.textAlign = 'right'; c.textBaseline = 'top';
-      c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = 'rgba(10,16,30,0.72)';
-      c.strokeText(wvTxt, cssW - pad - 2, wy);
-      c.fillStyle = wcol; c.fillText(wvTxt, cssW - pad - 2, wy);
+      c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = 'rgba(8,10,16,0.86)';
+      c.strokeText(wvTxt, cssW - pad - 3, wy);
+      c.fillStyle = wcol; c.fillText(wvTxt, cssW - pad - 3, wy);
     }
   }
 }
@@ -7553,14 +8233,15 @@ function drawBanner(c) {
   if (!b) return;
   const k = b.t / b.dur;
   const a = k < 0.12 ? k / 0.12 : (k > 0.78 ? (1 - k) / 0.22 : 1);
-  const yy = cssH * 0.22 + (IS_LAND ? 18 : 0);
+  const yy = IS_LAND ? (cssH < 480 ? cssH * 0.32 + 10 : cssH * 0.25 + 18) : cssH * 0.22;   // v35: HUD(기지 체력·웨이브)와 겹치지 않게
   const maxW = Math.max(120, cssW - (IS_LAND ? 48 : 22));
   c.save();
   c.globalAlpha = Math.max(0, Math.min(1, a));
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-  const tSize = IS_LAND ? Math.min(48, Math.max(24, cssW * 0.042)) : Math.min(30, Math.max(20, cssW * 0.06));
-  setFont(c, '400 ' + tSize + 'px Jua, Pretendard, sans-serif');
-  c.lineWidth = 6; c.strokeStyle = 'rgba(10,14,25,0.88)';
+  const tSize = IS_LAND ? Math.min(54, Math.max(26, cssW * 0.046)) : Math.min(32, Math.max(21, cssW * 0.062));
+  setFont(c, '800 ' + tSize + 'px Pretendard, "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif');
+  c.shadowColor = 'rgba(0,0,0,0.55)'; c.shadowBlur = 12; c.shadowOffsetY = 3;
+  c.lineWidth = IS_LAND ? 5 : 4; c.strokeStyle = 'rgba(10,14,25,0.82)';
   const tLines = wrapCanvasText(c, b.title, maxW);
   let ty2 = yy - (tLines.length - 1) * tSize * 0.55;
   for (let i = 0; i < tLines.length; i++) {
@@ -7569,9 +8250,9 @@ function drawBanner(c) {
     ty2 += tSize * 1.1;
   }
   if (b.sub) {
-    const sSize = IS_LAND ? Math.min(22, Math.max(13, cssW * 0.0205)) : Math.min(15, Math.max(11, cssW * 0.032));
-    setFont(c, '600 ' + sSize + 'px Pretendard, sans-serif');
-    c.lineWidth = 4; c.strokeStyle = 'rgba(10,14,25,0.88)';
+    const sSize = IS_LAND ? Math.min(23, Math.max(14, cssW * 0.021)) : Math.min(16, Math.max(12, cssW * 0.034));
+    setFont(c, '600 ' + sSize + 'px Pretendard, "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif');
+    c.lineWidth = 3; c.strokeStyle = 'rgba(10,14,25,0.82)';
     const sLines = wrapCanvasText(c, b.sub, maxW);
     let sy = yy + (IS_LAND ? Math.round(cssH * 0.065) : 28) + (tLines.length - 1) * tSize * 0.55;
     for (let i = 0; i < sLines.length; i++) {
@@ -7613,7 +8294,7 @@ function drawWarnOverlay(c, t) {
   c.globalAlpha = 0.6 + 0.4 * fl;
   c.textAlign = 'center'; c.textBaseline = 'middle';
   const yy = cssH * 0.42;
-  c.font = '400 ' + (IS_LAND ? Math.min(62, Math.max(28, cssW * 0.052)) : Math.min(34, Math.max(24, cssW * 0.075))) + 'px Jua, Pretendard, sans-serif';
+  c.font = '800 ' + (IS_LAND ? Math.min(62, Math.max(28, cssW * 0.052)) : Math.min(34, Math.max(24, cssW * 0.075))) + 'px Pretendard, "Apple SD Gothic Neo", sans-serif';
   c.lineWidth = 7; c.strokeStyle = 'rgba(30,6,0,0.92)'; c.lineJoin = 'round';
   const msg = L('⚠ NUCLEAR LAUNCH ⚠', '⚠ 핵 발사 경고 ⚠');
   c.strokeText(msg, cssW / 2, yy);
@@ -7629,10 +8310,10 @@ function drawWarnOverlay(c, t) {
 function drawPausedOverlay(c) {
   c.fillStyle = 'rgba(62,39,22,0.42)'; c.fillRect(0, 0, cssW, cssH);
   c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-  c.font = '700 ' + (IS_LAND ? Math.min(58, Math.max(32, cssW * 0.042)) : 32) + 'px Hahmlet, Jua, serif'; c.lineWidth = 6; c.strokeStyle = 'rgba(42,24,13,0.92)';
+  c.font = '800 ' + (IS_LAND ? Math.min(58, Math.max(32, cssW * 0.042)) : 32) + 'px Pretendard, "Apple SD Gothic Neo", sans-serif'; c.lineWidth = 5; c.strokeStyle = 'rgba(42,24,13,0.92)';
   c.strokeText(L('PAUSED', '일시정지'), cssW / 2, cssH / 2 - 10);
   c.fillStyle = '#FFF3D6'; c.fillText(L('PAUSED', '일시정지'), cssW / 2, cssH / 2 - 10);
-  c.font = '700 ' + (IS_LAND ? Math.round(Math.max(14, Math.min(22, cssW * 0.014))) : 13) + 'px Hahmlet, Pretendard, serif'; c.lineWidth = 4; c.strokeStyle = 'rgba(42,24,13,0.92)';
+  c.font = '600 ' + (IS_LAND ? Math.round(Math.max(15, Math.min(22, cssW * 0.015))) : 14) + 'px Pretendard, "Apple SD Gothic Neo", sans-serif'; c.lineWidth = 3; c.strokeStyle = 'rgba(42,24,13,0.92)';
   const psub = L('Tap the screen or press ▶ to resume', '화면을 탭하거나 ▶ 를 누르면 계속');
   const psy = cssH / 2 + (IS_LAND ? Math.round(cssH * 0.075) : 20);
   c.strokeText(psub, cssW / 2, psy);
@@ -8083,7 +8764,7 @@ function loadPngSprites() {
   for (let i = 0; i < PNG_N; i++) {
     (function (idx) {
       const inl = PNG_INLINE[PNG_SPR.files[idx]];
-      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=34');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
+      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=35');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
       let tries = 0;
       const grab = function () {
         try {
@@ -8118,7 +8799,7 @@ const RUSH_SPR = { stroller: null, moto: null };
         const im = new Image();
         im.onload = function () { RUSH_SPR[kind] = im; };
         im.onerror = function () { RUSH_SPR[kind] = null; };
-        im.src = 'sprites/v23/' + file + '.png?v=34';
+        im.src = 'sprites/v23/' + file + '.png?v=35';
       } catch (e) { RUSH_SPR[kind] = null; }
     })(list[i][0], list[i][1]);
   }
@@ -8776,10 +9457,10 @@ function syncUI() {
     const w = maxed ? '100%' : (Math.min(1, G.p.money / cost) * 100).toFixed(1) + '%';
     if (lastUI.evW !== w) { lastUI.evW = w; UI.evFill.style.width = w; }
     if (maxed) {
-      setText(UI.evTitle, L('⚡ FINALE Lv.10 MAX', '⚡ 종결 Lv.10 MAX'));
+      setText(UI.evTitle, L('FINALE Lv.10 MAX', '종결 Lv.10 MAX'));
       setText(UI.evSub, L('DMG ×15.0 · SPD ×2.4\nwhole-field · DEF 45%', '공격 ×15.0 · 공속 ×2.4\n전장 사거리 · 방45%'));
     } else {
-      setText(UI.evTitle, L('⚡ ATK Lv.' + lv + '/' + ATK_MAX, '⚡ 강화 Lv.' + lv + '/' + ATK_MAX));
+      setText(UI.evTitle, L('ATK Lv.' + lv + '/' + ATK_MAX, '강화 Lv.' + lv + '/' + ATK_MAX));
       const cur = lv > 0 ? lv : 0;
       const ix = cur ? cur - 1 : 0;
       const dn = Math.round((ATK_BOOST.dmg[ix] - 1) * 100);
@@ -8805,7 +9486,7 @@ function syncUI() {
        v26: 아래 '→ 다음 단계' 줄 제거 — 제목(인생 도약) + 핵심 수치 한 줄만 */
     const xpTxt = 'XP ' + Math.floor(G.p.xp) + '/' + need;                          // v25: 초과 경험치 그대로 표시
     const goldTxt = '$' + Math.floor(Math.min(G.p.money, cost)) + '/' + cost;
-    setText(UI.evSub, xpTxt + ' · ' + goldTxt);
+    setText(UI.evSub, xpTxt + '\n' + goldTxt);   // v35: 두 줄 깔끔하게 (XP / 골드)
     fitEvolveSub();
   }
   // 궁극기 버튼
@@ -8824,7 +9505,7 @@ function syncUI() {
     if (nf >= TURRET_FLOORS) {
       setCls(UI.floorBtn, 'maxed', true); setCls(UI.floorBtn, 'cant', false); setCls(UI.floorBtn, 'build', false);
       if (lastUI.flW !== '100%') { lastUI.flW = '100%'; UI.flFill.style.width = '100%'; }
-      setText(UI.flTitle, L('🏗 4F MAX', '🏗 4층 완성'));
+      setText(UI.flTitle, L('4F MAX', '4층 완성'));
       setText(UI.flSub, L('Max floors', '최대 층수'));
     } else {
       const fc = floorCost(nf);
@@ -8833,8 +9514,8 @@ function syncUI() {
       setCls(UI.floorBtn, 'build', G.p.money >= fc && state === 'playing');
       const fw = (Math.min(1, G.p.money / Math.max(1, fc)) * 100).toFixed(0) + '%';
       if (lastUI.flW !== fw) { lastUI.flW = fw; UI.flFill.style.width = fw; }
-      setText(UI.flTitle, L('🏗 Build ' + (nf + 1) + 'F', '🏗 ' + (nf + 1) + '층 건설'));
-      setText(UI.flSub, '$' + commaNum(fc) + '\n' + L('Empty site', '빈 부지 추가'));
+      setText(UI.flTitle, L('Build ' + (nf + 1) + 'F', (nf + 1) + '층 건설'));
+      setText(UI.flSub, '$' + commaNum(fc));
     }
   }
   // v24: 무기 강화 버튼(갈색) — 선택한 층의 무기를 Lv.1 → Lv.8 로 올린다. 층 건설(초록)과 역할·색 분리
@@ -8843,12 +9524,12 @@ function syncUI() {
     if (nf <= 0) {
       setCls(UI.turretBtn, 'maxed', false); setCls(UI.turretBtn, 'cant', true); setCls(UI.turretBtn, 'build', false);
       if (lastUI.turW !== '0%') { lastUI.turW = '0%'; UI.turFill.style.width = '0%'; }
-      setText(UI.turTitle, L('🔫 Turret Up', '🔫 터렛 강화'));
+      setText(UI.turTitle, L('Turret Up', '터렛 강화'));
       setText(UI.turSub, L('Build a site first', '부지를 먼저 건설'));
     } else if (lv >= TURRET_MAX) {
       setCls(UI.turretBtn, 'maxed', true); setCls(UI.turretBtn, 'cant', false); setCls(UI.turretBtn, 'build', false);
       if (lastUI.turW !== '100%') { lastUI.turW = '100%'; UI.turFill.style.width = '100%'; }
-      setText(UI.turTitle, L('🔫 Turret Up', '🔫 터렛 강화'));
+      setText(UI.turTitle, L('Turret Up', '터렛 강화'));
       setText(UI.turSub, L((tSel + 1) + 'F Lv.8 MAX', (tSel + 1) + '층 Lv.8 MAX'));
     } else {
       const cost = weaponCost(lv);
@@ -8858,7 +9539,7 @@ function syncUI() {
       setCls(UI.turretBtn, 'build', lv <= 0 && canBuy);   // v26: 빈 부지에 터렛을 살 수 있으면 버튼을 밝힌다
       const tw = (Math.min(1, G.p.money / Math.max(1, cost)) * 100).toFixed(0) + '%';
       if (lastUI.turW !== tw) { lastUI.turW = tw; UI.turFill.style.width = tw; }
-      setText(UI.turTitle, L('🔫 Turret Up', '🔫 터렛 강화'));
+      setText(UI.turTitle, L('Turret Up', '터렛 강화'));
       if (lv <= 0) {
         /* v26: 빈 부지(Lv.0) → Lv.1 터렛 구입 */
         setText(UI.turSub, L((tSel + 1) + 'F Buy turret', (tSel + 1) + '층 터렛 구입') + '\n$' + commaNum(cost));
