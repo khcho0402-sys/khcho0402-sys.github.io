@@ -1,5 +1,19 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v32 (2026-12-18)
+<!-- Korean YACHA: Life War · v33 (2026-12-18)
+     · v33 (규희님 2건 동시 요청):
+       ① 7단계 종결 강화 Lv.1~10 비용 누진 + Lv.10 보상 폭발 상향(규희님: '마지막 종결 레벨 10 달성하면 공격력이랑 엄청 높여주고, 올릴 때마다 금액을 1,000원 말고 1,000원, 2,000원, 3,000원 이런 식으로 좀 골드 많이 쓰게'):
+          · 비용 costs [1000,2000,3000,4000,5000,6000,7000,8000,9000,10000] — 매 레벨 +$1,000 누진, 총 $55,000 (기존 고정 $1,000)
+            atkCost(nextLv) 헬퍼 — 강화 버튼 표시·구매 차감·스마트 봇(3곳) 모두 일관 적용
+          · Lv.10 종결 폭발: 공격력 배율 8.20 → 15.0 (Lv.9 6.60의 2.27배) · 공격 간격 0.50 → 0.42 (공속 ×2.38)
+            · 아군 최대체력 배율 2.70 → 3.40 · 피해 감소 dr·baseDr 0.35 → 0.45 (받는 피해 -55%) · 사거리 99(전장 전체 유지)
+       ② 4~7단계 BGM을 AI(music CLI) 곡으로 새로 교체:
+          · e4 청년기(헬창 파워 펌핑): 하드 EDM·베이스 드롭·신스 브라스 · 48.00s · 0.73MB · 75 BPM
+          · e5 전성기(시네마틱 보스전): 일렉트로 록·스트링 오스티나토·일렉기타 · 49.92s · 0.76MB · 125 BPM
+          · e6 미래기(사이버펑크): 다크 신스웨이브·테크노·신스 아르페지오 · 53.76s · 0.82MB · 62.5 BPM(125 더블)
+          · e7 초월기(파이널 보스전): 에픽 오케스트라·워드리스 콰이어 패드·메탈/일렉 드럼 · 46.77s · 0.71MB · 169.3 BPM
+          · 모두 instrumental · 128kbps stereo mp3 · -16 LUFS · 비트 그리드 2비트 크로스페이드 루프
+       · BGM <audio> ?v=33 · 스프라이트 ?v=33 · data-ver="v33" · QA 훅 __lwAtkTable
+     · v32 1~7단계 세대별 맞춤 BGM 교체(규희님: '브금도 약간 세대에 맞게 바꿔줄 수 있나 메이플처럼 — 애기는 애기 전투브금, 아동기는 잼민이스러운 노래, 그다음은 복싱장 노래 등등'):
      · v32 1~7단계 세대별 맞춤 BGM 교체(규희님: '브금도 약간 세대에 맞게 바꿔줄 수 있나 메이플처럼 — 애기는 애기 전투브금, 아동기는 잼민이스러운 노래, 그다음은 복싱장 노래 등등'):
        · e1 유아기: 오르골·실로폰·토이 피아노 통통 튀는 행진곡 전투 BGM (메이플 헤네시스풍) · 53.3s
        · e2 아동기: 빠른 칩튠/일렉트로 펑크 · 장난기 가득한 신스 리드·바운스 비트(운동회/아케이드) · 48.0s
@@ -209,7 +223,7 @@
      · 시뮬: 1-D x정렬 전투 판정, 제로-GC 객체 풀, 제자리 압축
      · 물량: 진영당 30기 (양 진영 60기 교전)
      · 밸런스: 초반은 '터렛(건물) 먼저' — 터렛 광역 화력으로 버티고 진화 -->
-<html lang="en" data-wide data-ver="v32">
+<html lang="en" data-wide data-ver="v33">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -1386,17 +1400,23 @@ let START_MONEY = 24;              // v26: 1층 부지 $9 + 터렛 Lv.1 구입 $
 /* ---- v6: 7시대 '⚡ 공격력 강화' 10레벨 종결 체계 --------------------------------
    Lv.1~9 : 누를 때마다 공격력·공격속도·사거리 + 아군 방어(피해감소·최대체력)가 체감 상승
    Lv.10  : 종결(MAX) — 공속·데미지 폭발 + 사거리가 전장 전체(우리 진영에서 적 기지까지)
-   비용은 매 레벨 $1,000 고정 → 마지막 10레벨까지 반드시 도달 가능                 */
+   v33: 비용 누진 — Lv.1 $1,000 → Lv.2 $2,000 → … → Lv.10 $10,000 (매 레벨 +$1,000, 총 $55,000)
+   v33: Lv.10 종결 폭발 — 공격력 ×15.0 · 공속 ×2.38(0.42) · 아군 최대체력 ×3.40 · 피해감소 45%      */
 const ATK_MAX = 10;
 const ATK_BOOST = {
-  cost:   1000,
-  dmg:    [1.30, 1.70, 2.20, 2.80, 3.55, 4.40, 5.20, 5.90, 6.60, 8.20],   // 누적 데미지 배율
-  cd:     [0.96, 0.92, 0.88, 0.84, 0.79, 0.74, 0.70, 0.66, 0.62, 0.50],   // 공격 간격 배율(작을수록 빠름)
-  range:  [1.05, 1.10, 1.16, 1.24, 1.33, 1.44, 1.56, 1.70, 1.88, 99],     // 사거리 배율(99 = 전장 전체)
-  dr:     [0.04, 0.07, 0.10, 0.13, 0.16, 0.19, 0.22, 0.25, 0.28, 0.35],   // 아군 유닛 추가 피해 감소
-  hp:     [1.10, 1.20, 1.32, 1.45, 1.60, 1.76, 1.94, 2.14, 2.36, 2.70],   // 아군 유닛 최대체력 배율
-  baseDr: [0.04, 0.07, 0.10, 0.13, 0.16, 0.19, 0.22, 0.25, 0.28, 0.35],   // 우리 기지 받는 피해 감소
+  costs:  [1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000],  // v33: 강화 비용(다음 레벨 기준, 레벨마다 +$1,000)
+  dmg:    [1.30, 1.70, 2.20, 2.80, 3.55, 4.40, 5.20, 5.90, 6.60, 15.0],    // v33: Lv.10 종결 8.20 → 15.0 (Lv.9 6.60의 2.27배)
+  cd:     [0.96, 0.92, 0.88, 0.84, 0.79, 0.74, 0.70, 0.66, 0.62, 0.42],    // v33: Lv.10 종결 0.50 → 0.42 (공속 ×2.38)
+  range:  [1.05, 1.10, 1.16, 1.24, 1.33, 1.44, 1.56, 1.70, 1.88, 99],      // 사거리 배율(99 = 전장 전체)
+  dr:     [0.04, 0.07, 0.10, 0.13, 0.16, 0.19, 0.22, 0.25, 0.28, 0.45],    // v33: Lv.10 종결 0.35 → 0.45 (아군 피해 -55%)
+  hp:     [1.10, 1.20, 1.32, 1.45, 1.60, 1.76, 1.94, 2.14, 2.36, 3.40],    // v33: Lv.10 종결 2.70 → 3.40
+  baseDr: [0.04, 0.07, 0.10, 0.13, 0.16, 0.19, 0.22, 0.25, 0.28, 0.45],    // v33: Lv.10 종결 0.35 → 0.45
 };
+/* v33: 다음 강화(레벨 nextLv 1~10)의 비용 — 인자 없으면 현재 레벨의 다음 비용 */
+function atkCost(nextLv) {
+  const n = (nextLv === undefined ? atkLv() + 1 : nextLv) | 0;
+  return ATK_BOOST.costs[Math.max(0, Math.min(ATK_MAX - 1, n - 1))];
+}
 function atkLv() { return (G && G.p && G.p.atkLv) || 0; }
 function atkIdx(k) { return Math.max(0, Math.min(ATK_MAX - 1, ((k === undefined ? atkLv() : k) | 0) - 1)); }
 function atkMul(side) {
@@ -2228,7 +2248,7 @@ function ensureBgmEl(name) {
   a.loop = true;
   a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', '');
   a.setAttribute('data-aud', name);
-  a.src = AU.dir + name + '.mp3?v=32';   // v32: 세대별 BGM 교체 — 캐시 버스터
+  a.src = AU.dir + name + '.mp3?v=33';   // v33: 4~7단계 AI BGM 교체 — 캐시 버스터
   a.addEventListener('error', function () {
     AU.dead[name] = 1;
     if (AU.errors.indexOf(name) < 0) AU.errors.push(name);
@@ -2762,13 +2782,14 @@ function tryEvolve() {
   pngRefreshKeep(); pngEnsureEra(G.p.era);
 }
 
-/* v6: 7시대 최종 — $1,000 마다 Lv.1~10. 공격력·공속·사거리·아군 방어·기지 방어가 단계별 상승,
-   Lv.10 에서는 사거리가 전장 전체로 열려 우리 진영에서도 적 기지에 꽂힌다. */
+/* v6: 7시대 최종 — Lv.1~10. 공격력·공속·사거리·아군 방어·기지 방어가 단계별 상승,
+   Lv.10 에서는 사거리가 전장 전체로 열려 우리 진영에서도 적 기지에 꽂힌다.
+   v33: 비용은 Lv.1 $1,000 → Lv.10 $10,000 누진(+$1,000씩). Lv.10 공격력 ×15.0 폭발. */
 function tryAtkBoost() {
   if (state !== 'playing' || !G || G.p.era < 6) return;
   const lv = atkLv();
   if (lv >= ATK_MAX) return;
-  const cost = ATK_BOOST.cost;
+  const cost = atkCost(lv + 1);
   if (G.p.money < cost) return;
   G.p.money -= cost;
   G.p.atkLv = lv + 1;
@@ -2793,8 +2814,8 @@ function tryAtkBoost() {
   const drPct = Math.round(ATK_BOOST.dr[nl - 1] * 100);
   if (maxed) {
     setBanner(L('⚡ LV.10 FINALE — FULL-FIELD RANGE!', '⚡ Lv.10 종결 MAX!'),
-      L('Full-field range · DMG ×8.2 · SPD ×2 · units −65% dmg · BASE FULL HP',
-        '전장 사거리 · 공×8.2 · 공속×2 · 아군 피해-65% · 기지 풀피!'), '#ffe08a');
+      L('Full-field range · DMG ×15.0 · SPD ×2.4 · units −55% dmg · BASE FULL HP',
+        '전장 사거리 · 공×15.0 · 공속×2.4 · 아군 피해-55% · 기지 풀피!'), '#ffe08a');
     G.flash = 0.85; G.shake = 16;
     sfx('evolve');
     if (SND.voice) auPlayVoice(voKey('ult'));
@@ -7996,7 +8017,7 @@ function loadPngSprites() {
   for (let i = 0; i < PNG_N; i++) {
     (function (idx) {
       const inl = PNG_INLINE[PNG_SPR.files[idx]];
-      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=32');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
+      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=33');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
       let tries = 0;
       const grab = function () {
         try {
@@ -8031,7 +8052,7 @@ const RUSH_SPR = { stroller: null, moto: null };
         const im = new Image();
         im.onload = function () { RUSH_SPR[kind] = im; };
         im.onerror = function () { RUSH_SPR[kind] = null; };
-        im.src = 'sprites/v23/' + file + '.png?v=32';
+        im.src = 'sprites/v23/' + file + '.png?v=33';
       } catch (e) { RUSH_SPR[kind] = null; }
     })(list[i][0], list[i][1]);
   }
@@ -8677,7 +8698,7 @@ function syncUI() {
   if (G.p.era >= 6) {
     const lv = atkLv();
     const maxed = lv >= ATK_MAX;
-    const cost = ATK_BOOST.cost;
+    const cost = atkCost(lv + 1);
     const can = !maxed && G.p.money >= cost && state === 'playing';
     setCls(UI.evolveBtn, 'maxed', false);
     setCls(UI.evolveBtn, 'atk', true);
@@ -8690,7 +8711,7 @@ function syncUI() {
     if (lastUI.evW !== w) { lastUI.evW = w; UI.evFill.style.width = w; }
     if (maxed) {
       setText(UI.evTitle, L('⚡ FINALE Lv.10 MAX', '⚡ 종결 Lv.10 MAX'));
-      setText(UI.evSub, L('DMG ×8.2 · SPD ×2\nwhole-field · DEF 35%', '공격 ×8.2 · 공속 ×2\n전장 사거리 · 방35%'));
+      setText(UI.evSub, L('DMG ×15.0 · SPD ×2.4\nwhole-field · DEF 45%', '공격 ×15.0 · 공속 ×2.4\n전장 사거리 · 방45%'));
     } else {
       setText(UI.evTitle, L('⚡ ATK Lv.' + lv + '/' + ATK_MAX, '⚡ 강화 Lv.' + lv + '/' + ATK_MAX));
       const cur = lv > 0 ? lv : 0;
@@ -8997,7 +9018,7 @@ window.__lwBalance = function (cfg) {
     if (G.p.money - U[0].cost >= res) trySpawn(0);
   };
   const tryEvolveMaybe = function () {
-    if (G.p.era >= 6) { if ((G.p.atkLv || 0) < ATK_MAX && G.p.money >= ATK_BOOST.cost) tryAtkBoost(); return; }
+    if (G.p.era >= 6) { if ((G.p.atkLv || 0) < ATK_MAX && G.p.money >= atkCost()) tryAtkBoost(); return; }
     if (G.p.xp >= eraNeed(G.p.era) && G.p.money >= eraUpCost(G.p.era)) tryEvolve();
   };
   /* v24: 타워 자동 구매 보조 — 다음 층 건설 → 가장 낮은 층 무기 업그레이드 순 */
@@ -9053,7 +9074,7 @@ window.__lwBalance = function (cfg) {
         else { if (G.p.money >= eraUpCost(G.p.era) || G.p.hp / G.p.maxHp < 0.5) spawnCheap(); else spawnRich(); tryEvolveMaybe(); }
         if (G.p.era >= 4) tryTurretAuto(2.5);
       } else {
-        if ((G.p.atkLv || 0) < ATK_MAX && G.p.money >= ATK_BOOST.cost && G.p.hp / G.p.maxHp < (cfg.healAt || 0.62)) tryAtkBoost();
+        if ((G.p.atkLv || 0) < ATK_MAX && G.p.money >= atkCost() && G.p.hp / G.p.maxHp < (cfg.healAt || 0.62)) tryAtkBoost();
         if (G.p.ult >= 100 && !cfg.noUlt) { useUltimate(); ultN++; }
         const nfL = G.p.tFloors | 0;
         const _fc = nfL < TURRET_FLOORS ? floorCost(nfL) : Infinity;
@@ -9223,7 +9244,7 @@ window.__lwSimAuto = function (seconds, opt) {
       if (G.p.era !== e0) eraAt.push([Math.round(T), G.p.era + 1, m0]);
     }
     const atkCap = (opt.maxAtk === undefined) ? ATK_MAX : opt.maxAtk;
-    if (G.p.era >= 6 && (G.p.atkLv || 0) < atkCap && G.p.money >= ATK_BOOST.cost) { const before = G.p.atkLv || 0; tryAtkBoost(); if ((G.p.atkLv || 0) > before) atkBuys.push([Math.round(T), G.p.atkLv, Math.round(G.e.hp / G.e.maxHp * 100)]); }
+    if (G.p.era >= 6 && (G.p.atkLv || 0) < atkCap && G.p.money >= atkCost()) { const before = G.p.atkLv || 0; tryAtkBoost(); if ((G.p.atkLv || 0) > before) atkBuys.push([Math.round(T), G.p.atkLv, Math.round(G.e.hp / G.e.maxHp * 100)]); }
     if (G.p.ult >= 100) { useUltimate(); ultCount++; ultSpans.push(Math.round(T - lastUlt)); lastUlt = T; }
     {
       const _tm = opt.turretMul || 1.5;
@@ -9984,6 +10005,12 @@ window.__lwTurretInfo = function () {
     shells: G.proj.filter(function (p) { return p.target && p.target.base; }).length,
     shellX: (G.proj.filter(function (p) { return p.target && p.target.base; })[0] || {}).x || null,
   };
+};
+/* v33 검증용: 7단계 종결 강화 비용·배율 테이블 스냅샷 */
+window.__lwAtkTable = function () {
+  return { max: ATK_MAX, costs: ATK_BOOST.costs.slice(), dmg: ATK_BOOST.dmg.slice(), cd: ATK_BOOST.cd.slice(),
+    range: ATK_BOOST.range.slice(), dr: ATK_BOOST.dr.slice(), hp: ATK_BOOST.hp.slice(), baseDr: ATK_BOOST.baseDr.slice(),
+    costNow: atkCost(), costNext: [1,2,3,4,5,6,7,8,9,10].map(function (l) { return atkCost(l); }) };
 };
 window.__lwTuneDiff = function (key, patch) {
   if (DIFFS[key] && patch) { for (const k in patch) DIFFS[key][k] = patch[k]; }
