@@ -2761,7 +2761,7 @@ function tryBuildFloor() {
   spawnSparks(tx, GY + TURRET_Y[G.p.era] - 4 - TURRET_FH * (have + 1), IS_MOBILE ? 10 : 16, ['#ffd166', '#7af7ff', '#ffffff']);
   sfx('upgrade');
   const nf = G.p.tFloors;
-  setBanner(L('🏗 TOWER ' + nf + 'F SITE BUILT — EMPTY', '🏗 기지 타워 ' + nf + '층 부지 건설 — 빈 부지'),
+  setBanner(L('🏗 TOWER ' + nf + 'F EMPTY SITE', '🏗 기지 타워 ' + nf + '층 빈 부지 건설'),
     L('No turret yet · Turret Up to buy Lv.1 ($' + commaNum(weaponCost(0)) + ')', '터렛 없음 · 터렛 강화로 Lv.1 구입 ($' + commaNum(weaponCost(0)) + ')'), '#ffd166');
   G.shake = Math.max(G.shake, 3 + nf);
   lastUI = {}; syncUI();
