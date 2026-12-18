@@ -1,5 +1,15 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v35 (2026-12-18)
+<!-- Korean YACHA: Life War · v36 (2026-12-18)
+     · v36 (규희님 요청: "에너지 드링크 원딜러 아니야? 사거리 좀 많이 늘려줘. 그리고 얘는 데미지는 아주 조금 약하지만 약간 화염병처럼 에너지 드링크 던져서 광역딜 맞을 수 있게 해줘."
+        · "미사일봇도 원거리에서 미사일, 그, 미사일이 나갈 수 있도록 설정해 줘. 얘는 데미지 평균 이상으로."):
+       ① 에너지 드링크(4단계 청년기 원거리, era 3 role 2): range 140 → 225 (+61%) · dmg 179 → 145 (−19%) · splash: 42 추가
+          · 착탄 반경 42 안의 다른 적 모두에게 아군 0.55× = 79.75 광역 피해 (화염병식) · 적군은 0.30× 로 보정 (FOE_CAN_SPLASH) · 아군·적군 공용 ERAS
+          · 투사체 'can' 이 살짝 포물선(arc 30)으로 날아가 착탄 시 'drinkboom' 폭발:
+            주황 화염 링 + 노랑 링 + 청록 에너지 코어 + 초기 별 섬광 + 파편 12 + 'boom' 효과음
+       ② 미사일봇(6단계 미래기 원거리, era 5 role 2): range 158 → 255 (+61%) · dmg 754 → 1020 (+35%)
+          · 'missile' 로켓 탄두 투사체(기존) + 비행 중 연기·불꽃 꼬리 파티클(0.05초마다) + 착탄 폭발
+       ③ 버전: data-ver="v36" · 스프라이트/BGM ?v=36 · QA 훅 __lwSplashTest · __lwMissileTest · __lwEraTable.splash
+     · v35 (2026-12-18)
      · v35 (규희님 요청: "좀더 큼지막 하고 미니멀하고 해주고 글씨 글꼴서식도 좀 고급지게 바꿔줘") — UI·타이포·레이아웃만 개편, 밸런스·BGM·로직은 v34 그대로:
        ① 고급 타이포: UI 전반 Pretendard(+시스템 fallback) · 숫자/금액/HP/타이머 Barlow Condensed + font-variant-numeric:tabular-nums
           · 자간 -0.02em · 굵기 위계 500/600/700/800 · 메인 타이틀은 레터스페이싱 + 절제된 샴페인 골드 그라디언트
@@ -254,7 +264,7 @@
      · 시뮬: 1-D x정렬 전투 판정, 제로-GC 객체 풀, 제자리 압축
      · 물량: 진영당 30기 (양 진영 60기 교전)
      · 밸런스: 초반은 '터렛(건물) 먼저' — 터렛 광역 화력으로 버티고 진화 -->
-<html lang="en" data-wide data-ver="v35">
+<html lang="en" data-wide data-ver="v36">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -2408,7 +2418,7 @@ const ERAS = [
     units: [
       { name: '복싱 파이터', role: 0, cost: 9, hp: 520, dmg: 68, cd: 0.7, range: 32, speed: 21 },
       { name: '헤비급 복싱 탱커', role: 1, cost: 29, hp: 1700, dmg: 112, cd: 1.0, range: 32, speed: 16.5, dr: 0.56 },
-      { name: '에너지 드링크', role: 2, cost: 22, hp: 300, dmg: 179, cd: 1.0, range: 140, speed: 10.5 },
+      { name: '에너지 드링크', role: 2, cost: 22, hp: 300, dmg: 145, cd: 1.0, range: 225, speed: 10.5, splash: 42 },   // v36: range 140→225 · dmg 179→145 · splash 42 (화염병식 광역딜)
       /* v22: 4번 슬롯 — 빅맨(Big Man). 묵직한 한 방형: 아주 느리게 걷고 공속도 느리지만(2.5초)
          체력 12,500·방어 68%로 엄청 탱키하고, 한 방 1,500(일반 유닛 원샷 킬)으로 쓸어버린다 */
       { name: '빅맨', role: 3, cost: 144, hp: 12500, dmg: 1500, cd: 2.5, range: 52, speed: 8, dr: 0.68, splash: 46, elite: 1 },
@@ -2433,7 +2443,7 @@ const ERAS = [
     units: [
       { name: '경량 배틀봇', role: 0, cost: 29, hp: 2200, dmg: 286, cd: 0.7, range: 36, speed: 22 },
       { name: '타이탄봇', role: 1, cost: 88, hp: 7100, dmg: 468, cd: 1.0, range: 36, speed: 16.5, dr: 0.60 },
-      { name: '미사일봇', role: 2, cost: 65, hp: 1300, dmg: 754, cd: 1.0, range: 158, speed: 10.5 },
+      { name: '미사일봇', role: 2, cost: 65, hp: 1300, dmg: 1020, cd: 1.0, range: 255, speed: 10.5 },   // v36: range 158→255 · dmg 754→1020 (+35%)
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
       { name: '오메가 메카', role: 3, cost: 450, hp: 26800, dmg: 1660, cd: 1.35, range: 54, speed: 13, dr: 0.64, splash: 36, elite: 1 },
     ],
@@ -2943,7 +2953,7 @@ function ensureBgmEl(name) {
   a.loop = true;
   a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', '');
   a.setAttribute('data-aud', name);
-  a.src = AU.dir + name + '.mp3?v=35';   // v34: 캐시 버스터
+  a.src = AU.dir + name + '.mp3?v=36';   // v34: 캐시 버스터
   a.addEventListener('error', function () {
     AU.dead[name] = 1;
     if (AU.errors.indexOf(name) < 0) AU.errors.push(name);
@@ -3861,6 +3871,10 @@ function fillOverlay(result) {
 /* ---- 유닛 한 마리 갱신 ---- */
 const PROJ_SPEED = [130, 150, 190, 210, 260, 300, 330];
 const PROJ_KIND  = ['bottle', 'rock', 'pellet', 'can', null, 'missile', null];
+/* v36: 에너지 드링크 광역 피해 배율 — 아군은 0.55×(145×0.55=79.75), 적군은 0.30×.
+   ERAS 공용이라 적 4단계 원거리도 광역딜을 쓰게 되면서 하드/노말 4단계 돌파가 무너지는 것을 막는 보정
+   (자동플레이 하드: 보정 전 8/160 패배(5%) → 0.30× 보정 후 48/48 · 노말 48판 47승 — v35 기준선과 동일). */
+const FOE_CAN_SPLASH = 0.30;
 
 /* ---- v16: 기본 유닛(role 0) 슬로우 + 피격 넉백 ----------------------------------
    각 단계 가장 싼 기본 유닛(아기~플라즈마 블레이드봇)이 적 유닛을 명중시키면
@@ -4010,7 +4024,7 @@ function stepUnit(u, dt) {
           doHitscan(u, target, dmg, hitscan);
         } else if (projKind) {
           const tg = target || { base: true, side: 1 - u.side };
-          fireProjectile(u, projKind, tg, dmg, PROJ_SPEED[u.era], 0, u.era);
+          fireProjectile(u, projKind, tg, dmg, PROJ_SPEED[u.era], 0, u.era, cfg.splash || 0);   // v36: 에너지 드링크 splash 42 전달
           sfxThrottle('shot', 0.08);
         } else {
           if (target) {
@@ -4149,6 +4163,8 @@ function fireProjectile(u, kind, target, dmg, spd, phase, era, splash, ultFlag) 
   const p = poolGet('proj');
   p.side = u.side; p.kind = kind; p.x = x; p.y = y; p.tx = tx; p.ty = ty; p.target = target;
   p.dmg = dmg; p.speed = spd; p.era = era; p.t = 0; p.dir = dir; p.hit = false; p.splash = splash || 0; p.ult = ultFlag ? 1 : 0;
+  /* v36: 에너지 드링크 'can' 은 살짝 포물선(arc 30) · 미사일봇은 연기 꼬리(trailT) */
+  p.arc = (kind === 'can') ? 30 : 0; p.travel = 0; p.ay = 0; p.trailT = 0;
   G.proj.push(p);
 }
 
@@ -4198,7 +4214,7 @@ function stepProjectiles(dt) {
       }
       /* v8: 터렛 포탄은 착탄 반경 안의 적을 함께 때린다 (건물 화력의 존재감) */
       if (p.splash > 0 && !p.target.base) {
-        const rad = p.splash, sd = p.dmg * (p.kind === 'pellet' ? 4 : 0.55);
+        const rad = p.splash, sd = p.dmg * (p.kind === 'pellet' ? 4 : ((p.kind === 'can' && p.side === 1) ? FOE_CAN_SPLASH : 0.55));   // v36: 적군 can 광역은 0.30×
         const lo = lowerBoundX(tx - rad), hiX = tx + rad;
         for (let k = lo; k < SORTED_N; k++) {
           const e = SORTED[k];
@@ -4207,11 +4223,41 @@ function stepProjectiles(dt) {
           damageUnit(e, sd, p.side, p.era);
         }
         if (p.kind === 'missile' || p.kind === 'ball') { const bs = poolGet('boom'); bs.kind = 'boom'; bs.x = tx; bs.y = ty; bs.r = rad; bs.t = 0; bs.dur = 0.24; G.booms.push(bs); }
+        if (p.kind === 'can') {
+          /* v36: 에너지 드링크 착탄 — 화염병식 광역 폭발 연출 (지면 화염 링 + 청록 에너지 코어 + 파편) */
+          if (G.booms.length < 44) { const bs = poolGet('boom'); bs.kind = 'drinkboom'; bs.x = tx; bs.y = GY - 22; bs.r = rad; bs.t = 0; bs.dur = 0.46; G.booms.push(bs); }
+          spawnSparks(tx, GY - 16, 12, ['#ffe066', '#ff9d2e', '#ffb347', '#7af7ff', '#ffffff']);
+          if (G.shake < 1.4) G.shake = 1.4;
+          sfxThrottle('boom', 0.09);
+        }
       }
       if (p.kind === 'missile') { const bm = poolGet('boom'); bm.kind = 'boom'; bm.x = p.x; bm.y = p.y; bm.r = 16; bm.t = 0; bm.dur = 0.3; G.booms.push(bm); }
     } else {
       p.x += dx / dist * step;
       p.y += dy / dist * step;
+      /* v36: 포물선 투사체 — 이동한 거리/(이동+남은 거리)를 0→1 로 삼아 아치 높이(ay)만 계산 (판정은 지면 좌표) */
+      if (p.arc) {
+        p.travel += step;
+        const kk = p.travel / (p.travel + Math.max(1, dist - step));
+        p.ay = Math.sin(Math.PI * Math.min(1, kk)) * p.arc;
+      }
+      /* v36: 미사일봇 로켓 꼬리 — 비행 중 잔불·연기 파티클을 조금씩 흘린다 */
+      if (p.kind === 'missile') {
+        p.trailT += dt;
+        if (p.trailT >= 0.05) {
+          p.trailT = 0;
+          const capP = (typeof QP === 'function') ? QP() : 360;
+          if (G.parts.length < capP - 2) {
+            const tp = poolGet('part');
+            tp.x = p.x - p.dir * (6 + Math.random() * 3); tp.y = p.y + (Math.random() - 0.5) * 3;
+            tp.vx = -p.dir * (8 + Math.random() * 12); tp.vy = -4 - Math.random() * 10;
+            tp.life = 0.22 + Math.random() * 0.12; tp.max = 0.34;
+            tp.color = (Math.random() < 0.45) ? '#ffb02e' : '#cfd8e4';
+            tp.size = 1.4 + Math.random() * 1.3; tp.grav = -12; tp.star = false;
+            G.parts.push(tp);
+          }
+        }
+      }
     }
   }
   if (G.proj.length) compactDead('proj', G.proj, _isHit);
@@ -7537,7 +7583,7 @@ function drawProjectiles(c) {
   for (let i = 0; i < G.proj.length; i++) {
     const p = G.proj[i];
     const ang = Math.atan2(p.ty - p.y, p.tx - p.x);
-    c.save(); c.translate(p.x, p.y);
+    c.save(); c.translate(p.x, p.y - (p.ay || 0));   // v36: 포물선 투사체는 화면 높이만 아치
     if (p.kind === 'bottle') {
       c.rotate(p.t * 12 + p.dir * 0.6);
       c.fillStyle = '#f4f9ff'; rr(c, -4, -5, 8, 10, 2.5);
@@ -7550,6 +7596,8 @@ function drawProjectiles(c) {
       c.fillStyle = 'rgba(255,230,90,0.45)'; circ(c, 0, 0, 3.2);
       c.fillStyle = '#ffe066'; circ(c, 0, 0, 1.7);
     } else if (p.kind === 'can') {
+      c.fillStyle = 'rgba(122,247,255,0.30)'; circ(c, 0, 0, 6.6);   // v36: 던진 캔 궤적이 보이게 시안 글로우
+      c.fillStyle = 'rgba(255,176,46,0.22)'; circ(c, 0, 0, 9.2);
       c.rotate(p.t * 14);
       c.fillStyle = '#e9f1ff'; rr(c, -4.4, -3, 8.8, 6, 1.6);
       c.fillStyle = '#2ecc71'; rr(c, -1.4, -3, 2.8, 6, 0.4);
@@ -7560,10 +7608,15 @@ function drawProjectiles(c) {
       c.fillStyle = '#ffe066'; rr(c, -6, -1.1, 11, 2.2, 1.1);
     } else if (p.kind === 'missile') {
       c.rotate(ang);
+      /* v36: 미사일봇 로켓이 눈에 띄게 — 1.35× + 꼬리 잔불 글로우 */
+      c.fillStyle = 'rgba(255,170,60,0.30)'; circ(c, -10, 0, 6.5);
+      c.fillStyle = 'rgba(255,236,180,0.42)'; circ(c, -8, 0, 3.4);
+      c.scale(1.35, 1.35);
       c.fillStyle = '#d7deea'; rr(c, -6, -2.6, 12, 5.2, 2);
       c.fillStyle = '#e63946'; c.beginPath(); c.moveTo(6, -2.6); c.lineTo(10, 0); c.lineTo(6, 2.6); c.closePath(); c.fill();
       c.fillStyle = '#7b8798'; c.beginPath(); c.moveTo(-4, -2.6); c.lineTo(-8, -4.4); c.lineTo(-4, 0); c.closePath(); c.fill(); c.beginPath(); c.moveTo(-4, 2.6); c.lineTo(-8, 4.4); c.lineTo(-4, 0); c.closePath(); c.fill();
-      c.fillStyle = '#ffb02e'; c.beginPath(); c.moveTo(-6, -2); c.lineTo(-11 - Math.random() * 3, 0); c.lineTo(-6, 2); c.closePath(); c.fill();
+      c.fillStyle = '#ffb02e'; c.beginPath(); c.moveTo(-6, -2); c.lineTo(-12 - Math.random() * 4, 0); c.lineTo(-6, 2); c.closePath(); c.fill();
+      c.fillStyle = '#fff3b0'; c.beginPath(); c.moveTo(-7, -1); c.lineTo(-10 - Math.random() * 2, 0); c.lineTo(-7, 1); c.closePath(); c.fill();
     } else if (p.kind === 'shell') {
       /* v12: 만렙 터렛 기지 포격 전용 — 멀리 날아가도 보이게 잔상 + 철갑탄 */
       c.rotate(ang);
@@ -8014,6 +8067,31 @@ function drawBooms(c) {
     if (b.kind === 'mushroom') { drawMushroom(c, b.x, b.y, p); continue; }
     if (b.kind === 'nuke_dome') { drawNukeDome(c, b.x, b.y, p); continue; }
     if (b.kind === 'nuke_ring') { drawNukeRing(c, b.x, b.y, p, b.k); continue; }
+    if (b.kind === 'drinkboom') {
+      /* v36: 에너지 드링크 광역 착탄 — 화염 글로우 + 퍼지는 주황/노랑 링 + 청록 에너지 코어 + 초기 별 섬광 */
+      const k2 = 1 - Math.pow(1 - p, 2);
+      const rr0 = b.r * (0.40 + k2 * 0.80);
+      const a2 = 1 - p;
+      c.save();
+      const gr = rr0 * 0.95;
+      c.globalAlpha = a2 * 0.95;
+      c.drawImage(spr, b.x - gr, b.y - gr, gr * 2, gr * 2);
+      c.strokeStyle = '#ff9d2e'; c.lineWidth = Math.max(1.4, 4.2 - p * 2.4);
+      c.beginPath(); c.ellipse(b.x, b.y, rr0, rr0 * 0.58, 0, 0, 6.2832); c.stroke();
+      c.strokeStyle = 'rgba(255,246,180,0.95)'; c.lineWidth = 1.8;
+      c.beginPath(); c.ellipse(b.x, b.y, rr0 * 0.70, rr0 * 0.40, 0, 0, 6.2832); c.stroke();
+      c.fillStyle = 'rgba(122,247,255,' + (a2 * 0.34).toFixed(2) + ')';
+      c.beginPath(); c.ellipse(b.x, b.y - 3, rr0 * 0.52, rr0 * 0.30, 0, 0, 6.2832); c.fill();
+      c.fillStyle = 'rgba(255,224,102,' + (a2 * 0.60).toFixed(2) + ')';
+      c.beginPath(); c.ellipse(b.x, b.y - 3, rr0 * 0.30, rr0 * 0.17, 0, 0, 6.2832); c.fill();
+      if (p < 0.40) {
+        c.globalAlpha = (1 - p / 0.40) * 0.95;
+        starShape(c, b.x, b.y - 4, 14 + p * 24, 5 + p * 7, '#fff3c4', 6);
+        starShape(c, b.x, b.y - 4, 9 + p * 13, 3.2, '#7af7ff', 4);
+      }
+      c.restore();
+      continue;
+    }
     const r = b.r * (0.4 + p * 0.8);
     const a = 1 - p;
     c.globalAlpha = a;
@@ -8764,7 +8842,7 @@ function loadPngSprites() {
   for (let i = 0; i < PNG_N; i++) {
     (function (idx) {
       const inl = PNG_INLINE[PNG_SPR.files[idx]];
-      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=35');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
+      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=36');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
       let tries = 0;
       const grab = function () {
         try {
@@ -8799,7 +8877,7 @@ const RUSH_SPR = { stroller: null, moto: null };
         const im = new Image();
         im.onload = function () { RUSH_SPR[kind] = im; };
         im.onerror = function () { RUSH_SPR[kind] = null; };
-        im.src = 'sprites/v23/' + file + '.png?v=35';
+        im.src = 'sprites/v23/' + file + '.png?v=36';
       } catch (e) { RUSH_SPR[kind] = null; }
     })(list[i][0], list[i][1]);
   }
@@ -10763,7 +10841,7 @@ window.__lwAtkTable = function () {
 window.__lwEraTable = function () {
   return ERAS.map(function (e) {
     return { tag: e.tag, name: e.name, units: e.units.map(function (u, i) {
-      return { role: i, name: u.name, cost: u.cost, hp: u.hp, dmg: u.dmg, cd: u.cd, range: u.range, speed: u.speed, dr: u.dr || 0, shield: u.shield || 0 };
+      return { role: i, name: u.name, cost: u.cost, hp: u.hp, dmg: u.dmg, cd: u.cd, range: u.range, speed: u.speed, dr: u.dr || 0, shield: u.shield || 0, splash: u.splash || 0 };   // v36: splash 추가
     }) };
   });
 };
@@ -10809,7 +10887,7 @@ window.__lwUnitMeasure = function (era, role) {
     walked1s: walked, attacks: times.length, firstAt: times[0], avgGap: avgGap };
 };
 /* v34 검증용: 원거리 유닛이 적 앞에서 멈춰 서는 거리(밀착 정지 거리) 실측 */
-window.__lwHoldGap = function (era, role) {
+window.__lwHoldGap = function (era, role, maxFrames) {
   if (!G) return null;
   era = Math.max(0, Math.min(6, (era === undefined ? 4 : era) | 0));
   role = Math.max(0, Math.min(3, (role === undefined ? 2 : role) | 0));
@@ -10824,7 +10902,8 @@ window.__lwHoldGap = function (era, role) {
   dummy.era = 6; dummy.cfg = ERAS[6].units[0];
   dummy.hp = dummy.maxHp = 1e12; dummy.dr = 0; dummy.guard = 0; dummy.dmgMul = 0; dummy.cd = 99; dummy.shield = 0;
   dummy.x = 400;
-  for (let i = 0; i < 600; i++) { rebuildSorted(); stepUnit(atk, dt); }
+  const nf = maxFrames || 600;
+  for (let i = 0; i < nf; i++) { rebuildSorted(); stepUnit(atk, dt); }
   const standoff = Math.round((dummy.x - atk.x) * 100) / 100;
   const closeReach = Math.round(Math.max(RANGED_CLOSE_MIN, Math.min(cfg.range, cfg.range * RANGED_PUSH)) * 100) / 100;
   window.__lwSimHold = false;
@@ -10852,6 +10931,88 @@ window.__lwShieldTest = function () {
   const out = { allySniper: run(4, 2, 0), foeSniper: run(4, 2, 1), allyLaser: run(6, 2, 0), foeLaser: run(6, 2, 1), allyRifle: run(4, 0, 0), allyTank: run(4, 1, 0), allyElite: run(4, 3, 0), allyLaserTank: run(6, 1, 0), allyLaserMelee: run(6, 0, 0) };
   window.__lwSimHold = false;
   return out;
+};
+/* v36 검증용: 에너지 드링크 광역 폭발 — 1발 투척으로 주변 다수 적 동시 피격 실측 (아군 · 적군 따로) */
+window.__lwSplashTest = function () {
+  if (!G) return null;
+  window.__lwSimHold = true;
+  const dt = 1 / 60;
+  const run = function (side) {
+    __lwClearField(); G.bbUntil = 0;
+    G.p.era = 3; G.e.era = 3; G.p.atkLv = 0;
+    const cfg = ERAS[3].units[2];
+    const atk = spawnUnit(side, 2);
+    atk.cfg = cfg; atk.era = 3; atk.guard = 0; atk.cd = 0; atk.shield = 0;
+    atk.x = side === 0 ? 180 : 440;
+    /* 목표 + 반경 42 안 더미 3기 + 반경 밖 1기 (x 간격 120·138·150·162·200) */
+    const offs = [120, 138, 150, 162, 200];
+    const dummies = [], hp0 = [];
+    for (let i = 0; i < offs.length; i++) {
+      const d = spawnUnit(1 - side, 0);
+      d.era = 3; d.cfg = ERAS[3].units[0];
+      d.hp = d.maxHp = 100000; d.dr = 0; d.guard = 0; d.dmgMul = 0; d.cd = 99; d.shield = 0; d.kbCd = 99;
+      d.x = side === 0 ? atk.x + offs[i] : atk.x - offs[i];
+      dummies.push(d); hp0.push(d.hp);
+    }
+    let fired = 0, arcMax = 0, hitFrame = -1, boomKind = '', boomX = 0;
+    for (let i = 0; i < 600 && hitFrame < 0; i++) {
+      rebuildSorted();
+      stepUnit(atk, dt);
+      for (let k = 0; k < G.proj.length; k++) {
+        const p = G.proj[k];
+        if (p.kind === 'can') fired = 1;
+        if ((p.ay || 0) > arcMax) arcMax = p.ay;
+      }
+      stepProjectiles(dt);
+      for (let k = 0; k < G.booms.length; k++) {
+        if (G.booms[k].kind === 'drinkboom') { hitFrame = i; boomKind = 'drinkboom'; boomX = Math.round(G.booms[k].x); break; }
+      }
+    }
+    const dmg = [];
+    for (let i = 0; i < dummies.length; i++) dmg.push(Math.round((hp0[i] - dummies[i].hp) * 100) / 100);
+    let hitCount = 0, total = 0;
+    for (let i = 0; i < dmg.length; i++) { if (dmg[i] > 0) hitCount++; total += dmg[i]; }
+    return { side: side, name: cfg.name, cfgRange: cfg.range, cfgDmg: cfg.dmg, cfgSplash: cfg.splash || 0,
+      fired: fired, arcMax: Math.round(arcMax * 100) / 100, hitFrame: hitFrame, boomKind: boomKind, boomX: boomX,
+      dmg: dmg, hitCount: hitCount, totalDmg: Math.round(total * 100) / 100,
+      targetDmg: dmg[0], splashDmg: dmg[1], outsideDmg: dmg[4], uDmgMul: side === 1 ? (atk.dmgMul || 1) : 1 };
+  };
+  const out = run(0);
+  out.foe = run(1);
+  window.__lwSimHold = false;
+  return out;
+};
+/* v36 검증용: 미사일봇 — 원거리에서 미사일 투사체 발사·명중 실측 */
+window.__lwMissileTest = function () {
+  if (!G) return null;
+  window.__lwSimHold = true;
+  __lwClearField(); G.bbUntil = 0;
+  G.p.era = 5; G.e.era = 5; G.p.atkLv = 0;
+  const cfg = ERAS[5].units[2];
+  const atk = spawnUnit(0, 2);
+  atk.cfg = cfg; atk.era = 5; atk.guard = 0; atk.cd = 0; atk.x = 180; atk.shield = 0;
+  const dummy = spawnUnit(1, 0);
+  dummy.era = 5; dummy.cfg = ERAS[5].units[0];
+  dummy.hp = dummy.maxHp = 100000; dummy.dr = 0; dummy.guard = 0; dummy.dmgMul = 0; dummy.cd = 99; dummy.shield = 0; dummy.x = 380; dummy.kbCd = 99;
+  const dt = 1 / 60;
+  let fireFrame = -1, fireX = 0, kinds = {}, seenProj = 0, hitFrame = -1, boomKind = '', travelPx = 0, hitX = 0;
+  for (let i = 0; i < 600 && hitFrame < 0; i++) {
+    rebuildSorted();
+    stepUnit(atk, dt);
+    for (let k = 0; k < G.proj.length; k++) {
+      const p = G.proj[k];
+      kinds[p.kind] = (kinds[p.kind] || 0) + 1;
+      if (fireFrame < 0) { fireFrame = i; fireX = Math.round(atk.x); }
+      if (!p.hit && p.kind === 'missile') travelPx = Math.max(travelPx, Math.round(dummy.x - p.x));
+    }
+    seenProj = Math.max(seenProj, G.proj.length);
+    stepProjectiles(dt);
+    for (let k = 0; k < G.booms.length; k++) { if (G.booms[k].kind === 'boom') { hitFrame = i; boomKind = 'boom'; hitX = Math.round(G.booms[k].x); break; } }
+  }
+  const dmg = Math.round((100000 - dummy.hp) * 100) / 100;
+  window.__lwSimHold = false;
+  return { name: cfg.name, cfgRange: cfg.range, cfgDmg: cfg.dmg, kinds: kinds, seenProj: seenProj,
+    fireFrame: fireFrame, fireX: fireX, targetX: 380, fireGap: 380 - fireX, maxTravel: travelPx, hitFrame: hitFrame, boomKind: boomKind, hitX: hitX, dmg: dmg };
 };
 /* v34 검증용: 난이도 표 + 설명 문구(KO/EN) 스냅샷 */
 window.__lwDiffInfo = function () {
