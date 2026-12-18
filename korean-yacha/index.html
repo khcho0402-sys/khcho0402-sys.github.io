@@ -1,5 +1,14 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v25 (2026-12-18)
+<!-- Korean YACHA: Life War · v26 (2026-12-18)
+     · v26 인생 도약 버튼 정리: 부제 세 번째 줄 '→ 2단계 · 아동기' 제거 — 제목 '인생 도약' + 'XP n/need · $m/cost' 핵심 수치 한 줄만
+       (7단계 공격 강화 버튼 '⚡ 종결 Lv.10 MAX' 표시는 그대로 유지)
+     · v26 부지 건설 ↔ 터렛 구입/강화 분리:
+       · 층 건설 = 빈 부지(Lv.0)만 올린다 — 포탑·포신 없음 · 공격/기지 방어 0 (무기를 안 사면 소용없음)
+       · 1층 부지 12 → 9 · 터렛 Lv.0→1 구입 14(wcost0) · 시작 달러 12 → 24 (부지 $9 + 구입 $14 = $23, 적 시작 골드는 12 유지)
+       · '🔫 터렛 강화' = 지어진 층 중 Lv.0 빈 부지가 있으면 가장 아래 빈 층에 터렛 Lv.1 구입 → 이후 가장 낮은 층 Lv.n→n+1 강화
+       · '🏗 n층 건설' 부제 '+ 터렛 Lv.1' → '빈 부지 추가' (EN 'Empty site') · '층을 먼저 건설' → '부지를 먼저 건설' (EN 'Build a site first')
+       · 4층 풀건설 + 전 층 Lv.8 총비용 8,078 → 8,131 (부지 −3 · Lv.1 구입 ×4 = +56) — 장기전 밸런스 유지
+       · data-ver="v26" · 스프라이트 요청 ?v=26 (경로 sprites/v23/ 유지 — 그림 자체는 v23 그대로)
      · v25 문구 수정: 하단 버튼 '🔫 무기 강화' → '🔫 터렛 강화' (EN '🔫 Turret Up' — 모바일에서 'Upgrade Turret'가 잘려 'Turret Up'로)
        · '+ 무기 Lv.1' → '+ 터렛 Lv.1' (EN '+ Turret Lv.1') · 배너 '무기 Lv.x' → '터렛 Lv.x' (EN 'WEAPON' → 'TURRET')
      · v25 하단 4층 칩 줄(#towerFloors) 제거: '🔫 터렛 강화'가 지어진 층 중 레벨 가장 낮은 층(동률이면 아래층) 자동 선택,
@@ -130,7 +139,7 @@
      · 시뮬: 1-D x정렬 전투 판정, 제로-GC 객체 풀, 제자리 압축
      · 물량: 진영당 30기 (양 진영 60기 교전)
      · 밸런스: 초반은 '터렛(건물) 먼저' — 터렛 광역 화력으로 버티고 진화 -->
-<html lang="en" data-wide data-ver="v25">
+<html lang="en" data-wide data-ver="v26">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -302,6 +311,9 @@ body{
 .abtn .asub{ position:relative; font-family:var(--f-serif); font-weight:700; font-size:11px; color:var(--ink-2); line-height:1.12; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
 /* v6: 강화 버튼은 현재 효과를 두 줄로 보여 준다 (공격/공속 + 방어/사거리 등) */
 #evolveBtn .asub{ white-space:pre-line; font-size:9px; line-height:1.14; text-align:center; }
+/* v26: 인생 도약 버튼 — 부제는 'XP · $' 한 줄만(제목 + 핵심 수치), 상하 여유 있게 */
+#evolveBtn.solo{ padding:0 2px; }
+#evolveBtn.solo .asub{ white-space:nowrap; font-size:10.5px; line-height:1.2; letter-spacing:-.2px; }
 #evolveBtn.atk .asub, #turretBtn .asub, #floorBtn .asub{ white-space:pre-line; font-size:9.5px; line-height:1.16; text-align:center; }
 .abtn:active{ transform:translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,248,.75), 0 1px 0 #2A180D; }
 #evolveBtn .fill{ background:linear-gradient(90deg,#E8A93A,#FFE08A); }
@@ -484,6 +496,8 @@ body{
   .ubtn .uname{ font-size:10.5px; }
   .abtn .atitle{ font-size:11.5px; }
   .abtn .asub{ font-size:10px; }
+  #evolveBtn.solo{ padding:0 1px; }
+  #evolveBtn.solo .asub{ font-size:9px; letter-spacing:-.3px; }
   #start .spanel{ gap:9px; }
   #start h1 .tl1{ font-size:29px; }
   .diffBtn .dn{ font-size:12px; }
@@ -498,6 +512,7 @@ body{
   .abtn{ height:54px; }
   .abtn .atitle{ font-size:15px; }
   .abtn .asub{ font-size:13px; }
+  #evolveBtn.solo .asub{ font-size:12px; }
   .coin{ font-size:22px; }
   .era{ font-size:13px; }
   #overlay .panel{ width:min(380px,94%); }
@@ -576,6 +591,7 @@ body{ -webkit-user-select:none; -moz-user-select:none; -ms-user-select:none; use
   .abtn .atitle{ font-size:clamp(8.8px, 1.35vw, 10.8px); letter-spacing:-.2px; }
   .abtn .asub{ font-size:8.5px; }
   #turretBtn .asub, #floorBtn .asub{ font-size:8px; line-height:1.1; }
+  #evolveBtn.solo .asub{ font-size:9px; }
   #start{ padding: 8px 14px; }
   #start .spanel{ width:min(720px,96%); gap:6px; }
   #start h1 .tl1{ font-size:clamp(22px,3.6vw,32px); }
@@ -618,6 +634,7 @@ body{ -webkit-user-select:none; -moz-user-select:none; -ms-user-select:none; use
   .abtn{ height:74px; border-radius:14px; }
   .abtn .atitle{ font-size:17px; }
   .abtn .asub{ font-size:14px; }
+  #evolveBtn.solo .asub{ font-size:13px; }
   #start{ padding: 18px 24px; }
   #start .spanel{ width:min(860px,92%); gap:12px; }
   #start h1 .tl1{ font-size:58px; letter-spacing:2px; }
@@ -1132,8 +1149,8 @@ input[type=range]::-moz-range-thumb{ width:18px; height:18px; border-radius:50%;
     <div id="actionsRow">
       <button class="abtn" id="evolveBtn"><i class="fill"></i><span class="atitle">Chapter Up</span><span class="asub">XP 0/55 · $0/36</span></button>
       <button class="abtn" id="ultBtn"><i class="fill"></i><span class="atitle">Ultimate</span><span class="asub">0%</span></button>
-      <button class="abtn" id="floorBtn"><i class="fill"></i><span class="atitle">🏗 Build 1F</span><span class="asub">$12</span></button>
-      <button class="abtn" id="turretBtn"><i class="fill"></i><span class="atitle">🔫 Turret Up</span><span class="asub">Lv.1→8</span></button>
+      <button class="abtn" id="floorBtn"><i class="fill"></i><span class="atitle">🏗 Build 1F</span><span class="asub">$9</span></button>
+      <button class="abtn" id="turretBtn"><i class="fill"></i><span class="atitle">🔫 Turret Up</span><span class="asub">Lv.0→8</span></button>
     </div>
   </footer>
   <div id="settings" class="hidden" role="dialog" aria-modal="true" aria-label="Sound settings">
@@ -1295,7 +1312,7 @@ const UNIT_CAP_E = [30, 30, 30, 30, 30, 30, 30];   // 적 최대 유닛 수(시�
 const UNIT_CAP_P_M = [30, 30, 30, 30, 30, 30, 30]; // 아군 상한(모바일)
 const UNIT_CAP_E_M = [30, 30, 30, 30, 30, 30, 30]; // 적 상한(모바일)
 const UNIT_CAP = 30;               // 한 진영 최대 유닛 수(공통 상한)
-let START_MONEY = 12;              // 시작 달러 (v8: 첫 터렛을 바로 지을 수 있는 액수)
+let START_MONEY = 24;              // v26: 1층 부지 $9 + 터렛 Lv.1 구입 $14 = $23 — 시작하자마자 부지+터렛 구입 가능 (v8: 12)
 /* ---- v6: 7시대 '⚡ 공격력 강화' 10레벨 종결 체계 --------------------------------
    Lv.1~9 : 누를 때마다 공격력·공격속도·사거리 + 아군 방어(피해감소·최대체력)가 체감 상승
    Lv.10  : 종결(MAX) — 공속·데미지 폭발 + 사거리가 전장 전체(우리 진영에서 적 기지까지)
@@ -1493,14 +1510,15 @@ function eraReserve(prog, cost) {
 
 /* ---- v24: 기지 터렛 = '위로 쌓는 타워'(최대 4층) + 층별 무기 8단계(Lv.1~8) ----------------
    · 건설(층 쌓기): 1층 → 2층 → 3층 → 4층. 위층일수록 비용이 크게 뛴다.
-     지은 층에는 무기 Lv.1이 바로 장착되어 각 층이 따로 조준·발사한다.
+     v26: 층은 빈 부지(Lv.0)만 올린다 — 터렛 강화(Lv.0→1 구입)로 포탑을 올려야 그 층이 따로 조준·발사한다.
    · 무기 업그레이드: 층을 골라 Lv.1 → Lv.8 (7회). 층마다 따로 올린다.
    · 4층 건설 + 4개 층 모두 Lv.8 = 한 판에 끝나지 않는 장기 최종 목표. ---- */
 const TURRET_MAX = 8;                 // 층별 무기 최대 레벨 (Lv.1~8)
 const TURRET_FLOORS = 4;              // 기지 위로 쌓는 최대 층수
 const TURRET = {
   /* v24: 층 건설 비용 (1층·2층·3층·4층) × TURRET_ERA[현재 시대] — 위층일수록 급격히 무거워진다 */
-  floorCost: [12, 70, 220, 600],
+  floorCost: [9, 70, 220, 600],       // v26: 1층 부지 12 → 9 (빈 부지만) · 2~4층은 그대로
+  wcost0: 14,                         // v26: Lv.0 빈 부지 → Lv.1 터렛 구입 비용 (× TURRET_ERA)
   /* v24: 무기 업그레이드 비용 (Lv.1→2 ... Lv.7→8) × TURRET_ERA[현재 시대]
      v23 단일 터렛 [12,20,32,58,92,150,250,420] → v24 무기 [24,40,80,150,260,440,800] (합 1,794 vs v23 1,022 ≈ 1.76배)
      · 4층 풀건설 + 전 층 Lv.8 = 기본값 8,078 × 시대배율 (7시대 ×25 = 201,950)
@@ -1712,7 +1730,7 @@ const BASE_HP_MUL = 1.8;
 function baseHpOf(isFoe, era) { return Math.round(ERAS[era].baseHp * BASE_HP_MUL * (isFoe ? (diff().eBaseMul || 1) : P_BASE_MUL)); }
 function newSide(isFoe) {
   return {
-    isFoe, money: START_MONEY, xp: 0, era: 0, atkLv: 0,
+    isFoe, money: isFoe ? 12 : START_MONEY, xp: 0, era: 0, atkLv: 0,   // v26: 적 시작 골드는 기존 12 유지(밸런스 불변)
     hp: baseHpOf(isFoe, 0), maxHp: baseHpOf(isFoe, 0), hitFlash: 0,
     turret: 0, turretCd: 0, turretAngle: isFoe ? Math.PI + 0.55 : -0.55, siegeCd: 0, turretFlash: 0,
     /* v24: 기지 타워 — tFloors = 지은 층 수(0~4), tLv[층] = 그 층 무기 레벨(0~8).
@@ -2502,9 +2520,14 @@ function lowerBoundX(x) {
 
 /* v24: 기지 타워 비용/도우미 — floorCost(층 건설 0..3) · weaponCost(무기 레벨 lv→lv+1, lv 1..7) */
 function floorCost(floor) { return Math.round(TURRET.floorCost[Math.max(0, Math.min(TURRET_FLOORS - 1, floor | 0))] * TURRET_ERA[G.p.era]); }
-function weaponCost(lv) { return Math.round(TURRET.wcost[Math.max(0, Math.min(TURRET_MAX - 2, (lv | 0) - 1))] * TURRET_ERA[G.p.era]); }
+function weaponCost(lv) {
+  lv = lv | 0;
+  if (lv <= 0) return Math.round((TURRET.wcost0 || 14) * TURRET_ERA[G.p.era]);   // v26: Lv.0 빈 부지 → Lv.1 터렛 구입
+  return Math.round(TURRET.wcost[Math.max(0, Math.min(TURRET_MAX - 2, lv - 1))] * TURRET_ERA[G.p.era]);
+}
 function pTurretBest() { let m = 0; const n = Math.min(TURRET_FLOORS, G.p.tFloors | 0); for (let i = 0; i < n; i++) { const l = G.p.tLv[i] | 0; if (l > m) m = l; } return m; }
-/* v25: 터렛 강화 대상 = 지어진 층 중 '레벨이 가장 낮은 층' (동률이면 아래층 우선) — 자동 선택 */
+/* v25/v26: 터렛 강화 대상 = 지어진 층 중 '레벨이 가장 낮은 층' (동률이면 아래층 우선) — 자동 선택
+   v26: Lv.0 빈 부지가 있으면 그중 가장 아래 층이 선택되어 Lv.1 터렛 구입(Lv.0→1)이 먼저 일어난다 */
 function pTurretSel() {
   const nf = Math.min(TURRET_FLOORS, (G && G.p ? (G.p.tFloors | 0) : 0));
   if (nf <= 0) return 0;
@@ -2722,7 +2745,8 @@ function evolveEnemy() {
   G.shake = Math.max(G.shake, 4);
 }
 
-/* v24: 층 건설 — 기지 위로 다음 층을 쌓는다 (최대 4층). 지은 층에는 무기 Lv.1이 바로 장착된다 */
+/* v24: 층 건설 — 기지 위로 다음 층을 쌓는다 (최대 4층).
+   v26: 층은 '빈 부지(Lv.0)'만 올린다 — 포탑은 없고 공격·기지 방어 0. '터렛 강화'로 Lv.1을 구입해야 작동한다 */
 function tryBuildFloor() {
   if (state !== 'playing' || !G) return false;
   const have = G.p.tFloors | 0;
@@ -2731,20 +2755,21 @@ function tryBuildFloor() {
   if (G.p.money < c) return false;
   G.p.money -= c;
   G.p.tFloors = have + 1;
-  G.p.tLv[have] = 1;
+  G.p.tLv[have] = 0;                       // v26: 빈 부지 — 터렛 없음(Lv.0)
   G.p.turret = pTurretBest();
   const tx = turretTx(false, have);
   spawnSparks(tx, GY + TURRET_Y[G.p.era] - 4 - TURRET_FH * (have + 1), IS_MOBILE ? 10 : 16, ['#ffd166', '#7af7ff', '#ffffff']);
   sfx('upgrade');
   const nf = G.p.tFloors;
-  setBanner(L('🏗 TOWER ' + nf + 'F BUILT — TURRET Lv.1', '🏗 기지 타워 ' + nf + '층 건설 — 터렛 Lv.1'),
-    L('Turret Lv.1 mounted on ' + nf + 'F · upgrade to Lv.8', nf + '층에 터렛 Lv.1 장착 · 터렛 강화로 Lv.8까지'), '#ffd166');
+  setBanner(L('🏗 TOWER ' + nf + 'F SITE BUILT — EMPTY', '🏗 기지 타워 ' + nf + '층 부지 건설 — 빈 부지'),
+    L('No turret yet · Turret Up to buy Lv.1 ($' + commaNum(weaponCost(0)) + ')', '터렛 없음 · 터렛 강화로 Lv.1 구입 ($' + commaNum(weaponCost(0)) + ')'), '#ffd166');
   G.shake = Math.max(G.shake, 3 + nf);
   lastUI = {}; syncUI();
   return true;
 }
 
-/* v24: 무기 업그레이드 — 선택한 층(floor)의 무기를 Lv.1→8 로 올린다 */
+/* v24: 무기 업그레이드 — 선택한 층(floor)의 무기를 Lv.1→8 로 올린다.
+   v26: lv 0(빈 부지)이면 Lv.0→1 '터렛 구입' — 빈 부지 중 가장 아래 층이 먼저 선택된다(pTurretSel) */
 function tryUpgradeWeapon(floor) {
   if (state !== 'playing' || !G) return false;
   const have = G.p.tFloors | 0;
@@ -2752,7 +2777,8 @@ function tryUpgradeWeapon(floor) {
   if (floor === undefined) floor = pTurretSel();
   if (floor < 0 || floor >= have) return false;
   const lv = G.p.tLv[floor] | 0;
-  if (lv < 1 || lv >= TURRET_MAX) return false;
+  if (lv < 0 || lv >= TURRET_MAX) return false;
+  const bought = lv === 0;
   const c = weaponCost(lv);
   if (G.p.money < c) return false;
   G.p.money -= c;
@@ -2767,8 +2793,9 @@ function tryUpgradeWeapon(floor) {
   const ftag = L((floor + 1) + 'F', (floor + 1) + '층');
   const allMax = lastOne && pTurretMaxed();
   setBanner(allMax ? L('🏰 FULL TOWER MAX — SHELLING STARTS!', '🏰 4층 만렙 완성 — 적 기지 포격 시작!')
+                   : (bought ? L('🔫 ' + ftag + ' TURRET Lv.1 MOUNTED!', '🔫 ' + ftag + ' 터렛 Lv.1 구입·장착!')
                    : (lastOne ? L('🔫 ' + ftag + ' TURRET Lv.8 MAX!', '🔫 ' + ftag + ' 터렛 Lv.8 MAX!')
-                              : L('🔫 ' + ftag + ' TURRET Lv.' + nl, '🔫 ' + ftag + ' 터렛 Lv.' + nl)),
+                              : L('🔫 ' + ftag + ' TURRET Lv.' + nl, '🔫 ' + ftag + ' 터렛 Lv.' + nl))),
     allMax
       ? L('All 4 floors Lv.8 · shells the enemy base every 0.9s', '4층 모두 Lv.8 · 0.9초마다 적 기지를 포격')
       : (lastOne
@@ -5328,7 +5355,20 @@ function drawTower(c, nf) {
   if (spr) c.drawImage(spr, tx - w / 2, ty - topH, w, topH + 16);
   for (let f = 0; f < nf; f++) {
     const lv = levels[f] | 0;
-    if (lv <= 0) continue;
+    if (lv <= 0) {
+      /* v26: Lv.0 빈 부지 — 포탑·포신 없이 비어 있는 장착 소켓만 보여 준다 */
+      const top0 = ty - 4 - (f + 1) * TURRET_FH;
+      const fw0 = TURRET_W0 - f * 5;
+      const sr = fw0 * 0.19;
+      c.save();
+      c.fillStyle = 'rgba(8,12,22,0.55)'; c.beginPath(); c.ellipse(tx, top0 + 1.6, sr + 3.4, (sr + 3.4) * 0.52, 0, 0, 6.283); c.fill();
+      c.strokeStyle = 'rgba(255,225,170,0.42)'; c.lineWidth = 1.1; c.setLineDash([2.2, 2.0]);
+      c.beginPath(); c.ellipse(tx, top0 + 1.6, sr + 1.2, (sr + 1.2) * 0.46, 0, 0, 6.283); c.stroke();
+      c.setLineDash([]);
+      c.fillStyle = 'rgba(255,225,170,0.55)'; c.beginPath(); c.arc(tx, top0 + 1.6, 1.3, 0, 6.283); c.fill();
+      c.restore();
+      continue;
+    }
     const top = ty - 4 - (f + 1) * TURRET_FH;        // 이 층 천장(포탑 중심) Y
     const fw = TURRET_W0 - f * 5;
     const ang = (s.tAng[f] === undefined ? -0.55 : s.tAng[f]);
@@ -7791,7 +7831,7 @@ function loadPngSprites() {
   for (let i = 0; i < PNG_N; i++) {
     (function (idx) {
       const inl = PNG_INLINE[PNG_SPR.files[idx]];
-      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=25');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
+      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=26');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
       let tries = 0;
       const grab = function () {
         try {
@@ -7826,7 +7866,7 @@ const RUSH_SPR = { stroller: null, moto: null };
         const im = new Image();
         im.onload = function () { RUSH_SPR[kind] = im; };
         im.onerror = function () { RUSH_SPR[kind] = null; };
-        im.src = 'sprites/v23/' + file + '.png?v=25';
+        im.src = 'sprites/v23/' + file + '.png?v=26';
       } catch (e) { RUSH_SPR[kind] = null; }
     })(list[i][0], list[i][1]);
   }
@@ -8313,6 +8353,23 @@ function setCls(el, cls, on) {
   c[cls] = on;
   el.classList.toggle(cls, !!on);
 }
+/* v26: 인생 도약 버튼의 한 줄 부제 — 좁은 화면/큰 수치에서도 줄바꿈·잘림 없이 들어가도록 글자 크기를 맞춘다 */
+function fitEvolveSub() {
+  const el = UI && UI.evSub; if (!el) return;
+  if (!UI.evolveBtn.classList.contains('solo')) { if (el.style.fontSize) el.style.fontSize = ''; el._fitKey = ''; return; }
+  const key = el.textContent + '|' + el.clientWidth + '|' + el.offsetWidth;
+  if (el._fitKey === key) return;
+  el._fitKey = key;
+  el.style.fontSize = '';
+  let fs = parseFloat(getComputedStyle(el).fontSize) || 10.5;
+  let guard = 0;
+  while (el.scrollWidth > el.clientWidth + 0.5 && fs > 6.5 && guard < 28) {
+    fs -= 0.25;
+    el.style.fontSize = fs.toFixed(2) + 'px';
+    guard++;
+  }
+  el._fitKey = el.textContent + '|' + el.clientWidth + '|' + el.offsetWidth;
+}
 
 
 function fitCtrlHint() {
@@ -8455,6 +8512,8 @@ function syncUI() {
     const can = !maxed && G.p.money >= cost && state === 'playing';
     setCls(UI.evolveBtn, 'maxed', false);
     setCls(UI.evolveBtn, 'atk', true);
+    UI.evolveBtn.classList.remove('solo');
+    if (UI.evSub.style.fontSize) UI.evSub.style.fontSize = '';
     setCls(UI.evolveBtn, 'needgold', false);
     setCls(UI.evolveBtn, 'maxatk', maxed);
     setCls(UI.evolveBtn, 'ready', can);
@@ -8481,14 +8540,17 @@ function syncUI() {
     /* v7: 진행바는 'XP 와 골드 중 덜 찬 쪽' — 둘 다 차아 진화가 열린다 */
     const w = (Math.min(1, G.p.xp / need, G.p.money / cost) * 100).toFixed(1) + '%';
     UI.evolveBtn.classList.remove('atk');
+    UI.evolveBtn.classList.add('solo');
     setCls(UI.evolveBtn, 'needgold', xpOk && !goldOk);
     UI.evolveBtn.classList.toggle('ready', ready && state === 'playing');
     if (lastUI.evW !== w) { lastUI.evW = w; UI.evFill.style.width = w; }
     setText(UI.evTitle, ready ? L('CHAPTER UP!', '인생 도약!') : L('Chapter Up', '인생 도약'));
-    /* v7: 버튼에 XP 와 골드를 항상 같이 보여 준다 — 'XP 120/120 · $180/180' + 다음 시대 */
+    /* v7: 버튼에 XP 와 골드를 항상 같이 보여 준다 — 'XP 120/120 · $180/180'
+       v26: 아래 '→ 다음 단계' 줄 제거 — 제목(인생 도약) + 핵심 수치 한 줄만 */
     const xpTxt = 'XP ' + Math.floor(G.p.xp) + '/' + need;                          // v25: 초과 경험치 그대로 표시
     const goldTxt = '$' + Math.floor(Math.min(G.p.money, cost)) + '/' + cost;
-    setText(UI.evSub, xpTxt + ' · ' + goldTxt + '\n' + L('→ ' + eraFull(G.p.era + 1), '→ ' + eraFull(G.p.era + 1)));
+    setText(UI.evSub, xpTxt + ' · ' + goldTxt);
+    fitEvolveSub();
   }
   // 궁극기 버튼
   const u = G.p.ult;
@@ -8516,7 +8578,7 @@ function syncUI() {
       const fw = (Math.min(1, G.p.money / Math.max(1, fc)) * 100).toFixed(0) + '%';
       if (lastUI.flW !== fw) { lastUI.flW = fw; UI.flFill.style.width = fw; }
       setText(UI.flTitle, L('🏗 Build ' + (nf + 1) + 'F', '🏗 ' + (nf + 1) + '층 건설'));
-      setText(UI.flSub, '$' + commaNum(fc) + '\n' + L('+ Turret Lv.1', '+ 터렛 Lv.1'));
+      setText(UI.flSub, '$' + commaNum(fc) + '\n' + L('Empty site', '빈 부지 추가'));
     }
   }
   // v24: 무기 강화 버튼(갈색) — 선택한 층의 무기를 Lv.1 → Lv.8 로 올린다. 층 건설(초록)과 역할·색 분리
@@ -8526,7 +8588,7 @@ function syncUI() {
       setCls(UI.turretBtn, 'maxed', false); setCls(UI.turretBtn, 'cant', true); setCls(UI.turretBtn, 'build', false);
       if (lastUI.turW !== '0%') { lastUI.turW = '0%'; UI.turFill.style.width = '0%'; }
       setText(UI.turTitle, L('🔫 Turret Up', '🔫 터렛 강화'));
-      setText(UI.turSub, L('Build a floor first', '층을 먼저 건설'));
+      setText(UI.turSub, L('Build a site first', '부지를 먼저 건설'));
     } else if (lv >= TURRET_MAX) {
       setCls(UI.turretBtn, 'maxed', true); setCls(UI.turretBtn, 'cant', false); setCls(UI.turretBtn, 'build', false);
       if (lastUI.turW !== '100%') { lastUI.turW = '100%'; UI.turFill.style.width = '100%'; }
@@ -8535,12 +8597,18 @@ function syncUI() {
     } else {
       const cost = weaponCost(lv);
       setCls(UI.turretBtn, 'maxed', false);
-      setCls(UI.turretBtn, 'cant', G.p.money < cost || state !== 'playing');
-      setCls(UI.turretBtn, 'build', false);
+      const canBuy = G.p.money >= cost && state === 'playing';
+      setCls(UI.turretBtn, 'cant', !canBuy);
+      setCls(UI.turretBtn, 'build', lv <= 0 && canBuy);   // v26: 빈 부지에 터렛을 살 수 있으면 버튼을 밝힌다
       const tw = (Math.min(1, G.p.money / Math.max(1, cost)) * 100).toFixed(0) + '%';
       if (lastUI.turW !== tw) { lastUI.turW = tw; UI.turFill.style.width = tw; }
       setText(UI.turTitle, L('🔫 Turret Up', '🔫 터렛 강화'));
-      setText(UI.turSub, L((tSel + 1) + 'F Lv.' + lv + '→' + (lv + 1), (tSel + 1) + '층 Lv.' + lv + '→' + (lv + 1)) + '\n$' + commaNum(cost));
+      if (lv <= 0) {
+        /* v26: 빈 부지(Lv.0) → Lv.1 터렛 구입 */
+        setText(UI.turSub, L((tSel + 1) + 'F Buy turret', (tSel + 1) + '층 터렛 구입') + '\n$' + commaNum(cost));
+      } else {
+        setText(UI.turSub, L((tSel + 1) + 'F Lv.' + lv + '→' + (lv + 1), (tSel + 1) + '층 Lv.' + lv + '→' + (lv + 1)) + '\n$' + commaNum(cost));
+      }
     }
   }
   // 배속 · 일시정지
@@ -8708,6 +8776,7 @@ window.__lwTuneEcon = function (o) {
   if (o.turretCd) { for (let i = 0; i < o.turretCd.length; i++) TURRET.cd[i] = o.turretCd[i]; }
   if (o.weaponCost) { for (let i = 0; i < Math.min(7, o.weaponCost.length); i++) TURRET.wcost[i] = o.weaponCost[i]; }
   if (o.floorCost) { for (let i = 0; i < Math.min(4, o.floorCost.length); i++) TURRET.floorCost[i] = o.floorCost[i]; }
+  if (o.buyCost !== undefined) TURRET.wcost0 = o.buyCost;
   if (o.turretCost) { for (let i = 0; i < Math.min(7, o.turretCost.length); i++) TURRET.wcost[i] = o.turretCost[i]; }
   if (o.enemyDelay) { for (let i = 0; i < o.enemyDelay.length; i++) ENEMY_SPAWN_DELAY[i] = o.enemyDelay[i]; }
   if (o.killRate !== undefined) KILL_MONEY_RATE = o.killRate;
@@ -8724,7 +8793,7 @@ window.__lwTuneEcon = function (o) {
   if (o.killXp) { for (let e = 0; e < o.killXp.length; e++) for (let r = 0; r < 3; r++) KILL_XP[e][r] = o.killXp[e][r]; }
   if (o.late) { for (const k in o.late) { const L = DIFFS[k] && DIFFS[k].late; if (!L) continue; for (const f in o.late[k]) L[f] = o.late[k][f]; } }
   return { startMoney: START_MONEY, income1: ERAS[0].income, costs1: ERAS[0].units.map(function (u) { return u.cost; }),
-    floorCost: TURRET.floorCost.slice(0), weaponCost: TURRET.wcost.slice(0), turretDmg: TURRET.dmg.slice(0, 4), delay: ENEMY_SPAWN_DELAY.slice(0, 3), kill: KILL_MONEY_RATE };
+    floorCost: TURRET.floorCost.slice(0), weaponCost: TURRET.wcost.slice(0), buyCost: TURRET.wcost0, turretDmg: TURRET.dmg.slice(0, 4), delay: ENEMY_SPAWN_DELAY.slice(0, 3), kill: KILL_MONEY_RATE };
 };
 window.__lwBalance = function (cfg) {
   cfg = cfg || {};
@@ -8765,7 +8834,7 @@ window.__lwBalance = function (cfg) {
   const towerLowFloor = function () {
     const nf = Math.min(TURRET_FLOORS, G.p.tFloors | 0);
     let best = -1, bl = 99;
-    for (let i = 0; i < nf; i++) { const l = G.p.tLv[i] | 0; if (l > 0 && l < TURRET_MAX && l < bl) { bl = l; best = i; } }
+    for (let i = 0; i < nf; i++) { const l = G.p.tLv[i] | 0; if (l < TURRET_MAX && l < bl) { bl = l; best = i; } }   // v26: Lv.0 빈 부지 포함
     return best;
   };
   const tryTurretAuto = function (mul) {
@@ -8810,7 +8879,7 @@ window.__lwBalance = function (cfg) {
       if (G.p.era < 6) {
         if ((G.p.tFloors | 0) < 1 && G.p.money >= floorCost(0)) tryBuildFloor();
         else if (G.p.ult >= 100 && !cfg.noUlt) { useUltimate(); ultN++; }
-        else if ((G.p.tFloors | 0) >= 1 && (G.p.tLv[0] | 0) < 3 && G.p.money > weaponCost(G.p.tLv[0] | 0) * 1.6) tryUpgradeWeapon(0);
+        else if ((G.p.tFloors | 0) >= 1 && ((G.p.tLv[0] | 0) === 0 ? G.p.money >= weaponCost(0) : ((G.p.tLv[0] | 0) < 3 && G.p.money > weaponCost(G.p.tLv[0] | 0) * 1.6))) tryUpgradeWeapon(0);   // v26: 빈 부지면 Lv.1 구입 먼저
         else { if (G.p.money >= eraUpCost(G.p.era) || G.p.hp / G.p.maxHp < 0.5) spawnCheap(); else spawnRich(); tryEvolveMaybe(); }
         if (G.p.era >= 4) tryTurretAuto(2.5);
       } else {
@@ -8819,7 +8888,7 @@ window.__lwBalance = function (cfg) {
         const nfL = G.p.tFloors | 0;
         const _fc = nfL < TURRET_FLOORS ? floorCost(nfL) : Infinity;
         let _lf = -1, _bl = 99;
-        for (let i = 0; i < nfL; i++) { const l = G.p.tLv[i] | 0; if (l > 0 && l < TURRET_MAX && l < _bl) { _bl = l; _lf = i; } }
+        for (let i = 0; i < nfL; i++) { const l = G.p.tLv[i] | 0; if (l < TURRET_MAX && l < _bl) { _bl = l; _lf = i; } }   // v26: Lv.0 빈 부지 포함
         const _wc = _lf >= 0 ? weaponCost(_bl) : Infinity;
         if (_fc <= _wc) { if (G.p.money >= _fc) tryBuildFloor(); }
         else if (G.p.money >= _wc) { G.p.tSel = _lf; tryUpgradeWeapon(_lf); }
@@ -8847,7 +8916,7 @@ window.__lwBalance = function (cfg) {
       /* v24 smart: 1층 건설 → 유닛 소수 → 진화 → 타워 증축·무기 강화 순환 */
       if ((G.p.tFloors | 0) < 1 && G.p.money >= floorCost(0)) tryBuildFloor();
       else if (G.p.ult >= 100) { useUltimate(); ultN++; }
-      else if ((G.p.tFloors | 0) >= 1 && (G.p.tLv[0] | 0) < 3 && G.p.money > weaponCost(G.p.tLv[0] | 0) * 1.6) tryUpgradeWeapon(0);
+      else if ((G.p.tFloors | 0) >= 1 && ((G.p.tLv[0] | 0) === 0 ? G.p.money >= weaponCost(0) : ((G.p.tLv[0] | 0) < 3 && G.p.money > weaponCost(G.p.tLv[0] | 0) * 1.6))) tryUpgradeWeapon(0);   // v26: 빈 부지면 Lv.1 구입 먼저
       else { if (G.p.money >= (G.p.era < 6 ? eraUpCost(G.p.era) : 0) || G.p.hp / G.p.maxHp < 0.5) spawnCheap(); else spawnRich(); tryEvolveMaybe(); }
       if (G.p.era >= 4) tryTurretAuto(cfg.towerMul || 2.5);
     }
@@ -8988,7 +9057,7 @@ window.__lwSimAuto = function (seconds, opt) {
       let _nf = G.p.tFloors | 0;
       if (_nf >= 1 && _nf < TURRET_FLOORS && G.p.money > floorCost(_nf) * _tm) { if (tryBuildFloor()) _nf = G.p.tFloors | 0; }
       let _tf = -1, _bl = 99;
-      for (let _i = 0; _i < _nf; _i++) { const _l = G.p.tLv[_i] | 0; if (_l > 0 && _l < TURRET_MAX && _l < _bl) { _bl = _l; _tf = _i; } }
+      for (let _i = 0; _i < _nf; _i++) { const _l = G.p.tLv[_i] | 0; if (_l < TURRET_MAX && _l < _bl) { _bl = _l; _tf = _i; } }   // v26: Lv.0 빈 부지 포함
       if (_tf >= 0 && G.p.money > weaponCost(G.p.tLv[_tf] | 0) * _tm) { G.p.tSel = _tf; tryUpgradeWeapon(_tf); }
     }
     const U = ERAS[G.p.era].units;
@@ -9717,7 +9786,7 @@ window.__lwTurretInfo = function () {
   return {
     floors: nf, lv: lv, levels: (G.p.tLv || []).slice(0, 4), sel: pTurretSel(),
     floorCost: [0, 1, 2, 3].map(function (i) { return floorCost(i); }),
-    weaponCost: [1, 2, 3, 4, 5, 6, 7].map(function (l) { return weaponCost(l); }),
+    weaponCost: [1, 2, 3, 4, 5, 6, 7].map(function (l) { return weaponCost(l); }), buyCost: weaponCost(0),
     nextFloorCost: nf < TURRET_FLOORS ? floorCost(nf) : null,
     range: lv > 0 ? TURRET.range[lv - 1] : 0, rangeCap: TURRET_RANGE_CAP,
     floorRanges: (G.p.tLv || []).slice(0, 4).map(function (l) { return l > 0 ? TURRET.range[l - 1] : 0; }),
@@ -9796,7 +9865,7 @@ window.__lwTurretOps = {
   select: function (floor) { lastUI = {}; syncUI(); return pTurretSel(); },
   info: function () { return { floors: G.p.tFloors | 0, tLv: (G.p.tLv || []).slice(0, 4), sel: pTurretSel(), money: Math.round(G.p.money),
     floorCost: [0, 1, 2, 3].map(function (i) { return floorCost(i); }),
-    weaponCost: [1, 2, 3, 4, 5, 6, 7].map(function (l) { return weaponCost(l); }),
+    weaponCost: [1, 2, 3, 4, 5, 6, 7].map(function (l) { return weaponCost(l); }), buyCost: weaponCost(0),
     dr: pTurretDr(), siegeCd: Math.round((G.p.siegeCd || 0) * 100) / 100,
     tCd: (G.p.tCd || []).slice(), tAng: (G.p.tAng || []).slice().map(function (a) { return Math.round(a * 100) / 100; }) }; }
 };
