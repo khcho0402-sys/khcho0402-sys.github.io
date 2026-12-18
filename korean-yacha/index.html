@@ -1,5 +1,14 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v29 (2026-12-18)
+<!-- Korean YACHA: Life War · v30 (2026-12-18)
+     · v30 터렛 너프(규희님: '티렛이 너무쎄 5단계가 맥스단계 데미지링 속도로해줘'):
+       · 터렛(층별 무기) Lv.1~8 데미지·발사 간격의 맥스(8단계) 상한을 '기존 v29 Lv.5' 화력으로 내린다
+         · 데미지 [31, 48, 71, 102, 142, 194, 254, 332] → [31, 39, 48, 60, 74, 92, 114, 142]
+           (기존 Lv.1 31 ~ 기존 Lv.5 142 구간을 8단계로 기하 보간 — Lv.8 = 142 = 기존 5단계 데미지)
+         · 발사 간격(cd) [0.62, 0.58, 0.54, 0.50, 0.46, 0.42, 0.38, 0.34] → [0.62, 0.597, 0.574, 0.551, 0.529, 0.506, 0.483, 0.46]
+           (기존 Lv.1 0.62 ~ 기존 Lv.5 0.46 구간을 8단계로 선형 보간 — Lv.8 = 0.46초 = 기존 5단계 공격속도)
+         · 터렛 DPS: Lv.5 309→140 (-55%) · Lv.8 976→309 (-68%) — 만렙 타워가 기존 5단계 화력
+         · 사거리·기지 방어(baseDr)·강화 비용은 그대로 (요청은 데미지·속도) · 적 터렛도 같은 테이블 공용
+       · data-ver="v30" · 스프라이트 요청 ?v=30 (경로 sprites/v23/ 유지 — 그림 자체는 v23 그대로)
      · v29 밸런스(규희님: '비싼 유닛 가격을 좀더 많이 올려야될것같고 진영 피를 좀 내려야할듯 ㅠㅠ데미지가 안달아' +
        '초반기에는 괜찮은데 후반기는 너무 인생도약이 빨라 경험치가 빨리차서 좀 느리게해줘'):
        · 4번 슬롯 정예 유닛(7단계 전부) 가격 ×1.70 (+70%) — 16→28(보행기 땡깡) · 27→46(태권 흑띠 대장) · 49→84(일진 대장)
@@ -177,7 +186,7 @@
      · 시뮬: 1-D x정렬 전투 판정, 제로-GC 객체 풀, 제자리 압축
      · 물량: 진영당 30기 (양 진영 60기 교전)
      · 밸런스: 초반은 '터렛(건물) 먼저' — 터렛 광역 화력으로 버티고 진화 -->
-<html lang="en" data-wide data-ver="v29">
+<html lang="en" data-wide data-ver="v30">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -1571,8 +1580,12 @@ const TURRET = {
        = 일반 한 판 총수입(~4.5만)의 약 4.5배 · 7시대 자연수입만으로 약 25분 — 정말 오랫동안 게임해야 닿는 최종 목표 */
   wcost: [24, 40, 80, 150, 260, 440, 800],
   /* v15: 터렛을 '핵심 공략 수단'으로 — 사거리 198에서 시작, 만렙(420)은 적 기지(401)를 넘어 적 진영까지 커버한다. */
-  dmg:   [31, 48, 71, 102, 142, 194, 254, 332],     // × ERA_SCALE[현재 시대] — 층별 무기 레벨별
-  cd:    [0.62, 0.58, 0.54, 0.50, 0.46, 0.42, 0.38, 0.34],
+  /* v30: 터렛 너프 — Lv.8(맥스) 상한 = 기존 v29 Lv.5 화력(데미지 142 · 간격 0.46초)
+     · dmg: 기존 Lv.1 31 ~ 기존 Lv.5 142 구간을 8단계로 기하 보간 (×1.243/단계) → Lv.8 = 142
+     · cd:  기존 Lv.1 0.62 ~ 기존 Lv.5 0.46 구간을 8단계로 선형 보간 (-0.0229/단계) → Lv.8 = 0.46초
+     · DPS: Lv.1 50 · Lv.2 65 · Lv.3 84 · Lv.4 109 · Lv.5 140 · Lv.6 182 · Lv.7 236 · Lv.8 309 (v29 Lv.8 976) */
+  dmg:   [31, 39, 48, 60, 74, 92, 114, 142],       // × ERA_SCALE[현재 시대] — 층별 무기 레벨별 (v30: 기존 Lv.5 상한)
+  cd:    [0.62, 0.597, 0.574, 0.551, 0.529, 0.506, 0.483, 0.46],   // v30: 기존 Lv.5(0.46) 상한
   range: [198, 212, 228, 248, 270, 292, 356, 420],  // 단계별 사거리
   /* v24: 층별 기지 방어(받는 피해 감소) — 무기 1문당 v23의 절반. 2층 Lv4 = v23 2칸 Lv4와 동일(6%), 4층 Lv8 합산 = 상한 36% */
   baseDr:[0, 0.01, 0.02, 0.03, 0.045, 0.06, 0.075, 0.09],
@@ -7960,7 +7973,7 @@ function loadPngSprites() {
   for (let i = 0; i < PNG_N; i++) {
     (function (idx) {
       const inl = PNG_INLINE[PNG_SPR.files[idx]];
-      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=29');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
+      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=30');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
       let tries = 0;
       const grab = function () {
         try {
@@ -7995,7 +8008,7 @@ const RUSH_SPR = { stroller: null, moto: null };
         const im = new Image();
         im.onload = function () { RUSH_SPR[kind] = im; };
         im.onerror = function () { RUSH_SPR[kind] = null; };
-        im.src = 'sprites/v23/' + file + '.png?v=29';
+        im.src = 'sprites/v23/' + file + '.png?v=30';
       } catch (e) { RUSH_SPR[kind] = null; }
     })(list[i][0], list[i][1]);
   }
@@ -9915,6 +9928,11 @@ window.__lwDemo = function (cfg) {
   return { era: era + 1, foe: nFoe, ranged: myRanged.length, tanks: myTank.length };
 };
 
+/* v30 검증용: 터렛 레벨별 테이블(데미지·발사 간격·사거리·기지 방어) + 아군 터렛 x */
+window.__lwTurretTable = function () {
+  return { dmg: TURRET.dmg.slice(), cd: TURRET.cd.slice(), range: TURRET.range.slice(), baseDr: TURRET.baseDr.slice(),
+    max: TURRET_MAX, floors: TURRET_FLOORS, eraScale: ERA_SCALE.slice(), tx: BASE_PLAYER_X - TURRET_DX, baseX: BASE_PLAYER_X };
+};
 /* v12 검증용: 터렛 사거리·조준각·적 기지 거리 */
 window.__lwTurretInfo = function () {
   if (!G) return null;
