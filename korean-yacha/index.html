@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v24 (2026-12-18)
+<!-- Korean YACHA: Life War · v25 (2026-12-18)
+     · v25 문구 수정: 하단 버튼 '🔫 무기 강화' → '🔫 터렛 강화' (EN '🔫 Turret Up' — 모바일에서 'Upgrade Turret'가 잘려 'Turret Up'로)
+       · '+ 무기 Lv.1' → '+ 터렛 Lv.1' (EN '+ Turret Lv.1') · 배너 '무기 Lv.x' → '터렛 Lv.x' (EN 'WEAPON' → 'TURRET')
+       · data-ver="v25" · 스프라이트 요청 ?v=25 (경로 sprites/v23/ 유지 — 그림 자체는 v23 그대로)
      · v24 기지 터렛 대개편: '칸(슬롯) 3개' → '기지 위로 층을 쌓는 타워(최대 4층) + 층별 무기 8단계(Lv.1~8)'
        · 층 건설 비용 [12, 70, 220, 600] × 시대배율 [1,2,3.6,7,11.5,17,25] — 위층일수록 급격히 무거워진다
        · 무기 업그레이드 Lv.1→2 … Lv.7→8 [24, 40, 80, 150, 260, 440, 800] × 시대배율 — v23 대비 대폭 상향
@@ -10,7 +13,7 @@
        · 기지 방어 = 지은 층 baseDr 합산(무기 1문당 v23의 절반 · 상한 36%) → 2층 Lv4 = v23 2칸 Lv4와 동등
        · 시작 배너 교체: 'BUILD THE TURRET FIRST!' → '상대 기지를 파괴하라! / 유닛을 소환하고 인생 도약으로 전선을 밀어붙여 적 기지를 무너뜨리세요.' (+ EN)
        · 시작 화면 미니멀: 난이도 카드 설명 제거(버튼 이름만) · 안내 문구 축약 · 배너 글줄 자동 줄바꿈(모바일 잘림 수정)
-       · data-ver="v24" · 스프라이트 요청 ?v=24 (경로 sprites/v23/ 유지 — 그림 자체는 v23 그대로)
+       · data-ver=v24 · 스프라이트 요청 ?v=24 (경로 sprites/v23/ 유지 — 그림 자체는 v23 그대로)
      · v23 하단 유닛 버튼 아이콘 ↔ 전장 유닛 그림 100% 일치 버그 수정(원인: 버튼 미리보기는 게임 시작·도약 때 한 번만 그려서,
        스프라이트 PNG가 늦게 도착하는 폰·느린 회선에서는 버튼만 옛 벡터 그림으로 남고 전장은 새 일러스트로 떠 버렸다)
        → 그림이 도착하는 즉시·시대가 바뀌는 즉시 버튼 4칸을 다시 그린다(syncUI 90ms 안에 반영) + 버튼 실제 CSS 크기로 렌더
@@ -120,7 +123,7 @@
      · 시뮬: 1-D x정렬 전투 판정, 제로-GC 객체 풀, 제자리 압축
      · 물량: 진영당 30기 (양 진영 60기 교전)
      · 밸런스: 초반은 '터렛(건물) 먼저' — 터렛 광역 화력으로 버티고 진화 -->
-<html lang="en" data-wide data-ver="v24">
+<html lang="en" data-wide data-ver="v25">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -1153,7 +1156,7 @@ input[type=range]::-moz-range-thumb{ width:18px; height:18px; border-radius:50%;
       <button class="abtn" id="evolveBtn"><i class="fill"></i><span class="atitle">Chapter Up</span><span class="asub">XP 0/55 · $0/36</span></button>
       <button class="abtn" id="ultBtn"><i class="fill"></i><span class="atitle">Ultimate</span><span class="asub">0%</span></button>
       <button class="abtn" id="floorBtn"><i class="fill"></i><span class="atitle">🏗 Build 1F</span><span class="asub">$12</span></button>
-      <button class="abtn" id="turretBtn"><i class="fill"></i><span class="atitle">🔫 Weapon Up</span><span class="asub">Lv.1→8</span></button>
+      <button class="abtn" id="turretBtn"><i class="fill"></i><span class="atitle">🔫 Turret Up</span><span class="asub">Lv.1→8</span></button>
     </div>
   </footer>
   <div id="settings" class="hidden" role="dialog" aria-modal="true" aria-label="Sound settings">
@@ -2751,8 +2754,8 @@ function tryBuildFloor() {
   spawnSparks(tx, GY + TURRET_Y[G.p.era] - 4 - TURRET_FH * (have + 1), IS_MOBILE ? 10 : 16, ['#ffd166', '#7af7ff', '#ffffff']);
   sfx('upgrade');
   const nf = G.p.tFloors;
-  setBanner(L('🏗 TOWER ' + nf + 'F BUILT — WEAPON Lv.1', '🏗 기지 타워 ' + nf + '층 건설 — 무기 Lv.1'),
-    L('Weapon Lv.1 mounted on ' + nf + 'F · upgrade to Lv.8', nf + '층에 무기 Lv.1 장착 · 무기 강화로 Lv.8까지'), '#ffd166');
+  setBanner(L('🏗 TOWER ' + nf + 'F BUILT — TURRET Lv.1', '🏗 기지 타워 ' + nf + '층 건설 — 터렛 Lv.1'),
+    L('Turret Lv.1 mounted on ' + nf + 'F · upgrade to Lv.8', nf + '층에 터렛 Lv.1 장착 · 터렛 강화로 Lv.8까지'), '#ffd166');
   G.shake = Math.max(G.shake, 3 + nf);
   lastUI = {}; syncUI();
   return true;
@@ -2781,8 +2784,8 @@ function tryUpgradeWeapon(floor) {
   const ftag = L((floor + 1) + 'F', (floor + 1) + '층');
   const allMax = lastOne && pTurretMaxed();
   setBanner(allMax ? L('🏰 FULL TOWER MAX — SHELLING STARTS!', '🏰 4층 만렙 완성 — 적 기지 포격 시작!')
-                   : (lastOne ? L('🔫 ' + ftag + ' WEAPON Lv.8 MAX!', '🔫 ' + ftag + ' 무기 Lv.8 MAX!')
-                              : L('🔫 ' + ftag + ' WEAPON Lv.' + nl, '🔫 ' + ftag + ' 무기 Lv.' + nl)),
+                   : (lastOne ? L('🔫 ' + ftag + ' TURRET Lv.8 MAX!', '🔫 ' + ftag + ' 터렛 Lv.8 MAX!')
+                              : L('🔫 ' + ftag + ' TURRET Lv.' + nl, '🔫 ' + ftag + ' 터렛 Lv.' + nl)),
     allMax
       ? L('All 4 floors Lv.8 · shells the enemy base every 0.9s', '4층 모두 Lv.8 · 0.9초마다 적 기지를 포격')
       : (lastOne
@@ -7805,7 +7808,7 @@ function loadPngSprites() {
   for (let i = 0; i < PNG_N; i++) {
     (function (idx) {
       const inl = PNG_INLINE[PNG_SPR.files[idx]];
-      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=24');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
+      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=25');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
       let tries = 0;
       const grab = function () {
         try {
@@ -7840,7 +7843,7 @@ const RUSH_SPR = { stroller: null, moto: null };
         const im = new Image();
         im.onload = function () { RUSH_SPR[kind] = im; };
         im.onerror = function () { RUSH_SPR[kind] = null; };
-        im.src = 'sprites/v23/' + file + '.png?v=24';
+        im.src = 'sprites/v23/' + file + '.png?v=25';
       } catch (e) { RUSH_SPR[kind] = null; }
     })(list[i][0], list[i][1]);
   }
@@ -8556,7 +8559,7 @@ function syncUI() {
       const fw = (Math.min(1, G.p.money / Math.max(1, fc)) * 100).toFixed(0) + '%';
       if (lastUI.flW !== fw) { lastUI.flW = fw; UI.flFill.style.width = fw; }
       setText(UI.flTitle, L('🏗 Build ' + (nf + 1) + 'F', '🏗 ' + (nf + 1) + '층 건설'));
-      setText(UI.flSub, '$' + commaNum(fc) + '\n' + L('+ weapon Lv.1', '+ 무기 Lv.1'));
+      setText(UI.flSub, '$' + commaNum(fc) + '\n' + L('+ Turret Lv.1', '+ 터렛 Lv.1'));
     }
   }
   // v24: 무기 강화 버튼(갈색) — 선택한 층의 무기를 Lv.1 → Lv.8 로 올린다. 층 건설(초록)과 역할·색 분리
@@ -8565,12 +8568,12 @@ function syncUI() {
     if (nf <= 0) {
       setCls(UI.turretBtn, 'maxed', false); setCls(UI.turretBtn, 'cant', true); setCls(UI.turretBtn, 'build', false);
       if (lastUI.turW !== '0%') { lastUI.turW = '0%'; UI.turFill.style.width = '0%'; }
-      setText(UI.turTitle, L('🔫 Weapon Up', '🔫 무기 강화'));
+      setText(UI.turTitle, L('🔫 Turret Up', '🔫 터렛 강화'));
       setText(UI.turSub, L('Build a floor first', '층을 먼저 건설'));
     } else if (lv >= TURRET_MAX) {
       setCls(UI.turretBtn, 'maxed', true); setCls(UI.turretBtn, 'cant', false); setCls(UI.turretBtn, 'build', false);
       if (lastUI.turW !== '100%') { lastUI.turW = '100%'; UI.turFill.style.width = '100%'; }
-      setText(UI.turTitle, L('🔫 Weapon Up', '🔫 무기 강화'));
+      setText(UI.turTitle, L('🔫 Turret Up', '🔫 터렛 강화'));
       setText(UI.turSub, L((tSel + 1) + 'F Lv.8 MAX', (tSel + 1) + '층 Lv.8 MAX'));
     } else {
       const cost = weaponCost(lv);
@@ -8579,7 +8582,7 @@ function syncUI() {
       setCls(UI.turretBtn, 'build', false);
       const tw = (Math.min(1, G.p.money / Math.max(1, cost)) * 100).toFixed(0) + '%';
       if (lastUI.turW !== tw) { lastUI.turW = tw; UI.turFill.style.width = tw; }
-      setText(UI.turTitle, L('🔫 Weapon Up', '🔫 무기 강화'));
+      setText(UI.turTitle, L('🔫 Turret Up', '🔫 터렛 강화'));
       setText(UI.turSub, L((tSel + 1) + 'F Lv.' + lv + '→' + (lv + 1), (tSel + 1) + '층 Lv.' + lv + '→' + (lv + 1)) + '\n$' + commaNum(cost));
     }
   }
