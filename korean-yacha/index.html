@@ -1,5 +1,13 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v22 (2026-12-18)
+<!-- Korean YACHA: Life War · v23 (2026-12-18)
+     · v23 하단 유닛 버튼 아이콘 ↔ 전장 유닛 그림 100% 일치 버그 수정(원인: 버튼 미리보기는 게임 시작·도약 때 한 번만 그려서,
+       스프라이트 PNG가 늦게 도착하는 폰·느린 회선에서는 버튼만 옛 벡터 그림으로 남고 전장은 새 일러스트로 떠 버렸다)
+       → 그림이 도착하는 즉시·시대가 바뀌는 즉시 버튼 4칸을 다시 그린다(syncUI 90ms 안에 반영) + 버튼 실제 CSS 크기로 렌더
+     · v23 스프라이트 경로 sprites/v22/ → sprites/v23/ (?v=23) — 기기에 남은 옛 그림 캐시까지 확실히 우회
+     · v23 골드 수급 늦춤(돈이 남아돌던 문제): 처치 골드 ×0.40 → ×0.34 · 6~7단계 초당 자연 수입 117/195 → 92/135
+       → 유닛을 아껴 모아 뽑아야 하고, 터렛·궁극기 조합으로 버텨야 한다
+     · v23 난이도 상향: 적 자연 수입 노말 ×1.14 → ×1.18 · 하드 ×1.42 → ×1.50 (+하드 유닛 체력 1.80·공격 1.60·웨이브 간격 17초),
+       후반 웨이브 수입 배율 노말 1.55 → 1.70 · 하드 1.22 → 1.35
      · v22 유닛 골드 비용 전 단계 상향(1~7단계 ×1.8 안팎) — 돈이 남아돌며 막 뽑히던 것을 조이고
        터렛·궁극기·유닛 조합으로 버티다 역전하는 전쟁시대식 텐션으로 조정
      · v22 적 AI 유닛 생성 웨이브화: 무한 연속 스폰 → [웨이브(묶음 출격) → 휴지기(정비)] 반복.
@@ -101,7 +109,7 @@
      · 시뮬: 1-D x정렬 전투 판정, 제로-GC 객체 풀, 제자리 압축
      · 물량: 진영당 30기 (양 진영 60기 교전)
      · 밸런스: 초반은 '터렛(건물) 먼저' — 터렛 광역 화력으로 버티고 진화 -->
-<html lang="en" data-wide data-ver="v22">
+<html lang="en" data-wide data-ver="v23">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -1098,8 +1106,8 @@ input[type=range]::-moz-range-thumb{ width:18px; height:18px; border-radius:50%;
         <div class="sjourney" id="startJourney">Toddler → Kid → Teen → Young Adult → Prime → Cyber → Transcend</div>
         <div class="diffList">
           <button class="diffBtn easy" data-diff="easy"><span class="dname"><span class="dn">Easy</span><span class="den">EASY</span></span><span class="ddesc">Relaxed start<br>Build turret · hold the line</span><span class="darrow">▶</span></button>
-          <button class="diffBtn normal sel" data-diff="normal"><span class="dname"><span class="dn">Normal</span><span class="den">NORMAL</span></span><span class="ddesc">Turret first, then chapter up<br>Enemy income ×1.14 · late-game escalation</span><span class="darrow">▶</span></button>
-          <button class="diffBtn hard" data-diff="hard"><span class="dname"><span class="dn">Hard</span><span class="den">HARD</span></span><span class="ddesc">One slip and you lose<br>Enemy income ×1.5 · relentless late game</span><span class="darrow">▶</span></button>
+          <button class="diffBtn normal sel" data-diff="normal"><span class="dname"><span class="dn">Normal</span><span class="den">NORMAL</span></span><span class="ddesc">Turret first, then chapter up<br>Enemy income ×1.18 · late-game escalation</span><span class="darrow">▶</span></button>
+          <button class="diffBtn hard" data-diff="hard"><span class="dname"><span class="dn">Hard</span><span class="den">HARD</span></span><span class="ddesc">One slip and you lose<br>Enemy income ×1.50 · relentless late game</span><span class="darrow">▶</span></button>
         </div>
         <button id="startBtn"><span class="sb-t">게임 시작</span><span class="sb-s" id="startBtnDiff">NORMAL</span></button>
         <div class="ctrlhint" id="ctrlHint"><span class="hint-d">Tap/click a unit to summon · 1–4 summon · E chapter up · Q ultimate · T turret · P pause</span><span class="hint-m">Tap a unit to summon · Chapter Up · Ultimate · Pause</span></div>
@@ -1319,7 +1327,7 @@ function atkDrAdd() { const lv = atkLv(); return lv > 0 ? ATK_BOOST.dr[atkIdx(lv
 function atkHpMul() { const lv = atkLv(); return lv > 0 ? ATK_BOOST.hp[atkIdx(lv)] : 1; }
 function atkBaseDr() { const lv = atkLv(); return lv > 0 ? ATK_BOOST.baseDr[atkIdx(lv)] : 0; }
 function atkMaxed() { return atkLv() >= ATK_MAX; }
-let KILL_MONEY_RATE = 0.4;         // 적 처치 시 버는 달러 = 적 비용 × 이 값
+let KILL_MONEY_RATE = 0.34;        // 적 처치 시 버는 달러 = 적 비용 × 이 값 (v23: 0.4 → 0.34 — 처치로 돈이 불어나지 않게)
 
 /* ---- v4 밸런스: 시대가 오를수록 압도적으로 강해진다 (War-era 스타일) ----
    · 유닛 HP·공격력은 시대마다 약 2.05배씩 폭증
@@ -1417,28 +1425,28 @@ const DIFFS = {
   },
   normal: {
     key: 'normal', name: '노말', en: 'NORMAL', color: '#ffe08a',
-    desc: '터렛으로 버티고 도약 · 적 수입 1.14배',
-    incomeMul: 1.14, spawnMul: 1.0, xpMul: 1.25, turretMul: 1.0, wave: 3, waveGap: 30, cap: 26,
+    desc: '터렛으로 버티고 도약 · 적 수입 1.18배',
+    incomeMul: 1.18, spawnMul: 1.0, xpMul: 1.25, turretMul: 1.0, wave: 3, waveGap: 30, cap: 26,
     rubber: 0.80, catchup: 0.30, uHp: 1.32, uDmg: 1.24, over: 2, needMul: 1.0,
     strikeGap: 40, strikeN: 2, strikePct: 0.034, eBaseMul: 1.80,
     /* v15: 5시대(era 4)부터 적이 달라진다 — 터렛 Lv 3/4/4 → 4/5/6 + 후반 배율 */
     turretLv: [0, 1, 2, 2, 4, 5, 6], comp: [0.34, 0.30, 0.36], tempo: 1.0,
     turretLvP: [0, 1, 2, 2, 4, 5, 6],     // v15: 플레이어 시대 기준 적 터렛 레벨(적이 시대에서 뒤처져도 저격수 때부터 강화)
-    late: { from: 4, hp: 1.62, dmg: 1.45, spawn: 0.52, waveAdd: 2, waveGap: 0.62, tempo: 1.40, income: 1.55, capAdd: 4,
+    late: { from: 4, hp: 1.62, dmg: 1.45, spawn: 0.52, waveAdd: 2, waveGap: 0.62, tempo: 1.40, income: 1.70, capAdd: 4,
             strikeDmg: 1.60, strikeGap: 0.52, strikePct: 1.05, strikeAdd: 1,
             tDmg: 1.30, tCd: 0.85, tRng: 1.16, tSplash: 1.60,
             ultPeriod: 26, ultN: 8, ultDmg: 2.00, ultPct: 0.26, ultRad: 84, ultBasePct: 0.042 },
   },
   hard: {
     key: 'hard', name: '하드', en: 'HARD', color: '#ff9c9c',
-    desc: '방심하면 바로 패배 · 적 수입 1.42배',
-    incomeMul: 1.42, spawnMul: 1.0, xpMul: 1.35, turretMul: 1.40, wave: 4, waveGap: 19, cap: 26,
-    rubber: 1.0, catchup: 0.45, uHp: 1.70, uDmg: 1.55, over: 2, needMul: 1.05,
+    desc: '방심하면 바로 패배 · 적 수입 1.50배',
+    incomeMul: 1.50, spawnMul: 1.0, xpMul: 1.35, turretMul: 1.40, wave: 4, waveGap: 17, cap: 26,
+    rubber: 1.0, catchup: 0.45, uHp: 1.80, uDmg: 1.60, over: 2, needMul: 1.05,
     strikeGap: 27, strikeN: 3, strikePct: 0.026, eBaseMul: 2.30,
     /* v15: 하드도 5시대부터 적 터렛 5/6/6 + 후반 배율 */
     turretLv: [1, 2, 2, 3, 5, 6, 6], comp: [0.24, 0.30, 0.46], tempo: 1.05,
     turretLvP: [1, 2, 2, 3, 5, 6, 6],
-    late: { from: 4, hp: 1.32, dmg: 1.24, spawn: 0.72, waveAdd: 0, waveGap: 0.82, tempo: 1.15, income: 1.22, capAdd: 0,
+    late: { from: 4, hp: 1.32, dmg: 1.24, spawn: 0.72, waveAdd: 0, waveGap: 0.78, tempo: 1.18, income: 1.35, capAdd: 0,
             strikeDmg: 1.37, strikeGap: 0.75, strikePct: 1.32, strikeAdd: 0,
             tDmg: 1.10, tCd: 0.92, tRng: 1.14, tSplash: 1.55,
             ultPeriod: 38, ultN: 7, ultDmg: 1.60, ultPct: 0.215, ultRad: 78, ultBasePct: 0.035 },
@@ -1598,7 +1606,7 @@ const ERAS = [
   },
   {
     tag: '6단계', name: '미래기', alias: '로봇',
-    baseHp: 150000, income: 117, xpNeed: 9200,    // v15: 2700 → 5200 · v16: 5200 → 9200
+    baseHp: 150000, income: 92, xpNeed: 9200,    // v23: 117 → 92 (후반 돈 남아돌던 것 조임) · v16: 5200 → 9200
     ult: { name: '드론 공습', hint: '드론 편대가 상공에서 적진을 폭격!' },
     units: [
       { name: '경량 배틀봇', role: 0, cost: 29, hp: 2200, dmg: 286, cd: 0.7, range: 36, speed: 19 },
@@ -1610,7 +1618,7 @@ const ERAS = [
   },
   {
     tag: '7단계', name: '초월기', alias: '레이저 로봇',
-    baseHp: 400000, income: 195, xpNeed: 0,
+    baseHp: 400000, income: 135, xpNeed: 0,      // v23: 195 → 135
     ult: { name: '핵 출격', hint: '경고 후 적 기지에 핵미사일 낙하!' },
     units: [
       { name: '플라즈마 블레이드봇', role: 0, cost: 52, hp: 4500, dmg: 585, cd: 0.7, range: 38, speed: 19 },
@@ -1665,13 +1673,13 @@ const ERA_EN = [
 ];
 const DIFF_EN = {
   easy:   { name: 'Easy',   en: 'EASY',   desc: 'Relaxed start<br>Build turret · hold the line' },
-  normal: { name: 'Normal', en: 'NORMAL', desc: 'Turret first, then chapter up<br>Enemy income ×1.14 · late-game escalation' },
-  hard:   { name: 'Hard',   en: 'HARD',   desc: 'One slip and you lose<br>Enemy income ×1.42 · relentless late game' },
+  normal: { name: 'Normal', en: 'NORMAL', desc: 'Turret first, then chapter up<br>Enemy income ×1.18 · late-game escalation' },
+  hard:   { name: 'Hard',   en: 'HARD',   desc: 'One slip and you lose<br>Enemy income ×1.50 · relentless late game' },
 };
 const DIFF_KO = {
   easy:   { name: '이지', en: 'EASY',   desc: '여유롭게 입문<br>터렛부터 짓고 버티기' },
-  normal: { name: '노말', en: 'NORMAL', desc: '터렛으로 버티고 도약<br>적 수입 1.14배 · 5단계부터 적 강화' },
-  hard:   { name: '하드', en: 'HARD',   desc: '방심하면 바로 패배<br>적 수입 1.42배 · 후반 총공세' },
+  normal: { name: '노말', en: 'NORMAL', desc: '터렛으로 버티고 도약<br>적 수입 1.18배 · 5단계부터 적 강화' },
+  hard:   { name: '하드', en: 'HARD',   desc: '방심하면 바로 패배<br>적 수입 1.50배 · 후반 총공세' },
 };
 function diffName(k){ k = k || diffKey; if (LANG === 'ko') return (DIFFS[k] || DIFFS.normal).name; return (DIFF_EN[k] || DIFF_EN.normal).name; }
 function eraTag(i){ return LANG === 'ko' ? ERAS[i].tag : ERA_EN[i].tag; }
@@ -6389,7 +6397,9 @@ function renderPreviews() {
     const role = +btn.dataset.role;
     const cvp = btn.querySelector('canvas');
     if (!cvp || !G) continue;
-    const w = 42, h = 48;
+    /* v23: 브레이크포인트마다 버튼 캔버스 CSS 크기가 다르다 — 실제 크기로 그려 흐릿해지지 않게 */
+    const w = Math.max(16, Math.round(cvp.clientWidth || 42));
+    const h = Math.max(18, Math.round(cvp.clientHeight || 48));
     const d = Math.min(window.devicePixelRatio || 1, 2);
     cvp.width = Math.round(w * d); cvp.height = Math.round(h * d);
     const pc = cvp.getContext('2d');
@@ -6403,12 +6413,12 @@ function renderPreviews() {
       const gh = h - 3, gw = gh * im.width / im.height;
       /* v13: 가로로 넓은 유닛(e6r1 타이탄봇 aspect 1.30 등)이 너무 작아 보이지 않게
          높이를 34px 밑으로는 줄이지 않는다 (넘치는 좌우 1px 남짓만 잘린다) */
-      const k2 = Math.min(1, Math.max((w - 4) / gw, 34 / gh));
+      const k2 = Math.min(1, Math.max((w - 4) / gw, Math.min(34, gh * 0.72) / gh));
       pc.drawImage(im, (w - gw * k2) / 2, h - 1 - gh * k2, gw * k2, gh * k2);
       continue;
     }
     const top = UNIT_H[era][role];
-    const sc = Math.min(0.78, 42 / (top + 4));
+    const sc = Math.min(0.78, (h * 0.88) / (top + 4));
     pc.save();
     pc.translate(w / 2 - 3 * sc, h - 2);
     pc.scale(sc, sc);
@@ -7665,12 +7675,14 @@ const PNG_E2R3_ATK = 58;
 /* v20: 아틀라스 슬롯 → 시대 인덱스 (던진 슬롯 58·59 는 2단계=era 1 에 속한다) */
 function pngEraOf(i) { return i >= PNG_E2R3_ATK ? 1 : ((i / 8) | 0); }
 let pngBakeTimer = 0;
+/* v23: 하단 버튼 미리보기 갱신 표시 — 스프라이트가 늦게 도착해도 버튼이 옛 그림으로 남지 않게 */
+let previewDirty = false, previewKey = '';
 
 function loadPngSprites() {
   for (let i = 0; i < PNG_N; i++) {
     (function (idx) {
       const inl = PNG_INLINE[PNG_SPR.files[idx]];
-      const src = inl || ('sprites/v22/' + PNG_SPR.files[idx] + '.png?v=22');   // v22: 경로 자체를 sprites/v22/ 로 바꿔 옛 그림 캐시 원천 차단
+      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=23');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
       let tries = 0;
       const grab = function () {
         try {
@@ -7678,6 +7690,7 @@ function loadPngSprites() {
           im.onload = function () {
             PNG_SPR.img[idx] = im;
             PNG_SPR.ok[idx] = 1;
+            previewDirty = true;                              // v23: 도착 즉시 버튼 아이콘을 새 그림으로
             if (!pngBakeTimer) pngBakeTimer = setTimeout(pumpPngBake, 30);
           };
           im.onerror = function () {
@@ -7704,7 +7717,7 @@ const RUSH_SPR = { stroller: null, moto: null };
         const im = new Image();
         im.onload = function () { RUSH_SPR[kind] = im; };
         im.onerror = function () { RUSH_SPR[kind] = null; };
-        im.src = 'sprites/v22/' + file + '.png?v=22';
+        im.src = 'sprites/v23/' + file + '.png?v=23';
       } catch (e) { RUSH_SPR[kind] = null; }
     })(list[i][0], list[i][1]);
   }
@@ -8306,13 +8319,20 @@ function syncUI() {
     for (let qi = 0; qi < Q.length; qi++) if (Q[qi].role === role) qn++;
     if (b._qn !== qn) { b._qn = qn; if (qn) b.dataset.q = String(qn); else b.removeAttribute('data-q'); }
   }
+  /* v23: 버튼 아이콘 = 전장에 나오는 바로 그 그림으로 유지한다.
+     시대·스프라이트 도착 상태가 바뀌면(폰에서 PNG 가 늦게 오는 경우 포함) 버튼 4칸을 즉시 다시 그린다. */
+  {
+    const pe = G.p.era << 3;
+    const pvKey = G.p.era + '|' + (PNG_SPR.ok[pe] | 0) + (PNG_SPR.ok[pe + 2] | 0) + (PNG_SPR.ok[pe + 4] | 0) + (PNG_SPR.ok[pe + 6] | 0) + (previewDirty ? 1 : 0);
+    if (pvKey !== previewKey) { previewKey = pvKey; previewDirty = false; renderPreviews(); }
+  }
   /* v19: 생산 대기열 바 (최대 5칸) — 0번 칸 = 생산 중(진행 바), 1~4번 칸 = 대기 */
   if (UI.qslots) {
     const qEr = G.p.era;
     for (let i = 0; i < UI.qslots.length; i++) {
       const s = UI.qslots[i];
       const it = Q[i];
-      const key = it ? (qEr + ':' + it.role) : '';
+      const key = it ? (qEr + ':' + it.role + ':' + (PNG_SPR.ok[qEr * 8 + it.role * 2] | 0)) : '';   // v23: 그림 도착 후 다시 그린다
       if (s._qk !== key) { s._qk = key; drawQueueIcon(s, it ? qEr : -1, it ? it.role : -1); setCls(s, 'empty', !it); }
       setCls(s, 'qhead', i === 0 && !!it);
       const qw = (i === 0 && it) ? (Math.min(1, it.t / (PROD_TIME[it.role] || 1)) * 100).toFixed(0) + '%' : '0%';
