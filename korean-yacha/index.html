@@ -2,6 +2,13 @@
 <!-- Korean YACHA: Life War · v25 (2026-12-18)
      · v25 문구 수정: 하단 버튼 '🔫 무기 강화' → '🔫 터렛 강화' (EN '🔫 Turret Up' — 모바일에서 'Upgrade Turret'가 잘려 'Turret Up'로)
        · '+ 무기 Lv.1' → '+ 터렛 Lv.1' (EN '+ Turret Lv.1') · 배너 '무기 Lv.x' → '터렛 Lv.x' (EN 'WEAPON' → 'TURRET')
+     · v25 하단 4층 칩 줄(#towerFloors) 제거: '🔫 터렛 강화'가 지어진 층 중 레벨 가장 낮은 층(동률이면 아래층) 자동 선택,
+       버튼 부제에 '2층 Lv.1→2 / $24'처럼 지금 강화될 층과 비용 표시 · 층 선택 상태(tSel)는 자동 계산(pTurretSel)
+     · v25 도약 필요 경험치(xpNeed) ×약 1.2: 170·500·1080·2050·3600·9200 → 200·600·1300·2450·4300·11000
+     · v25 경험치 상한 캡 제거: xpNeed를 넘어도 계속 누적(상단바 'XP 245 / 200' 그대로 표시) · 인생 도약 시 현재 단계 xpNeed만 차감하고
+       남은 초과 경험치는 다음 단계로 이월 (예: 250/200에서 도약 → 다음 단계 50에서 시작)
+     · v25 난이도 소폭 상향: 노말 적 수입 1.18→1.26·유닛 체력 1.32→1.46·공격 1.24→1.34 (+late hp 1.62→1.76·dmg 1.45→1.58·income 1.70→1.82)
+       하드 적 수입 1.50→1.62·유닛 체력 1.80→2.00·공격 1.60→1.76 (+late hp 1.32→1.46·dmg 1.24→1.37·income 1.35→1.50·waveAdd +1)
        · data-ver="v25" · 스프라이트 요청 ?v=25 (경로 sprites/v23/ 유지 — 그림 자체는 v23 그대로)
      · v24 기지 터렛 대개편: '칸(슬롯) 3개' → '기지 위로 층을 쌓는 타워(최대 4층) + 층별 무기 8단계(Lv.1~8)'
        · 층 건설 비용 [12, 70, 220, 600] × 시대배율 [1,2,3.6,7,11.5,17,25] — 위층일수록 급격히 무거워진다
@@ -328,22 +335,7 @@ body{
 #floorBtn .fill{ background:linear-gradient(90deg,#3E6B22,#A7CF6E); opacity:.55; }
 #floorBtn.cant{ opacity:.64; }
 #floorBtn.maxed .asub{ color:#4F6B1E; }
-/* v24: 기지 타워 층 스트립 (1~4층) — 지은 층은 'n층 Lv.x'(탭 → 무기 강화 대상 선택), 다음 층은 '🏗 n층 $비용' */
-#towerFloors{ display:grid; grid-template-columns:repeat(4,1fr); gap:4px; }
-.tslot{
-  position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
-  height:31px; padding:0 3px; border-radius:9px; border:1.5px solid #5A3B21; cursor:pointer;
-  background:linear-gradient(180deg,#EFE2C8 0%, #DCC29A 100%); color:var(--ink); font-family:inherit; overflow:hidden;
-  box-shadow: inset 0 1px 0 rgba(255,255,248,.7), 0 2px 0 #2A180D;
-}
-.tslot b{ font-family:var(--f-serif); font-weight:800; font-size:10px; line-height:1.12; white-space:nowrap; }
-.tslot .tsub{ font-weight:800; font-size:9px; line-height:1.1; color:var(--ink-2); white-space:nowrap; }
-.tslot.sel{ border-color:#B7791F; box-shadow: inset 0 0 0 2px #FFD77A, 0 2px 0 #2A180D; }
-.tslot.sel b{ color:#7A3E00; }
-.tslot.locked{ background:linear-gradient(180deg,#3B2A18 0%, #22150A 100%); border-color:#6B4A24; color:#EBCB8E; box-shadow: inset 0 1px 0 rgba(255,225,170,.14), 0 2px 0 #140C04; }
-.tslot.locked .tsub{ color:#FFD77A; }
-.tslot.locked.ready{ border-color:#F2C55C; animation:pulse 1s infinite; }
-.tslot:active{ transform:translateY(1px); }
+/* v25: 하단 4층 칩 줄(#towerFloors) 제거 — 터렛 강화는 최저 레벨 층을 자동 선택 */
 @keyframes pulse{ 0%,100%{ opacity:1 } 50%{ opacity:.82 } }
 /* ---------- 결과 패널 ---------- */
 #overlay{
@@ -543,7 +535,6 @@ body{ -webkit-user-select:none; -moz-user-select:none; -ms-user-select:none; use
     animation: hudRise .34s cubic-bezier(.2,.9,.3,1) both;
   }
   #unitsRow, #actionsRow{ flex:1 1 0; max-width:640px; gap:8px; }
-  #towerFloors{ flex:0 1 340px; max-width:400px; align-self:center; }
   .ubtn{ height:58px; }
   .ubtn .prev{ width:46px; height:52px; }
   .abtn{ height:58px; }
@@ -576,10 +567,6 @@ body{ -webkit-user-select:none; -moz-user-select:none; -ms-user-select:none; use
   .xptext{ font-size:9px; }
   #bottombar{ padding: 18px 10px calc(6px + var(--safe-b)); gap:6px; }
   #unitsRow{ gap:5px; flex:1.32 1 0; max-width:none; }
-  #towerFloors{ flex:0 1 185px; gap:3px; }
-  #towerFloors .tslot{ height:26px; padding:0 2px; }
-  #towerFloors .tslot b{ font-size:8.5px; }
-  #towerFloors .tslot .tsub{ font-size:8px; }
   #actionsRow{ gap:4px; flex:1.15 1 0; }
   .ubtn{ height:46px; padding:3px 4px 3px 2px; gap:3px; }
   .ubtn .prev{ width:30px; height:36px; }
@@ -624,10 +611,6 @@ body{ -webkit-user-select:none; -moz-user-select:none; -ms-user-select:none; use
   .ibtn .lbl{ font-size:14px; }
   #bottombar{ padding: 32px 20px calc(13px + var(--safe-b)); gap:12px; }
   #unitsRow, #actionsRow{ max-width:820px; gap:12px; }
-  #towerFloors{ flex:0 1 480px; max-width:540px; }
-  #towerFloors .tslot{ height:40px; }
-  #towerFloors .tslot b{ font-size:13px; }
-  #towerFloors .tslot .tsub{ font-size:12px; }
   .ubtn{ height:74px; padding:5px 7px 5px 3px; gap:6px; border-radius:14px; }
   .ubtn .prev{ width:58px; height:64px; }
   .ubtn .uname{ font-size:16px; }
@@ -1146,12 +1129,6 @@ input[type=range]::-moz-range-thumb{ width:18px; height:18px; border-radius:50%;
       <button class="ubtn" data-role="2"><i class="cool"></i><canvas class="prev"></canvas><span class="info"><span class="uname"></span><span class="ucost"></span></span></button>
       <button class="ubtn elite" data-role="3"><i class="cool"></i><canvas class="prev"></canvas><span class="info"><span class="uname"></span><span class="ucost"></span></span></button>
     </div>
-    <div id="towerFloors" aria-label="Turret tower floors (1F-4F)">
-      <button class="tslot locked" data-floor="0"><b>🔒 1F</b><span class="tsub">$12</span></button>
-      <button class="tslot locked" data-floor="1"><b>🔒 2F</b><span class="tsub">$70</span></button>
-      <button class="tslot locked" data-floor="2"><b>🔒 3F</b><span class="tsub">$220</span></button>
-      <button class="tslot locked" data-floor="3"><b>🔒 4F</b><span class="tsub">$600</span></button>
-    </div>
     <div id="actionsRow">
       <button class="abtn" id="evolveBtn"><i class="fill"></i><span class="atitle">Chapter Up</span><span class="asub">XP 0/55 · $0/36</span></button>
       <button class="abtn" id="ultBtn"><i class="fill"></i><span class="atitle">Ultimate</span><span class="asub">0%</span></button>
@@ -1444,28 +1421,28 @@ const DIFFS = {
   },
   normal: {
     key: 'normal', name: '노말', en: 'NORMAL', color: '#ffe08a',
-    desc: '터렛으로 버티고 도약 · 적 수입 1.18배',
-    incomeMul: 1.18, spawnMul: 1.0, xpMul: 1.25, turretMul: 1.0, wave: 3, waveGap: 30, cap: 26,
-    rubber: 0.80, catchup: 0.30, uHp: 1.32, uDmg: 1.24, over: 2, needMul: 1.0,
+    desc: '터렛으로 버티고 도약 · 적 수입 1.26배',
+    incomeMul: 1.26, spawnMul: 1.0, xpMul: 1.25, turretMul: 1.0, wave: 3, waveGap: 30, cap: 26,   // v25: 1.18→1.26
+    rubber: 0.80, catchup: 0.30, uHp: 1.46, uDmg: 1.34, over: 2, needMul: 1.0,                   // v25: uHp 1.32→1.46 · uDmg 1.24→1.34
     strikeGap: 40, strikeN: 2, strikePct: 0.034, eBaseMul: 1.80,
     /* v15: 5시대(era 4)부터 적이 달라진다 — 터렛 Lv 3/4/4 → 4/5/6 + 후반 배율 */
     turretLv: [0, 1, 2, 2, 4, 5, 6], comp: [0.34, 0.30, 0.36], tempo: 1.0,
     turretLvP: [0, 1, 2, 2, 4, 5, 6],     // v15: 플레이어 시대 기준 적 터렛 레벨(적이 시대에서 뒤처져도 저격수 때부터 강화)
-    late: { from: 4, hp: 1.62, dmg: 1.45, spawn: 0.52, waveAdd: 2, waveGap: 0.62, tempo: 1.40, income: 1.70, capAdd: 4,
+    late: { from: 4, hp: 1.76, dmg: 1.58, spawn: 0.52, waveAdd: 2, waveGap: 0.62, tempo: 1.40, income: 1.82, capAdd: 4,   // v25: hp 1.62→1.76 · dmg 1.45→1.58 · income 1.70→1.82
             strikeDmg: 1.60, strikeGap: 0.52, strikePct: 1.05, strikeAdd: 1,
             tDmg: 1.30, tCd: 0.85, tRng: 1.16, tSplash: 1.60,
             ultPeriod: 26, ultN: 8, ultDmg: 2.00, ultPct: 0.26, ultRad: 84, ultBasePct: 0.042 },
   },
   hard: {
     key: 'hard', name: '하드', en: 'HARD', color: '#ff9c9c',
-    desc: '방심하면 바로 패배 · 적 수입 1.50배',
-    incomeMul: 1.50, spawnMul: 1.0, xpMul: 1.35, turretMul: 1.40, wave: 4, waveGap: 17, cap: 26,
-    rubber: 1.0, catchup: 0.45, uHp: 1.80, uDmg: 1.60, over: 2, needMul: 1.05,
+    desc: '방심하면 바로 패배 · 적 수입 1.62배',
+    incomeMul: 1.62, spawnMul: 1.0, xpMul: 1.35, turretMul: 1.40, wave: 4, waveGap: 17, cap: 26,   // v25: 1.50→1.62
+    rubber: 1.0, catchup: 0.45, uHp: 2.00, uDmg: 1.76, over: 2, needMul: 1.05,                    // v25: uHp 1.80→2.00 · uDmg 1.60→1.76
     strikeGap: 27, strikeN: 3, strikePct: 0.026, eBaseMul: 2.30,
     /* v15: 하드도 5시대부터 적 터렛 5/6/6 + 후반 배율 */
     turretLv: [1, 2, 2, 3, 5, 6, 6], comp: [0.24, 0.30, 0.46], tempo: 1.05,
     turretLvP: [1, 2, 2, 3, 5, 6, 6],
-    late: { from: 4, hp: 1.32, dmg: 1.24, spawn: 0.72, waveAdd: 0, waveGap: 0.78, tempo: 1.18, income: 1.35, capAdd: 0,
+    late: { from: 4, hp: 1.46, dmg: 1.37, spawn: 0.72, waveAdd: 1, waveGap: 0.78, tempo: 1.18, income: 1.50, capAdd: 0,   // v25: hp 1.32→1.46 · dmg 1.24→1.37 · income 1.35→1.50 · waveAdd 0→1
             strikeDmg: 1.37, strikeGap: 0.75, strikePct: 1.32, strikeAdd: 0,
             tDmg: 1.10, tCd: 0.92, tRng: 1.14, tSplash: 1.55,
             ultPeriod: 38, ultN: 7, ultDmg: 1.60, ultPct: 0.215, ultRad: 78, ultBasePct: 0.035 },
@@ -1570,7 +1547,7 @@ const TURRET_DX = 13;                                 // 기지 앞면에서 터
 const ERAS = [
   {
     tag: '1단계', name: '유아기', alias: '아기',
-    baseHp: 1000, income: 2.55, xpNeed: 170,      // v16: xpNeed 60 → 170 (단계 체류시간 연장) · 수입 ×1.5(골드 경제 보정)
+    baseHp: 1000, income: 2.55, xpNeed: 200,      // v25: 170 → 200 (×1.18) · v16: 60 → 170 · 수입 ×1.5(골드 경제 보정)
     ult: { name: '유모차 돌진', hint: '유모차가 적진을 질주하며 전체 적에게 큰 피해!' },
     units: [
       { name: '아기', role: 0, cost: 2, hp: 60, dmg: 8, cd: 0.7, range: 26, speed: 16 },
@@ -1582,7 +1559,7 @@ const ERAS = [
   },
   {
     tag: '2단계', name: '아동기', alias: '어린이',
-    baseHp: 2800, income: 5.1, xpNeed: 500,      // v16: 200 → 500
+    baseHp: 2800, income: 5.1, xpNeed: 600,      // v25: 500 → 600 (×1.20) · v16: 200 → 500
     ult: { name: '유니콘 무적 킥보드', hint: '8초간 무적 킥보드로 돌격!' },
     units: [
       { name: '킥보드 돌격', role: 0, cost: 4, hp: 120, dmg: 16, cd: 0.7, range: 28, speed: 52, rush: 1 },
@@ -1594,7 +1571,7 @@ const ERAS = [
   },
   {
     tag: '3단계', name: '청소년기', alias: '중학생',
-    baseHp: 7800, income: 10.5, xpNeed: 1080,    // v16: 480 → 1080
+    baseHp: 7800, income: 10.5, xpNeed: 1300,    // v25: 1080 → 1300 (×1.20) · v16: 480 → 1080
     ult: { name: '비비탄 소총 난사', hint: '6초간 전군이 비비탄 소총으로 전장을 폭풍 연사!' },
     units: [
       { name: '질풍노도', role: 0, cost: 5, hp: 250, dmg: 33, cd: 0.7, range: 30, speed: 18 },
@@ -1606,7 +1583,7 @@ const ERAS = [
   },
   {
     tag: '4단계', name: '청년기', alias: '성인',
-    baseHp: 21000, income: 21, xpNeed: 2050,     // v16: 950 → 2050
+    baseHp: 21000, income: 21, xpNeed: 2450,     // v25: 2050 → 2450 (×1.20) · v16: 950 → 2050
     ult: { name: '오토바이 질주', hint: '오토바이로 적진을 휩쓸며 종단!' },
     units: [
       { name: '복싱 파이터', role: 0, cost: 9, hp: 520, dmg: 68, cd: 0.7, range: 32, speed: 18 },
@@ -1619,7 +1596,7 @@ const ERAS = [
   },
   {
     tag: '5단계', name: '전성기', alias: '군인',
-    baseHp: 55000, income: 45, xpNeed: 3600,     // v16: 1700 → 3600
+    baseHp: 55000, income: 45, xpNeed: 4300,     // v25: 3600 → 4300 (×1.19) · v16: 1700 → 3600
     ult: { name: '수류탄 폭격', hint: '적진 전방에 수류탄을 퍼붓는다!' },
     units: [
       { name: '돌격소총병', role: 0, cost: 16, hp: 1100, dmg: 143, cd: 0.7, range: 34, speed: 18 },
@@ -1631,7 +1608,7 @@ const ERAS = [
   },
   {
     tag: '6단계', name: '미래기', alias: '로봇',
-    baseHp: 150000, income: 92, xpNeed: 9200,    // v23: 117 → 92 (후반 돈 남아돌던 것 조임) · v16: 5200 → 9200
+    baseHp: 150000, income: 92, xpNeed: 11000,   // v25: 9200 → 11000 (×1.20) · v23: 117 → 92 · v16: 5200 → 9200
     ult: { name: '드론 공습', hint: '드론 편대가 상공에서 적진을 폭격!' },
     units: [
       { name: '경량 배틀봇', role: 0, cost: 29, hp: 2200, dmg: 286, cd: 0.7, range: 36, speed: 19 },
@@ -1698,13 +1675,13 @@ const ERA_EN = [
 ];
 const DIFF_EN = {
   easy:   { name: 'Easy',   en: 'EASY',   desc: 'Relaxed start<br>Build turret · hold the line' },
-  normal: { name: 'Normal', en: 'NORMAL', desc: 'Turret first, then chapter up<br>Enemy income ×1.18 · late-game escalation' },
-  hard:   { name: 'Hard',   en: 'HARD',   desc: 'One slip and you lose<br>Enemy income ×1.50 · relentless late game' },
+  normal: { name: 'Normal', en: 'NORMAL', desc: 'Turret first, then chapter up<br>Enemy income ×1.26 · late-game escalation' },
+  hard:   { name: 'Hard',   en: 'HARD',   desc: 'One slip and you lose<br>Enemy income ×1.62 · relentless late game' },
 };
 const DIFF_KO = {
   easy:   { name: '이지', en: 'EASY',   desc: '여유롭게 입문<br>터렛부터 짓고 버티기' },
-  normal: { name: '노말', en: 'NORMAL', desc: '터렛으로 버티고 도약<br>적 수입 1.18배 · 5단계부터 적 강화' },
-  hard:   { name: '하드', en: 'HARD',   desc: '방심하면 바로 패배<br>적 수입 1.50배 · 후반 총공세' },
+  normal: { name: '노말', en: 'NORMAL', desc: '터렛으로 버티고 도약<br>적 수입 1.26배 · 5단계부터 적 강화' },
+  hard:   { name: '하드', en: 'HARD',   desc: '방심하면 바로 패배<br>적 수입 1.62배 · 후반 총공세' },
 };
 function diffName(k){ k = k || diffKey; if (LANG === 'ko') return (DIFFS[k] || DIFFS.normal).name; return (DIFF_EN[k] || DIFF_EN.normal).name; }
 function eraTag(i){ return LANG === 'ko' ? ERAS[i].tag : ERA_EN[i].tag; }
@@ -2527,7 +2504,14 @@ function lowerBoundX(x) {
 function floorCost(floor) { return Math.round(TURRET.floorCost[Math.max(0, Math.min(TURRET_FLOORS - 1, floor | 0))] * TURRET_ERA[G.p.era]); }
 function weaponCost(lv) { return Math.round(TURRET.wcost[Math.max(0, Math.min(TURRET_MAX - 2, (lv | 0) - 1))] * TURRET_ERA[G.p.era]); }
 function pTurretBest() { let m = 0; const n = Math.min(TURRET_FLOORS, G.p.tFloors | 0); for (let i = 0; i < n; i++) { const l = G.p.tLv[i] | 0; if (l > m) m = l; } return m; }
-function pTurretSel() { return Math.max(0, Math.min(Math.max(0, (G.p.tFloors | 0) - 1), G.p.tSel | 0)); }
+/* v25: 터렛 강화 대상 = 지어진 층 중 '레벨이 가장 낮은 층' (동률이면 아래층 우선) — 자동 선택 */
+function pTurretSel() {
+  const nf = Math.min(TURRET_FLOORS, (G && G.p ? (G.p.tFloors | 0) : 0));
+  if (nf <= 0) return 0;
+  let best = 0, bl = G.p.tLv[0] | 0;
+  for (let i = 1; i < nf; i++) { const l = G.p.tLv[i] | 0; if (l < bl) { bl = l; best = i; } }
+  return best;
+}
 /* v24: 4층을 모두 짓고 모든 층 무기를 Lv.8까지 올린 '만렙 타워' — 이때만 적 기지 포격이 시작된다 */
 function pTurretMaxed() { if ((G.p.tFloors | 0) < TURRET_FLOORS) return false; for (let i = 0; i < TURRET_FLOORS; i++) if ((G.p.tLv[i] | 0) < TURRET_MAX) return false; return true; }
 /* v24: 기지 방어 — 지은 층들의 무기 레벨 baseDr 합산 (상한 TURRET_DR_CAP) */
@@ -2644,7 +2628,7 @@ function tryEvolve() {
   if (G.p.xp < need) return;
   if (G.p.money < cost) return;                  // v7: XP 만으로는 진화 불가 — 세대별 골드도 필요
   G.p.money -= cost;
-  G.p.xp = 0;
+  G.p.xp -= need;                             // v25: 현재 단계 xpNeed만 차감 — 초과 경험치는 다음 단계로 이월
   G.p.era++;
   G.p.maxHp = baseHpOf(false, G.p.era); G.p.hp = G.p.maxHp;
   setBanner(L('CHAPTER UP!', '인생 도약!'), eraFull(G.p.era) + L(' · Base HP ' + fmtNum(G.p.maxHp), ' 진입 · 기지 최대 체력 ' + fmtNum(G.p.maxHp)), '#ffe08a');
@@ -2748,7 +2732,6 @@ function tryBuildFloor() {
   G.p.money -= c;
   G.p.tFloors = have + 1;
   G.p.tLv[have] = 1;
-  G.p.tSel = have;
   G.p.turret = pTurretBest();
   const tx = turretTx(false, have);
   spawnSparks(tx, GY + TURRET_Y[G.p.era] - 4 - TURRET_FH * (have + 1), IS_MOBILE ? 10 : 16, ['#ffd166', '#7af7ff', '#ffffff']);
@@ -2933,7 +2916,7 @@ function damageUnit(u, dmg, fromSide, fromEra) {
           // 역전 손맛: 아래 시대가 위 시대 유닛을 잡으면 보너스 XP, 위 시대가 아래를 썰면 XP 감소
           const gap = u.era - G.p.era;
           const k = gap > 0 ? (1 + 0.25 * gap) : Math.max(0.3, 1 + 0.3 * gap);
-          G.p.xp = Math.min(eraNeed(G.p.era), G.p.xp + u.rewardXp * k);
+          G.p.xp += u.rewardXp * k;                 // v25: 상한 캡 제거 — 필요 경험치를 넘어도 계속 누적
         }
         G.p.ult = Math.min(100, G.p.ult + ULT_KILL);
         G.kills++;
@@ -3877,7 +3860,7 @@ function step(dt) {
   if (pngKeepP !== p.era || pngKeepE !== e.era) pngRefreshKeep();
   p.money += ERAS[p.era].income * dt; if (G.earn !== undefined) G.earn += ERAS[p.era].income * dt;   // v24 QA: 총 획득 골드 추적
   stepQueue(dt);                                 // v19: 생산 대기열 진행(출격)
-  if (p.era < 6) p.xp = Math.min(eraNeed(p.era), p.xp + eraNeed(p.era) * XP_PASSIVE * dt);
+  if (p.era < 6) p.xp += eraNeed(p.era) * XP_PASSIVE * dt;                       // v25: 상한 캡 제거 — 넘어도 계속 누적
   p.ult = Math.min(100, p.ult + ULT_PASSIVE * dt);
   /* v8: 다음 시대 스프라이트를 미리 구워 진화 순간의 멈칫을 없앤다 */
   if (p.era < 6 && !G.preBaked && p.xp > eraNeed(p.era) * 0.45) { G.preBaked = p.era + 1; prebakeEra(p.era + 1); }
@@ -8287,7 +8270,6 @@ function cacheUI() {
     ultTitle: document.querySelector('#ultBtn .atitle'), ultSub: document.querySelector('#ultBtn .asub'), ultFill: document.querySelector('#ultBtn .fill'),
     turTitle: document.querySelector('#turretBtn .atitle'), turSub: document.querySelector('#turretBtn .asub'), turFill: document.querySelector('#turretBtn .fill'),
     flTitle: document.querySelector('#floorBtn .atitle'), flSub: document.querySelector('#floorBtn .asub'), flFill: document.querySelector('#floorBtn .fill'),
-    tfloors: Array.prototype.slice.call(document.querySelectorAll('#towerFloors .tslot')),
     overlay: $id('overlay'), ovIcon: $id('ovIcon'), ovTitle: $id('ovTitle'), ovDesc: $id('ovDesc'), ovStats: $id('ovStats'), againBtn: $id('againBtn'),
     diffBadge: $id('diffBadge'), start: $id('start'),
     gearBtn: $id('gearBtn'), startGear: $id('startGearBtn'), startSnd: $id('startSndBtn'),
@@ -8427,7 +8409,7 @@ function syncUI() {
     const need = eraNeed(G.p.era), xp = Math.floor(G.p.xp);
     const pct = Math.min(100, xp / need * 100).toFixed(1) + '%';
     if (lastUI.xpw !== pct) { lastUI.xpw = pct; UI.xpFill.style.width = pct; }
-    setText(UI.xpText, 'XP ' + Math.min(xp, need) + ' / ' + need);
+    setText(UI.xpText, 'XP ' + xp + ' / ' + need);                                 // v25: 초과 경험치도 그대로 표시 (XP 245 / 200)
   }
   // 유닛 버튼 (v6: class 변경도 값이 바뀔 때만 · v19: 모든 버튼이 생산 대기열과 연동)
   const Q = G.p.queue || [];
@@ -8504,7 +8486,7 @@ function syncUI() {
     if (lastUI.evW !== w) { lastUI.evW = w; UI.evFill.style.width = w; }
     setText(UI.evTitle, ready ? L('CHAPTER UP!', '인생 도약!') : L('Chapter Up', '인생 도약'));
     /* v7: 버튼에 XP 와 골드를 항상 같이 보여 준다 — 'XP 120/120 · $180/180' + 다음 시대 */
-    const xpTxt = 'XP ' + Math.min(Math.floor(G.p.xp), need) + '/' + need;
+    const xpTxt = 'XP ' + Math.floor(G.p.xp) + '/' + need;                          // v25: 초과 경험치 그대로 표시
     const goldTxt = '$' + Math.floor(Math.min(G.p.money, cost)) + '/' + cost;
     setText(UI.evSub, xpTxt + ' · ' + goldTxt + '\n' + L('→ ' + eraFull(G.p.era + 1), '→ ' + eraFull(G.p.era + 1)));
   }
@@ -8516,34 +8498,9 @@ function syncUI() {
   setCls(UI.ultBtn, 'ready', uReady && state === 'playing');
   setText(UI.ultTitle, uReady ? L('ULTIMATE!', '궁극기 발동!') : L('Ultimate', '궁극기'));
   setText(UI.ultSub, T < G.bbUntil ? L('BB barrage', '비비탄 난사 중') : (uReady ? eraUltName(G.p.era) : Math.floor(u) + '%'));
-  // v24: 기지 타워 층 스트립 — 지은 층은 'n층 Lv.x'(탭 → 무기 강화 대상 선택), 다음 층은 '🏗 n층 $비용', 그 위는 '🔒 n층 $비용'
+  // v25: 칩 줄 제거 — 지은 층 수만 읽고, 터렛 강화 대상 층은 pTurretSel()이 자동 선택(최저 레벨 · 동률이면 아래층)
   const nf = Math.min(TURRET_FLOORS, G.p.tFloors | 0);
   const tSel = pTurretSel();
-  if (UI.tfloors) {
-    for (let i = 0; i < UI.tfloors.length; i++) {
-      const b = UI.tfloors[i];
-      const bl = b.children[0], bs = b.children[1];
-      if (i < nf) {
-        const lv = G.p.tLv[i] | 0;
-        setCls(b, 'locked', false);
-        setCls(b, 'sel', i === tSel);
-        setCls(b, 'ready', i === tSel && lv < TURRET_MAX && G.p.money >= weaponCost(lv) && state === 'playing');
-        setText(bl, L((i + 1) + 'F', (i + 1) + '층'));
-        setText(bs, 'Lv.' + lv + (lv >= TURRET_MAX ? ' MAX' : ''));
-      } else if (i === nf) {
-        const fc = floorCost(i);
-        setCls(b, 'locked', true); setCls(b, 'sel', false);
-        setCls(b, 'ready', G.p.money >= fc && state === 'playing');
-        setText(bl, L('🏗 ' + (i + 1) + 'F', '🏗 ' + (i + 1) + '층'));
-        setText(bs, '$' + commaNum(fc));
-      } else {
-        const fc = floorCost(i);
-        setCls(b, 'locked', true); setCls(b, 'sel', false); setCls(b, 'ready', false);
-        setText(bl, L('🔒 ' + (i + 1) + 'F', '🔒 ' + (i + 1) + '층'));
-        setText(bs, '$' + commaNum(fc));
-      }
-    }
-  }
   // v24: 층 건설 버튼 — 다음 층(1~4층)을 쌓는다. 지은 층에는 무기 Lv.1이 바로 장착된다.
   if (UI.floorBtn) {
     if (nf >= TURRET_FLOORS) {
@@ -8649,21 +8606,7 @@ function init() {
   UI.ultBtn.addEventListener('click', function(){ initAudio(); useUltimate(); });
   UI.turretBtn.addEventListener('click', function(){ initAudio(); tryUpgradeWeapon(); });
   if (UI.floorBtn) UI.floorBtn.addEventListener('click', function(){ initAudio(); tryBuildFloor(); });
-  /* v24: 타워 층 스트립 — 지은 층은 무기 강화 대상 선택, 다음 층 칸은 층 건설 */
-  if (UI.tfloors) {
-    for (let i = 0; i < UI.tfloors.length; i++) {
-      (function (btn) {
-        btn.addEventListener('click', function () {
-          initAudio();
-          if (!G) return;
-          const fl = +btn.dataset.floor;
-          const nf = Math.min(TURRET_FLOORS, G.p.tFloors | 0);
-          if (fl < nf) { G.p.tSel = fl; lastUI = {}; syncUI(); }
-          else if (fl === nf) tryBuildFloor();
-        });
-      })(UI.tfloors[i]);
-    }
-  }
+  /* v25: 층 선택 칩 제거 — 터렛 강화 버튼이 최저 레벨 층을 자동 선택한다 */
   UI.speedBtn.addEventListener('click', function(){ initAudio(); toggleSpeed(); });
   UI.pauseBtn.addEventListener('click', function(){ initAudio(); togglePause(); });
   UI.restartBtn.addEventListener('click', function(){ initAudio(); openMenu(); });
@@ -9850,7 +9793,7 @@ window.__lwSpawn = function (side, role, x) { if (!G) return null; const u = spa
 window.__lwTurretOps = {
   build: function () { const ok = tryBuildFloor(); return { ok: ok, money: Math.round(G.p.money), floors: G.p.tFloors, tLv: (G.p.tLv || []).slice(), best: G.p.turret }; },
   upgrade: function (floor) { const ok = tryUpgradeWeapon(floor); return { ok: ok, money: Math.round(G.p.money), floors: G.p.tFloors, tLv: (G.p.tLv || []).slice(), best: G.p.turret }; },
-  select: function (floor) { G.p.tSel = floor; lastUI = {}; syncUI(); return pTurretSel(); },
+  select: function (floor) { lastUI = {}; syncUI(); return pTurretSel(); },
   info: function () { return { floors: G.p.tFloors | 0, tLv: (G.p.tLv || []).slice(0, 4), sel: pTurretSel(), money: Math.round(G.p.money),
     floorCost: [0, 1, 2, 3].map(function (i) { return floorCost(i); }),
     weaponCost: [1, 2, 3, 4, 5, 6, 7].map(function (l) { return weaponCost(l); }),
