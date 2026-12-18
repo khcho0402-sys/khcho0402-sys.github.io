@@ -1350,7 +1350,13 @@ function atkDrAdd() { const lv = atkLv(); return lv > 0 ? ATK_BOOST.dr[atkIdx(lv
 function atkHpMul() { const lv = atkLv(); return lv > 0 ? ATK_BOOST.hp[atkIdx(lv)] : 1; }
 function atkBaseDr() { const lv = atkLv(); return lv > 0 ? ATK_BOOST.baseDr[atkIdx(lv)] : 0; }
 function atkMaxed() { return atkLv() >= ATK_MAX; }
-let KILL_MONEY_RATE = 0.26;        // 적 처치 시 버는 달러 = 적 비용 × 이 값 (v23: 0.4 → 0.34 → v27: 0.26 — 적 물량이 늘어도 골드가 아슬아슬하게)
+/* v27 경제: 자동 수입은 줄이고 '적을 잡아서 버는 돈'을 키운다
+   · KILL_MONEY_RATE = 기본 처치 골드 비율(적 유닛 가격 × 이 값)
+   · KILL_ROLE_BONUS = 역할별 추가 배율 — 근접 1.0 · 탱커 1.45 · 원거리 1.30 · 정예 2.10 (비싼 적일수록 크게)
+   · P_ASSIST_MUL    = 아군 자동 수입 배율(시대별 기본 수입 × 이 값) */
+let KILL_MONEY_RATE = 0.30;
+const KILL_ROLE_BONUS = [1.0, 1.45, 1.30, 2.10];
+let P_ASSIST_MUL = 0.72;
 
 /* ---- v4 밸런스: 시대가 오를수록 압도적으로 강해진다 (War-era 스타일) ----
    · 유닛 HP·공격력은 시대마다 약 2.05배씩 폭증
@@ -1466,8 +1472,8 @@ const DIFFS = {
     desc: '방심하면 바로 패배 · 적 수입 1.62배',
     incomeMul: 1.62, spawnMul: 1.0, xpMul: 1.35, turretMul: 1.40, wave: 6, waveGap: 17, cap: 28,   // v27: wave 4→6 · cap 26→28 · v25: 1.50→1.62
     rubber: 1.0, catchup: 0.45, uHp: 2.00, uDmg: 1.85, over: 3, needMul: 1.05,                    // v27: over 2→3 · v25: uHp 1.80→2.00 · uDmg 1.60→1.76
-    counterCd: 16, counterFree: 3, eliteBurst: 3, lsHp: 0.60, lsXp: 0.40, evoHp: 0.62, evoT: 95,      // v27: 반격·대공세·벼랑끝 도약
-    strikeGap: 27, strikeN: 3, strikePct: 0.026, eBaseMul: 2.90,   // v27: 적 기지 2.30 → 2.90
+    counterCd: 16, counterFree: 3, eliteBurst: 3, lsHp: 0.60, lsXp: 0.40, evoHp: 0.62, evoT: 115,      // v27: 반격·대공세·벼랑끝 도약
+    strikeGap: 27, strikeN: 3, strikePct: 0.026, eBaseMul: 3.30,   // v27: 적 기지 2.30 → 3.30
     /* v15: 하드도 5시대부터 적 터렛 5/6/6 + 후반 배율 */
     turretLv: [1, 2, 2, 3, 5, 6, 6], comp: [0.24, 0.30, 0.46], tempo: 1.05,
     turretLvP: [1, 2, 2, 3, 5, 6, 6],
@@ -2585,7 +2591,8 @@ function spawnUnit(side, role, hero) {
     hero: hero ? hero.hero : null, life: hero ? hero.life : 0,
     invincible: !!(hero && hero.invincible), baseMul: (hero && hero.baseMul) || 1,
   };
-  u.rewardMoney = hero ? 0 : Math.max(1, Math.round(cfg.cost * KILL_MONEY_RATE));
+  /* v27: 비싼 적(탱커·원거리·정예)을 잡으면 역할 보너스까지 붙는다 */
+  u.rewardMoney = hero ? 0 : Math.max(1, Math.round(cfg.cost * KILL_MONEY_RATE * (KILL_ROLE_BONUS[u.side === 1 ? u.role : r] || 1)));
   u.rewardXp = hero ? 0 : KILL_XP[u.era][u.role];
   u.lane = 0;                               // v10: 3줄 레인 Y 오프셋 폐기 — 모든 유닛이 단일 지면선(GY) 위에 선다
   if (side === 1 && !hero) {                // v5: 난이도별 적 유닛 질적 배율 · v15: 5시대부터 후반 배율 추가
@@ -2970,7 +2977,9 @@ function damageUnit(u, dmg, fromSide, fromEra) {
         }
         G.p.ult = Math.min(100, G.p.ult + ULT_KILL);
         G.kills++;
-        if (!G.lastCoinT || T - G.lastCoinT > 0.3) { G.lastCoinT = T; addFloat(u.x, GY - 46, '+$' + u.rewardMoney, '#ffd15c', 13); }
+        /* v27: 정예·고가 적 처치 = 크고 밝은 골드 팝업(스로틀 예외), 잡몹은 기존처럼 0.3초 스로틀 */
+        if (u.role === 3 || u.rewardMoney >= 100) addFloat(u.x, GY - 58, '+$' + u.rewardMoney, u.role === 3 ? '#ffe9a8' : '#ffd15c', u.role === 3 ? 17 : 14);
+        else if (!G.lastCoinT || T - G.lastCoinT > 0.3) { G.lastCoinT = T; addFloat(u.x, GY - 46, '+$' + u.rewardMoney, '#ffd15c', 13); }
       } else {
         G.e.money += u.rewardMoney;
         if (G.e.era < 6) {
@@ -3973,7 +3982,7 @@ function step(dt) {
   const p = G.p, e = G.e;
   /* v13: 시대가 바뀌면 그 시대 아틀라스만 남기고 정리 (캔버스 메모리 상한) */
   if (pngKeepP !== p.era || pngKeepE !== e.era) pngRefreshKeep();
-  p.money += ERAS[p.era].income * dt; if (G.earn !== undefined) G.earn += ERAS[p.era].income * dt;   // v24 QA: 총 획득 골드 추적
+  p.money += ERAS[p.era].income * P_ASSIST_MUL * dt; if (G.earn !== undefined) G.earn += ERAS[p.era].income * P_ASSIST_MUL * dt;   // v27: 자동 수입 ×0.72 · v24 QA: 총 획득 골드 추적
   stepQueue(dt);                                 // v19: 생산 대기열 진행(출격)
   if (p.era < 6) p.xp += eraNeed(p.era) * XP_PASSIVE * dt;                       // v25: 상한 캡 제거 — 넘어도 계속 누적
   p.ult = Math.min(100, p.ult + ULT_PASSIVE * dt);
@@ -7497,10 +7506,11 @@ const IS_MOBILE = (function () {
    1.25배 캔버스를 OS 가 3배로 늘리던 '뿌연 화면'을 없앤다), 스프라이트는
    화면 픽셀과 1:1 로 굽고 잘라 쓴다. 품질은 '해상도 → 입자 수' 순서로 내린다. */
 const QUALITY = [
-  { dprMax: 2.0,  mDprMax: 2.0,  partMax: 220, mPartMax: 54, floatMax: 12, mFloatMax: 8, sprite: true },
-  { dprMax: 1.75, mDprMax: 1.75, partMax: 170, mPartMax: 40, floatMax: 9,  mFloatMax: 6, sprite: true },
-  { dprMax: 1.5,  mDprMax: 1.4,  partMax: 120, mPartMax: 28, floatMax: 7,  mFloatMax: 5, sprite: true },
-  { dprMax: 1.25, mDprMax: 1.15, partMax: 80,  mPartMax: 18, floatMax: 5,  mFloatMax: 4, sprite: true },
+  /* v27 모바일: DPR 상한을 2.0 → 1.5 로 (390x844 기준 캔버스 픽셀 1.3M → 0.74M) · 입자/숫자 예산도 절반 이하 */
+  { dprMax: 2.0,  mDprMax: 1.5,  partMax: 220, mPartMax: 30, floatMax: 12, mFloatMax: 5, sprite: true },
+  { dprMax: 1.75, mDprMax: 1.4,  partMax: 170, mPartMax: 24, floatMax: 9,  mFloatMax: 4, sprite: true },
+  { dprMax: 1.5,  mDprMax: 1.3,  partMax: 120, mPartMax: 18, floatMax: 7,  mFloatMax: 4, sprite: true },
+  { dprMax: 1.25, mDprMax: 1.15, partMax: 80,  mPartMax: 12, floatMax: 5,  mFloatMax: 3, sprite: true },
 ];
 let qTier = 0;
 function Q() { return QUALITY[qTier] || QUALITY[0]; }
@@ -8332,7 +8342,7 @@ function trimFxBudget() {
   if (!G) return;
   const pc = QP() + 6;
   while (G.parts.length > pc) poolPut('part', G.parts.pop());
-  const bc = IS_MOBILE ? 10 : 18;
+  const bc = IS_MOBILE ? 7 : 18;
   while (G.booms.length > bc) poolPut('boom', G.booms.pop());
   const fc = QF();
   while (G.floats.length > fc) poolPut('float', G.floats.pop());
@@ -8445,18 +8455,22 @@ function setCls(el, cls, on) {
 function fitEvolveSub() {
   const el = UI && UI.evSub; if (!el) return;
   if (!UI.evolveBtn.classList.contains('solo')) { if (el.style.fontSize) el.style.fontSize = ''; el._fitKey = ''; return; }
-  const key = el.textContent + '|' + el.clientWidth + '|' + el.offsetWidth;
+  /* v27 성능: 예전에는 매 동기화(90ms)마다 clientWidth/offsetWidth 를 읽어 강제 레이아웃을 일으켰다.
+     이제 글자 길이·화면 폭·언어가 그대로면 즉시 빠져나가고, 실제로 폭이 달라질 때만 한 번 측정한다. */
+  const txt = el.textContent || '';
+  const key = txt.length + '|' + txt.charCodeAt(0) + '|' + (cssW | 0) + '|' + LANG + '|' + (el._fitFont || 0);
   if (el._fitKey === key) return;
   el._fitKey = key;
   el.style.fontSize = '';
+  const cw = el.clientWidth || 1;
   let fs = parseFloat(getComputedStyle(el).fontSize) || 10.5;
   let guard = 0;
-  while (el.scrollWidth > el.clientWidth + 0.5 && fs > 6.5 && guard < 28) {
+  while (el.scrollWidth > cw + 0.5 && fs > 6.5 && guard < 20) {
     fs -= 0.25;
     el.style.fontSize = fs.toFixed(2) + 'px';
     guard++;
   }
-  el._fitKey = el.textContent + '|' + el.clientWidth + '|' + el.offsetWidth;
+  el._fitFont = Math.round(fs * 100) / 100;
 }
 
 
@@ -8868,6 +8882,7 @@ window.__lwTuneEcon = function (o) {
   if (o.turretCost) { for (let i = 0; i < Math.min(7, o.turretCost.length); i++) TURRET.wcost[i] = o.turretCost[i]; }
   if (o.enemyDelay) { for (let i = 0; i < o.enemyDelay.length; i++) ENEMY_SPAWN_DELAY[i] = o.enemyDelay[i]; }
   if (o.killRate !== undefined) KILL_MONEY_RATE = o.killRate;
+  if (o.passist !== undefined) P_ASSIST_MUL = o.passist;
   if (o.eraUpCost) { for (let i = 0; i < o.eraUpCost.length; i++) ERA_UP_COST[i] = o.eraUpCost[i]; }
   if (o.eraXp) { for (let i = 0; i < o.eraXp.length; i++) ERAS[i].xpNeed = o.eraXp[i]; }
   if (o.playerXp !== undefined) XP_PASSIVE = o.playerXp;
