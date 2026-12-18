@@ -1,5 +1,25 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v33 (2026-12-18)
+<!-- Korean YACHA: Life War · v34 (2026-12-18)
+     · v34 (규희님 요청):
+       ① 유닛 2종 상향(규희님: '질풍노도 그 속도랑 저격병 속도 좀 올려줘.' → '저격수는 속도 조금만 올리고 사거리를 더 많이 늘려 줘.'):
+          · 질풍노도(3단계 청소년기 근접, 1번 슬롯): 이동속도 speed 21 → 30 (+43%) · 공격 간격 cd 0.7 → 0.56 (공속 +25%)
+          · 저격수(5단계 전성기 원거리, 3번 슬롯): 이동속도 speed 9.5 → 11.5 (+21%) · 사거리 range 220 → 310 (+41%) · 공격 간격 cd 1.0 → 0.90 (공속 +11%)
+          · 아군·적군 공용 ERAS 테이블 적용 (양쪽 동일) · 원거리 밀착 거리(사거리×0.60)도 132 → 186 로 함께 늘어 전선 뒤에서 더 멀리 쏜다
+       ② 저격수 1회 무적 배리어 + 가격 인상(규희님: '저격수한테 무적 배리어 1회 만들어 두고. 가격을 좀 더 올려.'):
+          · 저격수 cost 38 → 68 (5단계 탱커 50보다 비싼 고급 원거리 포지션 · 가격은 UI 버튼·소환 차감·봇 모두 ERAS cost 자동 참조)
+          · ERAS 저격수에 shield: 1 · spawnUnit 이 u.shield = cfg.shield || 0 부여 (소환 1회당 딱 1회, 웨이브·시간 경과로 재충전 없음)
+          · damageUnit 맨 앞에서 첫 유효 피격(피해 > 0) 1회를 HP 피해 없이 막고 shield = 0 소모 → 🛡️ 팝업 + 시안/골드 파편 + 확장 링(shieldFlash 0.45s) + 'block' 효과음
+            (모든 유닛 피해가 damageUnit 을 지나므로 일반 공격·투사체·포격·궁극기·핵 전부 이 배리어 하나로 막힌다)
+          · 배리어 보유 중에는 drawUnit 이 유닛 주변에 얇은 반투명 시안/골드 펄스 보호막 링을 그린다 (스프라이트 위 오버레이 · save/restore 1회 · 60fps 영향 없음)
+       ③ 레이저 캐논봇 상향(규희님: '레이저 캐논봇도 가격 조금 더 올리고 베리어 한 번 설정해 주고, 얘는 데미지를 세게 더 해 줘.'):
+          · 7단계 초월기 원거리(era 6, role 2): cost 113 → 145 · dmg 1508 → 2100 (+39%) · shield: 1 (저격수와 동일한 1회 무적 배리어 로직·연출 공용)
+       ④ 난이도 3단계 격차 확대(규희님: '이지 노멀 하드 모드의 격차를 좀 더 줘.'):
+          · 이지 — 더 부담 없이 시원하게: uHp 0.92 → 0.78 · uDmg 0.92 → 0.75 · incomeMul 0.80 → 0.70 · eBaseMul 1.35 → 1.15
+          · 노말 — 현재 밸런스 중심축 유지: uHp 1.60 · uDmg 1.47 · incomeMul 1.30 · eBaseMul 2.40
+          · 하드 — 확실히 빡센 도전 모드: uHp 2.18 → 2.50 · uDmg 2.02 → 2.30 · incomeMul 1.66 → 1.86 · eBaseMul 3.30 → 3.75
+            후반 배율 late.hp 1.51 → 1.54 · late.dmg 1.42 → 1.45 · late.income 1.53 → 1.56 (스마트 봇 스윕으로 0% 패배 값 확정)
+          · 난이도 설명 문구(DIFFS.desc · DIFF_EN · DIFF_KO) 새 적 수입 배율과 일치하게 갱신
+       · data-ver="v34" · 스프라이트/BGM ?v=34 · QA 훅 __lwEraTable · __lwUnitMeasure · __lwHoldGap · __lwDiffInfo · __lwShieldTest
      · v33 (규희님 2건 동시 요청):
        ① 7단계 종결 강화 Lv.1~10 비용 누진 + Lv.10 보상 폭발 상향(규희님: '마지막 종결 레벨 10 달성하면 공격력이랑 엄청 높여주고, 올릴 때마다 금액을 1,000원 말고 1,000원, 2,000원, 3,000원 이런 식으로 좀 골드 많이 쓰게'):
           · 비용 costs [1000,2000,3000,4000,5000,6000,7000,8000,9000,10000] — 매 레벨 +$1,000 누진, 총 $55,000 (기존 고정 $1,000)
@@ -223,7 +243,7 @@
      · 시뮬: 1-D x정렬 전투 판정, 제로-GC 객체 풀, 제자리 압축
      · 물량: 진영당 30기 (양 진영 60기 교전)
      · 밸런스: 초반은 '터렛(건물) 먼저' — 터렛 광역 화력으로 버티고 진화 -->
-<html lang="en" data-wide data-ver="v33">
+<html lang="en" data-wide data-ver="v34">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -1525,10 +1545,10 @@ const DIFF_ORDER = ['easy', 'normal', 'hard'];
 const DIFFS = {
   easy: {
     key: 'easy', name: '이지', en: 'EASY', color: '#8af7b2',
-    desc: '여유롭게 입문 · 터렛부터 짓기',
-    incomeMul: 0.80, spawnMul: 1.50, xpMul: 1.50, turretMul: 0.60, wave: 2, waveGap: 85, cap: 20,   // v31: 0.78 → 0.80
-    rubber: 0.55, catchup: 0.15, uHp: 0.92, uDmg: 0.92, over: 0, needMul: 0.70,   // v31: 0.85 → 0.92 (+8.2%)
-    strikeGap: 80, strikeN: 1, strikePct: 0.015, eBaseMul: 1.35,
+    desc: '여유롭게 입문 · 적 수입 0.70배',
+    incomeMul: 0.7, spawnMul: 1.50, xpMul: 1.50, turretMul: 0.60, wave: 2, waveGap: 85, cap: 20,   // v34: 0.80 → 0.7 (격차 확대)
+    rubber: 0.55, catchup: 0.15, uHp: 0.78, uDmg: 0.75, over: 0, needMul: 0.70,   // v34: uHp 0.92 → 0.78 · uDmg 0.92 → 0.75
+    strikeGap: 80, strikeN: 1, strikePct: 0.015, eBaseMul: 1.15,   // v34: 1.35 → 1.15
     turretLv: [0, 0, 0, 1, 1, 1, 2], comp: [0.50, 0.30, 0.20], tempo: 0.55,
     turretLvP: [0, 0, 0, 1, 1, 1, 2],
   },
@@ -1549,15 +1569,15 @@ const DIFFS = {
   },
   hard: {
     key: 'hard', name: '하드', en: 'HARD', color: '#ff9c9c',
-    desc: '방심하면 바로 패배 · 적 수입 1.66배',
-    incomeMul: 1.66, spawnMul: 1.0, xpMul: 1.35, turretMul: 1.40, wave: 6, waveGap: 17, cap: 28,   // v31: 1.62→1.66 · v27: wave 4→6 · cap 26→28 · v25: 1.50→1.62
-    rubber: 1.0, catchup: 0.45, uHp: 2.18, uDmg: 2.02, over: 3, needMul: 1.05,                    // v31: uHp 2.00→2.18 · uDmg 1.85→2.02 · v27: over 2→3 · v25: uHp 1.80→2.00 · uDmg 1.60→1.76
+    desc: '방심하면 바로 패배 · 적 수입 1.86배',
+    incomeMul: 1.86, spawnMul: 1.0, xpMul: 1.35, turretMul: 1.40, wave: 6, waveGap: 17, cap: 28,   // v34: 1.66 → 1.86
+    rubber: 1.0, catchup: 0.45, uHp: 2.5, uDmg: 2.3, over: 3, needMul: 1.05,                    // v34: uHp 2.18 → 2.5 · uDmg 2.02 → 2.3
     counterCd: 16, counterFree: 3, eliteBurst: 3, lsHp: 0.60, lsXp: 0.40, evoHp: 0.62, evoT: 115,      // v27: 반격·대공세·벼랑끝 도약
-    strikeGap: 27, strikeN: 3, strikePct: 0.0245, eBaseMul: 3.30,   // v31: 0.026→0.0245 · v27: 적 기지 2.30 → 3.30
+    strikeGap: 27, strikeN: 3, strikePct: 0.0245, eBaseMul: 3.75,   // v34: 3.30 → 3.75
     /* v15: 하드도 5시대부터 적 터렛 5/6/6 + 후반 배율 */
     turretLv: [1, 2, 2, 3, 5, 6, 6], comp: [0.24, 0.30, 0.46], tempo: 1.05,
     turretLvP: [1, 2, 2, 3, 5, 6, 6],
-    late: { from: 4, hp: 1.51, dmg: 1.42, spawn: 0.72, waveAdd: 4, waveGap: 0.74, tempo: 1.18, income: 1.53, capAdd: 0,   // v31: hp 1.46→1.51 · dmg 1.37→1.42 · waveAdd 3→4 · waveGap 0.78→0.74 · income 1.50→1.53 · v27: waveAdd 1→3 · v25: hp 1.32→1.46 · dmg 1.24→1.37 · income 1.35→1.50
+    late: { from: 4, hp: 1.54, dmg: 1.45, spawn: 0.72, waveAdd: 4, waveGap: 0.74, tempo: 1.18, income: 1.56, capAdd: 0,   // v34: hp 1.51→1.54 · dmg 1.42→1.45 · income 1.53→1.56
             strikeDmg: 1.37, strikeGap: 0.62, strikePct: 1.20, strikeAdd: 0,   // v31: 1.30→1.20 · v29: 1.45 → 1.30 · v27: 하드 후반 포격 더 자주·세게
             tDmg: 1.10, tCd: 0.92, tRng: 1.14, tSplash: 1.55,
             ultPeriod: 30, ultN: 8, ultDmg: 1.85, ultPct: 0.245, ultRad: 78, ultBasePct: 0.035 },   // v31: 0.039→0.035 · v29: 0.044 → 0.039 · v27: 하드 후반 적 궁극기·포격 강화
@@ -1699,7 +1719,7 @@ const ERAS = [
     baseHp: 7800, income: 10.5, xpNeed: 1300,    // v25: 1080 → 1300 (×1.20) · v16: 480 → 1080
     ult: { name: '비비탄 소총 난사', hint: '6초간 전군이 비비탄 소총으로 전장을 폭풍 연사!' },
     units: [
-      { name: '질풍노도', role: 0, cost: 5, hp: 250, dmg: 33, cd: 0.7, range: 30, speed: 21 },
+      { name: '질풍노도', role: 0, cost: 5, hp: 250, dmg: 33, cd: 0.56, range: 30, speed: 30 },   // v34: cd 0.7→0.56 · speed 21→30
       { name: '책가방 탱커', role: 1, cost: 16, hp: 820, dmg: 55, cd: 1.0, range: 30, speed: 16.5, dr: 0.54 },
       { name: '비비탄 소총', role: 2, cost: 13, hp: 150, dmg: 87, cd: 1.0, range: 132, speed: 10.5 },
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
@@ -1726,7 +1746,7 @@ const ERAS = [
     units: [
       { name: '돌격소총병', role: 0, cost: 16, hp: 1100, dmg: 143, cd: 0.7, range: 34, speed: 21 },
       { name: '방탄방패 탱커', role: 1, cost: 50, hp: 3400, dmg: 234, cd: 1.0, range: 34, speed: 16.5, dr: 0.58 },
-      { name: '저격수', role: 2, cost: 38, hp: 620, dmg: 368, cd: 1.0, range: 220, speed: 9.5 },
+      { name: '저격수', role: 2, cost: 68, hp: 620, dmg: 368, cd: 0.9, range: 310, speed: 11.5, shield: 1 },   // v34: cost 38→68 · cd 1.0→0.9 · range 220→310 · speed 9.5→11.5 · shield 1회
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
       { name: '중장갑 골리앗', role: 3, cost: 256, hp: 12800, dmg: 830, cd: 1.35, range: 52, speed: 13, dr: 0.62, splash: 34, elite: 1 },
     ],
@@ -1750,7 +1770,7 @@ const ERAS = [
     units: [
       { name: '플라즈마 블레이드봇', role: 0, cost: 52, hp: 4500, dmg: 585, cd: 0.7, range: 38, speed: 22 },
       { name: '이지스 쉴드 메카', role: 1, cost: 155, hp: 14000, dmg: 962, cd: 1.0, range: 38, speed: 16.5, dr: 0.62 },
-      { name: '레이저 캐논봇', role: 2, cost: 113, hp: 2600, dmg: 1508, cd: 1.0, range: 177, speed: 10.5 },
+      { name: '레이저 캐논봇', role: 2, cost: 145, hp: 2600, dmg: 2100, cd: 1.0, range: 177, speed: 10.5, shield: 1 },   // v34: cost 113→145 · dmg 1508→2100 · shield 1회
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
       { name: '성좌 아크엔젤', role: 3, cost: 790, hp: 53000, dmg: 3000, cd: 1.35, range: 56, speed: 13, dr: 0.66, splash: 38, elite: 1 },
     ],
@@ -1799,14 +1819,14 @@ const ERA_EN = [
     units: ['Plasma Blade Bot', 'Aegis Shield Mech', 'Laser Cannon Bot', 'Archangel Mech'] },
 ];
 const DIFF_EN = {
-  easy:   { name: 'Easy',   en: 'EASY',   desc: 'Relaxed start<br>Build turret · hold the line' },
+  easy:   { name: 'Easy',   en: 'EASY',   desc: 'Relaxed start<br>Enemy income ×0.70 · build turret and hold' },
   normal: { name: 'Normal', en: 'NORMAL', desc: 'Turret first, then chapter up<br>Enemy income ×1.30 · late-game escalation' },
-  hard:   { name: 'Hard',   en: 'HARD',   desc: 'One slip and you lose<br>Enemy income ×1.66 · relentless late game' },
+  hard:   { name: 'Hard',   en: 'HARD',   desc: 'One slip and you lose<br>Enemy income ×1.86 · relentless late game' },
 };
 const DIFF_KO = {
-  easy:   { name: '이지', en: 'EASY',   desc: '여유롭게 입문<br>터렛부터 짓고 버티기' },
+  easy:   { name: '이지', en: 'EASY',   desc: '여유롭게 입문<br>적 수입 0.70배 · 터렛부터 짓고 버티기' },
   normal: { name: '노말', en: 'NORMAL', desc: '터렛으로 버티고 도약<br>적 수입 1.30배 · 5단계부터 적 강화' },
-  hard:   { name: '하드', en: 'HARD',   desc: '방심하면 바로 패배<br>적 수입 1.66배 · 후반 총공세' },
+  hard:   { name: '하드', en: 'HARD',   desc: '방심하면 바로 패배<br>적 수입 1.86배 · 후반 총공세' },
 };
 function diffName(k){ k = k || diffKey; if (LANG === 'ko') return (DIFFS[k] || DIFFS.normal).name; return (DIFF_EN[k] || DIFF_EN.normal).name; }
 function eraTag(i){ return LANG === 'ko' ? ERAS[i].tag : ERA_EN[i].tag; }
@@ -2248,7 +2268,7 @@ function ensureBgmEl(name) {
   a.loop = true;
   a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', '');
   a.setAttribute('data-aud', name);
-  a.src = AU.dir + name + '.mp3?v=33';   // v33: 4~7단계 AI BGM 교체 — 캐시 버스터
+  a.src = AU.dir + name + '.mp3?v=34';   // v34: 캐시 버스터
   a.addEventListener('error', function () {
     AU.dead[name] = 1;
     if (AU.errors.indexOf(name) < 0) AU.errors.push(name);
@@ -2466,6 +2486,7 @@ function sfx(name) {
     case 'hit':     tone(200, 90, 0.05, 'square', 0.028); break;
     case 'die':     tone(300, 70, 0.12, 'triangle', 0.05); break;
     case 'shot':    tone(900, 300, 0.06, 'square', 0.03); break;
+    case 'block':   tone(1320, 1760, 0.07, 'triangle', 0.05); tone(660, 520, 0.14, 'sine', 0.04, 0.04); break;   // v34: 저격수 배리어 1회 방어
     case 'bb':      tone(1200, 700, 0.03, 'square', 0.014); break;
     case 'laser':   tone(1400, 180, 0.18, 'sawtooth', 0.04); break;
     case 'turret':  tone(520, 220, 0.06, 'square', 0.028); break;
@@ -2672,6 +2693,7 @@ function spawnUnit(side, role, hero) {
     dr: (cfg.dr || 0) + (side === 0 && r === 1 ? ALLY_TANK_DR : 0), cd: 0.25,
     atkAnim: 0, hitFlash: 0, slowT: 0, kbT: 0, kbv: 0, kbCd: 0, moving: false, dead: false, numAcc: 0, lastNumT: -9, dmgMul: 1,
     guard: 0.7,                                  // 스폰 직후 0.7초 무적 (기지 앞 재건 여지)
+    shield: (hero ? 0 : (cfg.shield || 0)), shieldFlash: 0,   // v34: 저격수 1회 무적 배리어 — 소환 시 1, 첫 유효 피격에 소모(재충전 없음)
     h: r === 3 ? 44 : (r === 1 ? 30 : 24),
     hero: hero ? hero.hero : null, life: hero ? hero.life : 0,
     invincible: !!(hero && hero.invincible), baseMul: (hero && hero.baseMul) || 1,
@@ -3031,9 +3053,24 @@ function fmtNum(n) {
   return String(n);
 }
 
+/* ---- v34: 저격수 1회 무적 배리어 -----------------------------------------------
+   ERAS[4].units[2].shield = 1 → spawnUnit 이 저격수에게만 u.shield = 1 부여.
+   · 소모: 첫 유효 피격(dmg > 0) 1회를 HP 피해 없이 막고 shield = 0 → 다시 차지되지 않는다(소환 1회당 딱 1회).
+   · 연출: 보유 중 drawUnit 이 시안/골드 펄스 링 · 소모 순간 🛡️ 팝업 + 파편 + 확장 링(shieldFlash) + 'block' 효과음.
+   · 모든 유닛 피해(일반 공격·투사체·포격·궁극기·핵)가 damageUnit() 을 지나므로 여기 한 곳에서 전부 막힌다. */
+const SHIELD_FLASH_DUR = 0.45;   // 배리어 소모 순간 확장 링이 사라지기까지(초)
 function damageUnit(u, dmg, fromSide, fromEra) {
   if (!u || u.dead || u.invincible || u.guard > 0) return;
   if (fromEra !== undefined && fromEra !== null) dmg *= eraEdge(fromEra, u.era);
+  /* v34: 저격수 1회 무적 배리어 — 첫 유효 피해를 HP 피해 없이 막고 소모 */
+  if (u.shield > 0 && dmg > 0) {
+    u.shield = 0;
+    u.shieldFlash = SHIELD_FLASH_DUR;
+    addFloat(u.x, GY - u.h - 12, '🛡️', '#7af7ff', 15);
+    spawnSparks(u.x, GY - u.h * 0.55, 14, ['#7af7ff', '#fff3b0', '#ffffff']);
+    sfxThrottle('block', 0.08);
+    return;
+  }
   const hpBefore = u.hp;
   // v6: 7시대 공격력 강화는 아군 유닛 '방어력'도 함께 올린다 (피해 감소 합산, 상한 82%)
   let uDr = u.dr || 0;
@@ -3194,6 +3231,7 @@ function stepUnit(u, dt) {
       if (u.life <= 0) { u.dead = true; spawnSparks(u.x, GY - 22, 12, ['#ffffff', '#ffd166']); return; }
     }
     if (u.guard > 0) u.guard -= dt;
+    if (u.shieldFlash > 0) u.shieldFlash = Math.max(0, u.shieldFlash - dt);   // v34: 배리어 소모 확장 링 잔여 시간
     if (u.hitFlash > 0) u.hitFlash -= dt;
     if (u.slowT > 0) u.slowT -= dt;                // v15: 슬로우 잔여 시간
     if (u.kbCd > 0) u.kbCd -= dt;                 // v16: 넉백 면역 잔여 시간
@@ -5908,6 +5946,34 @@ function drawUnit(c, u) {
   }
   /* v19: PNG 유닛 공격 연출 — 휘두름 초승달 아크 · 지면 스매시 먼지/충격파 · 머즐 플래시 */
   if (!usedVec && atk > 0) drawAttackFx(c, u, atk, bbActive);
+  /* v34: 저격수 1회 무적 배리어 — 보유 중 얇은 시안/골드 펄스 링 · 소모 순간 확장 플래시 링 (스프라이트 위 오버레이) */
+  if (u.shield > 0 || u.shieldFlash > 0) {
+    const bw_ = (spr && spr.w) ? spr.w : Math.max(22, (UNIT_H[u.era][u.role] || 40) * 0.55);
+    const bh_ = (spr && spr.h) ? spr.h : (UNIT_H[u.era][u.role] || 40);
+    const bcx = u.x, bcy = GY + yo - bh_ * 0.52;
+    const brx = Math.max(11, bw_ * 0.60), bry = Math.max(14, bh_ * 0.54);
+    if (u.shield > 0) {
+      const pulse = 0.5 + 0.5 * Math.sin(T * 6.5 + u.x * 0.25);
+      c.save();
+      c.lineWidth = 1.5;
+      c.strokeStyle = 'rgba(122,247,255,' + (0.55 + 0.30 * pulse).toFixed(3) + ')';
+      c.beginPath(); c.ellipse(bcx, bcy, brx, bry, 0, 0, 6.2832); c.stroke();
+      c.lineWidth = 1;
+      c.strokeStyle = 'rgba(255,236,150,' + (0.32 + 0.28 * pulse).toFixed(3) + ')';
+      c.beginPath(); c.ellipse(bcx, bcy, brx * 0.74, bry * 0.74, 0, 0, 6.2832); c.stroke();
+      c.restore();
+    }
+    if (u.shieldFlash > 0) {
+      const bk = 1 - (u.shieldFlash / SHIELD_FLASH_DUR);
+      c.save();
+      c.globalAlpha = Math.max(0, 1 - bk) * 0.9;
+      c.lineWidth = 2.2;
+      c.strokeStyle = 'rgba(122,247,255,0.95)';
+      c.beginPath(); c.ellipse(bcx, bcy, brx * (1 + 0.6 * bk), bry * (1 + 0.6 * bk), 0, 0, 6.2832); c.stroke();
+      c.globalAlpha = 1;
+      c.restore();
+    }
+  }
   if (usedVec) {
     /* v15 QA: 일러스트 PNG 대신 벡터로 그린 유닛 수 — 정상 플레이에선 0 이어야 한다 */
     window.__lwVecDraws = (window.__lwVecDraws || 0) + 1;
@@ -8017,7 +8083,7 @@ function loadPngSprites() {
   for (let i = 0; i < PNG_N; i++) {
     (function (idx) {
       const inl = PNG_INLINE[PNG_SPR.files[idx]];
-      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=33');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
+      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=34');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
       let tries = 0;
       const grab = function () {
         try {
@@ -8052,7 +8118,7 @@ const RUSH_SPR = { stroller: null, moto: null };
         const im = new Image();
         im.onload = function () { RUSH_SPR[kind] = im; };
         im.onerror = function () { RUSH_SPR[kind] = null; };
-        im.src = 'sprites/v23/' + file + '.png?v=33';
+        im.src = 'sprites/v23/' + file + '.png?v=34';
       } catch (e) { RUSH_SPR[kind] = null; }
     })(list[i][0], list[i][1]);
   }
@@ -10011,6 +10077,110 @@ window.__lwAtkTable = function () {
   return { max: ATK_MAX, costs: ATK_BOOST.costs.slice(), dmg: ATK_BOOST.dmg.slice(), cd: ATK_BOOST.cd.slice(),
     range: ATK_BOOST.range.slice(), dr: ATK_BOOST.dr.slice(), hp: ATK_BOOST.hp.slice(), baseDr: ATK_BOOST.baseDr.slice(),
     costNow: atkCost(), costNext: [1,2,3,4,5,6,7,8,9,10].map(function (l) { return atkCost(l); }) };
+};
+/* v34 검증용: ERAS 유닛 스탯 스냅샷 (이동속도·공격 간격 포함) */
+window.__lwEraTable = function () {
+  return ERAS.map(function (e) {
+    return { tag: e.tag, name: e.name, units: e.units.map(function (u, i) {
+      return { role: i, name: u.name, cost: u.cost, hp: u.hp, dmg: u.dmg, cd: u.cd, range: u.range, speed: u.speed, dr: u.dr || 0, shield: u.shield || 0 };
+    }) };
+  });
+};
+/* v34 검증용: 한 유닛의 실제 이동 거리(1초)와 실제 공격 간격 실측 */
+window.__lwUnitMeasure = function (era, role) {
+  if (!G) return null;
+  era = Math.max(0, Math.min(6, (era === undefined ? 2 : era) | 0));
+  role = Math.max(0, Math.min(3, (role === undefined ? 0 : role) | 0));
+  const cfg = ERAS[era].units[role];
+  const dt = 1 / 60;
+  window.__lwSimHold = true;
+  __lwClearField();
+  G.p.era = era; G.e.era = era; G.p.atkLv = 0; G.bbUntil = 0;
+  /* ① 이동: 적 없이 1초 동안 앞으로 걸은 거리 */
+  const walker = spawnUnit(0, role);
+  walker.cfg = cfg; walker.era = era; walker.guard = 0; walker.cd = 99; walker.x = BASE_PLAYER_X + 4;
+  const x0 = walker.x;
+  for (let t = 0; t < 1 - 1e-9; t += dt) { rebuildSorted(); stepUnit(walker, dt); }
+  const walked = Math.round((walker.x - x0) * 100) / 100;
+  /* ② 공격: 사거리 안의 무한 체력 더미를 때린 시각 → 평균 간격 */
+  __lwClearField();
+  G.p.era = era; G.e.era = era; G.p.atkLv = 0; G.bbUntil = 0;
+  const atk = spawnUnit(0, role);
+  atk.cfg = cfg; atk.era = era; atk.guard = 0; atk.cd = 0; atk.x = 220;
+  const dummy = spawnUnit(1, 0);
+  dummy.era = 6; dummy.cfg = ERAS[6].units[0];
+  dummy.hp = dummy.maxHp = 1e12; dummy.dr = 0; dummy.guard = 0; dummy.dmgMul = 0; dummy.cd = 99; dummy.shield = 0;
+  dummy.x = 220 + Math.max(8, Math.min(cfg.range - 2, cfg.range * 0.45));
+  const times = [];
+  let prevCd = atk.cd;
+  for (let i = 0; i < 360; i++) {
+    const t = i * dt;
+    rebuildSorted();
+    stepUnit(atk, dt);
+    if (atk.cd > prevCd + 1e-6) times.push(Math.round((t + dt) * 1000) / 1000);
+    prevCd = atk.cd;
+  }
+  const gaps = [];
+  for (let i = 1; i < times.length; i++) gaps.push(times[i] - times[i - 1]);
+  const avgGap = gaps.length ? Math.round(gaps.reduce(function (a, b) { return a + b; }, 0) / gaps.length * 1000) / 1000 : null;
+  window.__lwSimHold = false;
+  return { era: era + 1, role: role, name: cfg.name, cfgSpeed: cfg.speed, cfgCd: cfg.cd, cfgRange: cfg.range, cfgShield: cfg.shield || 0,
+    walked1s: walked, attacks: times.length, firstAt: times[0], avgGap: avgGap };
+};
+/* v34 검증용: 원거리 유닛이 적 앞에서 멈춰 서는 거리(밀착 정지 거리) 실측 */
+window.__lwHoldGap = function (era, role) {
+  if (!G) return null;
+  era = Math.max(0, Math.min(6, (era === undefined ? 4 : era) | 0));
+  role = Math.max(0, Math.min(3, (role === undefined ? 2 : role) | 0));
+  const cfg = ERAS[era].units[role];
+  const dt = 1 / 60;
+  window.__lwSimHold = true;
+  __lwClearField();
+  G.p.era = era; G.e.era = era; G.p.atkLv = 0; G.bbUntil = 0;
+  const atk = spawnUnit(0, role);
+  atk.cfg = cfg; atk.era = era; atk.guard = 0; atk.cd = 99; atk.x = 150; atk.shield = 0;
+  const dummy = spawnUnit(1, 0);
+  dummy.era = 6; dummy.cfg = ERAS[6].units[0];
+  dummy.hp = dummy.maxHp = 1e12; dummy.dr = 0; dummy.guard = 0; dummy.dmgMul = 0; dummy.cd = 99; dummy.shield = 0;
+  dummy.x = 400;
+  for (let i = 0; i < 600; i++) { rebuildSorted(); stepUnit(atk, dt); }
+  const standoff = Math.round((dummy.x - atk.x) * 100) / 100;
+  const closeReach = Math.round(Math.max(RANGED_CLOSE_MIN, Math.min(cfg.range, cfg.range * RANGED_PUSH)) * 100) / 100;
+  window.__lwSimHold = false;
+  return { era: era + 1, role: role, name: cfg.name, cfgRange: cfg.range, standoff: standoff, closeReach: closeReach };
+};
+/* v34 검증용: 저격수 1회 무적 배리어 — 소환·첫 피격 무효·소모·재충전 없음·비저격수 무배리어 */
+window.__lwShieldTest = function () {
+  if (!G) return null;
+  window.__lwSimHold = true;
+  const run = function (era, role, side) {
+    __lwClearField(); G.bbUntil = 0;
+    G.p.era = era; G.e.era = era; G.p.atkLv = 0;
+    const u = spawnUnit(side, role);
+    u.guard = 0; u.cd = 99;
+    const s0 = u.shield || 0;
+    const hp0 = u.hp;
+    damageUnit(u, 100, 1 - side, era);   // 첫 피격 → 배리어가 막고 소모
+    const h1 = { shield: u.shield || 0, flash: Math.round((u.shieldFlash || 0) * 100) / 100, hpDiff: Math.round(hp0 - u.hp) };
+    damageUnit(u, 100, 1 - side, era);   // 두 번째 피격 → 이제 HP 감소
+    const h2 = { shield: u.shield || 0, hpDiff: Math.round(hp0 - u.hp) };
+    for (let i = 0; i < 120; i++) stepUnit(u, 1 / 60);   // 2초 경과 — 재충전 없음
+    const after = { shield: u.shield || 0, flash: Math.round((u.shieldFlash || 0) * 100) / 100 };
+    return { name: u.cfg.name, era: era + 1, role: role, side: side, shield0: s0, h1: h1, h2: h2, after2s: after };
+  };
+  const out = { allySniper: run(4, 2, 0), foeSniper: run(4, 2, 1), allyLaser: run(6, 2, 0), foeLaser: run(6, 2, 1), allyRifle: run(4, 0, 0), allyTank: run(4, 1, 0), allyElite: run(4, 3, 0), allyLaserTank: run(6, 1, 0), allyLaserMelee: run(6, 0, 0) };
+  window.__lwSimHold = false;
+  return out;
+};
+/* v34 검증용: 난이도 표 + 설명 문구(KO/EN) 스냅샷 */
+window.__lwDiffInfo = function () {
+  const out = {};
+  ['easy', 'normal', 'hard'].forEach(function (k) {
+    const D = DIFFS[k];
+    out[k] = { desc: D.desc, en: DIFF_EN[k].desc, ko: DIFF_KO[k].desc, incomeMul: D.incomeMul, uHp: D.uHp, uDmg: D.uDmg, eBaseMul: D.eBaseMul,
+      late: D.late ? { hp: D.late.hp, dmg: D.late.dmg, income: D.late.income } : null };
+  });
+  return out;
 };
 window.__lwTuneDiff = function (key, patch) {
   if (DIFFS[key] && patch) { for (const k in patch) DIFFS[key][k] = patch[k]; }
