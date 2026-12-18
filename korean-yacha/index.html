@@ -1,5 +1,10 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v17 (2026-12-18)
+<!-- Korean YACHA: Life War · v18 (2026-12-18)
+     · v18 궁극기 영웅 2종도 고퀄 SD 일러스트 PNG: 유니콘 킥보더(핑크 머리·무지개 킥보드)·비비탄 소총수(하늘색 후드·장난감 소총)
+       — 2단계·3단계 궁극기가 벡터 도형으로 그려지던 것을 전부 아틀라스(idx 56·57)로 교체, 벡터 폴백 0
+     · v18 1단계 정예 '보행기 타이탄' 리디자인: 기계 로봇 슈트 → 아기가 실제 유아용 보행기(장난감 트레이·바퀴·범퍼)에
+       앉아 발로 굴리며 장난감 망치로 돌격하는 SD 일러스트(아군 파랑/적군 코랄)로 교체
+     · v18 스프라이트 캐시 버스터 ?v=15 → ?v=18 (PC·모바일 브라우저가 옛 그림을 물고 있지 않게) + 로드 실패 1회 재시도
      · v17 4번째 초고가 정예 유닛: 1~7단계마다 role 3 정예 1종(보행기 타이탄·태권 흑띠 대장·일진 대장·머슬 타이탄·
        중장갑 골리앗·오메가 메카·성좌 아크엔젤) — 골드 3배·두꺼운 HP/방어·광역 강타·소환 쿨다운 4초
      · v17 유닛 버튼 3칸 → 4칸 (정예 버튼은 금테 + 재소환 게이지) · 스프라이트 42 → 56칸 (idx = era*8 + role*2 + side)
@@ -5175,23 +5180,33 @@ function drawUnit(c, u) {
      좌우 반전은 스프라이트를 구울 때 끝냈고, 좌표를 정수 픽셀에 스냅해 iOS 의
      소수점 보간(리샘플링) 경로를 타지 않는다. */
   let spr = null, usedVec = false;
-  if (!hero) {
+  /* v18: 궁극기 영웅(유니콘 킥보더·비비탄 소총수)도 고퀄 PNG 일러스트 아틀라스로 그린다 */
+  const heroCell = u.hero === 'unicorn' ? PNG_HERO_UNI : (u.hero === 'bb' ? PNG_HERO_BB : -1);
+  if (heroCell >= 0) {
+    spr = pngCellByIndex(heroCell, phase, atk, u.moving);
+  } else if (u.era >= 0 && u.era <= 6) {
     /* v13: 1~7시대 전부 AI 로 그린 고퀄 일러스트 PNG 스프라이트를 쓴다 (로드 전엔 v8 벡터로 폴백) */
-    if (u.era >= 0 && u.era <= 6) spr = pngCell(u.era, u.role, u.side, phase, atk, u.moving);
-    if (!spr && sprMode) {
-      usedVec = true;
-      const wp = u.moving ? (((phase / 1.5708) | 0) & 3) : 0;
-      const ap = atk <= 0.12 ? 0 : (atk > 0.55 ? 2 : 1);
-      spr = unitSprite(u.era, u.role, u.side, wp, ap);
-    }
+    spr = pngCell(u.era, u.role, u.side, phase, atk, u.moving);
+  }
+  if (!spr && sprMode && heroCell < 0) {
+    usedVec = true;
+    const wp = u.moving ? (((phase / 1.5708) | 0) & 3) : 0;
+    const ap = atk <= 0.12 ? 0 : (atk > 0.55 ? 2 : 1);
+    spr = unitSprite(u.era, u.role, u.side, wp, ap);
   }
   if (spr && (spr.bmp || spr.src)) {
     /* 정수 디바이스 픽셀에 스냅한 blit 한 번 — 변환/경로/그라디언트 없음 */
     const src = spr.bmp || spr.src;
     c.drawImage(src, spr.sx, spr.sy, spr.sw, spr.sh, snapW(u.x + spr.l), snapW(GY + yo + spr.t), spr.w, spr.h);
-    if (bbActive) { c.save(); c.translate(u.x, GY + yo); c.scale(u.side === 0 ? 1 : -1, 1); drawBBGun(c); c.restore(); }
+    /* v18: 무적 영웅은 일러스트 위에도 금빛 오라 링을 그린다 */
+    if (u.invincible) {
+      c.strokeStyle = 'rgba(255,214,90,0.75)'; c.lineWidth = 1.8;
+      c.beginPath(); c.ellipse(u.x, GY + yo - spr.h * 0.52, Math.max(10, spr.w * 0.60), spr.h * 0.52, 0, 0, 6.283); c.stroke();
+    }
+    /* v18: 비비탄 영웅은 그림에 이미 소총이 있으니 벡터 총을 겹쳐 그리지 않는다 */
+    if (bbActive && u.hero !== 'bb') { c.save(); c.translate(u.x, GY + yo); c.scale(u.side === 0 ? 1 : -1, 1); drawBBGun(c); c.restore(); }
   } else {
-    if (!hero) usedVec = true;
+    usedVec = true;
     c.save();
     c.translate(u.x, GY + yo);
     c.scale(u.side === 0 ? 1 : -1, 1);
@@ -5215,7 +5230,7 @@ function drawUnit(c, u) {
     /* v15 QA: 일러스트 PNG 대신 벡터로 그린 유닛 수 — 정상 플레이에선 0 이어야 한다 */
     window.__lwVecDraws = (window.__lwVecDraws || 0) + 1;
     const lg = window.__lwVecLog || (window.__lwVecLog = []);
-    if (lg.length < 30) lg.push((u.side ? 'E' : 'P') + (u.era + 1) + '/r' + u.role + '@' + Math.round(T));
+    if (lg.length < 30) lg.push(u.hero || ((u.side ? 'E' : 'P') + (u.era + 1) + '/r' + u.role) + '@' + Math.round(T));
   }
 
   // v16: 슬로우 디버프 — 둥근 캡슐 모양의 하늘색 빙결 틴트
@@ -7197,7 +7212,9 @@ const PNG_SPR = {
     'e4r0_ally', 'e4r0_foe', 'e4r1_ally', 'e4r1_foe', 'e4r2_ally', 'e4r2_foe', 'e4r3_ally', 'e4r3_foe',
     'e5r0_ally', 'e5r0_foe', 'e5r1_ally', 'e5r1_foe', 'e5r2_ally', 'e5r2_foe', 'e5r3_ally', 'e5r3_foe',
     'e6r0_ally', 'e6r0_foe', 'e6r1_ally', 'e6r1_foe', 'e6r2_ally', 'e6r2_foe', 'e6r3_ally', 'e6r3_foe',
-    'e7r0_ally', 'e7r0_foe', 'e7r1_ally', 'e7r1_foe', 'e7r2_ally', 'e7r2_foe', 'e7r3_ally', 'e7r3_foe'
+    'e7r0_ally', 'e7r0_foe', 'e7r1_ally', 'e7r1_foe', 'e7r2_ally', 'e7r2_foe', 'e7r3_ally', 'e7r3_foe',
+    /* v18: 궁극기 영웅 2칸 (고정 슬롯 · 항상 아군 우향) */
+    'hero_uni_ally', 'hero_bb_ally'
   ],
   /* 발 중심 x 비율 — 방패·킥보드처럼 무게중심이 치우친 유닛이 제자리에 서게 (manifest 실측) */
   foot: [
@@ -7208,8 +7225,9 @@ const PNG_SPR = {
     0.3732, 0.3732, 0.4797, 0.4797, 0.2764, 0.2764, 0.4801, 0.4801,
     0.2413, 0.2413, 0.4229, 0.4229, 0.4281, 0.4281, 0.4537, 0.4537,
     0.2481, 0.2481, 0.4556, 0.4556, 0.4051, 0.4051, 0.4665, 0.4665,
+    0.5390, 0.4375,
   ],
-  bot: new Array(56).fill(1),                         // v10: 누끼의 실제 불투명 최하단(발바닥) 행 비율 — 굽을 때 실측
+  bot: new Array(58).fill(1),                         // v10: 누끼의 실제 불투명 최하단(발바닥) 행 비율 — 굽을 때 실측
   /* v11: 기어다니는 아기는 낮고 가로로 길다 (50 → 40). 그 외는 UNIT_H[era][role] 값 */
   hgt: [
     40, 40, 58, 58, 51, 51, 74, 74,
@@ -7219,29 +7237,41 @@ const PNG_SPR = {
     56, 56, 59, 59, 34, 34, 74, 74,
     51, 51, 56, 56, 48, 48, 80, 80,
     49, 49, 70, 70, 50, 50, 86, 86,
+    68, 62,                                            // v18: 영웅 유니콘 킥보더 · 비비탄 소총수
   ],
-  crawl: [1, 1, 0, 0, 0, 0, 0, 0].concat(new Array(48).fill(0)),   // v11: 1단계 아기만 네 발 기어가기 모션
-  img: new Array(56).fill(null),
-  at: new Array(56).fill(null),
-  ok: new Array(56).fill(0),
+  crawl: [1, 1, 0, 0, 0, 0, 0, 0].concat(new Array(50).fill(0)),   // v11: 1단계 아기만 네 발 기어가기 모션
+  img: new Array(58).fill(null),
+  at: new Array(58).fill(null),
+  ok: new Array(58).fill(0),
   NW: 6, NA: 4,                                       // 걷기 6프레임 × 공격 4프레임
 };
-const PNG_N = 56;
+const PNG_N = 58;
+/* v18: 궁극기 영웅 슬롯 (PNG_SPR 인덱스) — 항상 아군(우향) 그림 한 장 */
+const PNG_HERO_UNI = 56, PNG_HERO_BB = 57;
 let pngBakeTimer = 0;
 
 function loadPngSprites() {
   for (let i = 0; i < PNG_N; i++) {
     (function (idx) {
-      try {
-        const im = new Image();
-        im.onload = function () {
-          PNG_SPR.img[idx] = im;
-          PNG_SPR.ok[idx] = 1;
-          if (!pngBakeTimer) pngBakeTimer = setTimeout(pumpPngBake, 30);
-        };
-        im.onerror = function () { PNG_SPR.ok[idx] = 0; PNG_SPR.img[idx] = null; };
-        im.src = 'sprites/' + PNG_SPR.files[idx] + '.png?v=15';   // v15: 전 시대 일러스트 + 캐시 무효화
-      } catch (e) { PNG_SPR.ok[idx] = 0; }
+      const src = 'sprites/' + PNG_SPR.files[idx] + '.png?v=18';   // v18: 새 일러스트 즉시 반영(캐시 무효화)
+      let tries = 0;
+      const grab = function () {
+        try {
+          const im = new Image();
+          im.onload = function () {
+            PNG_SPR.img[idx] = im;
+            PNG_SPR.ok[idx] = 1;
+            if (!pngBakeTimer) pngBakeTimer = setTimeout(pumpPngBake, 30);
+          };
+          im.onerror = function () {
+            PNG_SPR.ok[idx] = 0; PNG_SPR.img[idx] = null;
+            /* v18: 일시적 네트워크·캐시 실패로 유닛이 영영 벡터가 되지 않게 1회 재시도 */
+            if (tries < 1) { tries++; setTimeout(grab, 800); }
+          };
+          im.src = tries ? (src + '&r=' + tries) : src;
+        } catch (e) { PNG_SPR.ok[idx] = 0; }
+      };
+      grab();
     })(i);
   }
 }
@@ -7262,9 +7292,10 @@ let pngKeepP = -1, pngKeepE = -1;
 
 function pngKeepList() {
   const keep = [];
-  const pushE = function (e) { if (e >= 0 && e <= 6 && keep.indexOf(e) < 0) keep.push(e); };
+  const pushE = function (e) { if (e >= 0 && e <= 7 && keep.indexOf(e) < 0) keep.push(e); };
   if (G) { pushE(G.p.era); pushE(G.e.era); pushE(G.p.era + 1); pushE(G.e.era + 1); }
   pushE(0);
+  pushE(7);            // v18: 궁극기 영웅 2칸(유니콘·비비탄)은 2장뿐이라 항상 미리 굽고 들고 있는다
   if (G) for (let i = 0; i < G.units.length; i++) if (!G.units[i].dead) pushE(G.units[i].era);
   return keep;
 }
@@ -7287,7 +7318,7 @@ function pngKickBake(delay) {
 /* v15: 새 시대로 들어서는 순간 그 시대 6칸을 즉시 굽는다(보통은 다음 시대 예약 굽기로 이미 준비돼 있음).
    굽기가 늦어 유닛이 벡터로 보이는 순간을 없앤다. */
 function pngEnsureEra(era) {
-  if (era < 0 || era > 6) return;
+  if (era < 0 || era > 7) return;
   for (let j = 0; j < 8; j++) {
     const i = era * 8 + j;
     if (!PNG_SPR.at[i] && PNG_SPR.ok[i] && PNG_SPR.img[i]) {
@@ -7398,7 +7429,7 @@ function bakePngAtlas(i) {
   const im = PNG_SPR.img[i];
   if (!im || !im.width) return null;
   PNG_SPR.bot[i] = measurePngBottom(i);        // v10: 발바닥 행 실측
-  const side = i & 1;
+  const side = (i >= PNG_HERO_UNI) ? 0 : (i & 1);   // v18: 영웅 슬롯은 항상 아군(우향) 그림
   const NW = PNG_SPR.NW, NA = PNG_SPR.NA;
   const r = Math.min(3, Math.max(1, SPR.ratio || 1));
   const wh = PNG_SPR.hgt[i], ww = wh * im.width / im.height;
@@ -7486,7 +7517,10 @@ function bakePngAtlas(i) {
 
 /* 지금 그릴 포즈 셀 — 아직 안 구웠으면 즉석에서 굽는다 (v15: 벡터 폴백 원천 차단) */
 function pngCell(era, role, side, phase, atk, moving) {
-  const i = era * 8 + role * 2 + (side ? 1 : 0);
+  return pngCellByIndex(era * 8 + role * 2 + (side ? 1 : 0), phase, atk, moving);
+}
+/* v18: 인덱스를 직접 주는 셀 조회 — 궁극기 영웅 슬롯(56·57)도 같은 아틀라스를 쓴다 */
+function pngCellByIndex(i, phase, atk, moving) {
   let at = PNG_SPR.at[i];
   if (!at && PNG_SPR.ok[i] && PNG_SPR.img[i]) {
     /* v15: 펌프가 아직 손대지 못한 아틀라스라도 그림이 로드돼 있으면 여기서 바로 굽는다.
@@ -8955,6 +8989,11 @@ window.__lwPngEras = function () {
 /* v15 QA: 강제로 굽기 + 벡터 폴백 카운터 + 적 궁극기 발동 */
 window.__lwPngForce = function (era) { pngRefreshKeep(); if (era !== undefined) pngEnsureEra(era | 0); return window.__lwPngEras(); };
 window.__lwVecReset = function () { window.__lwVecDraws = 0; window.__lwVecLog = []; return 1; };
+/* v18 검증용: 궁극기 즉시 발동 — 영웅(유니콘·비비탄) 스프라이트 확인 */
+window.__lwUltNow = function () {
+  if (!G || state !== 'playing') return 0;
+  G.p.ult = 100; useUltimate(); return 1;
+};
 window.__lwFoeUltNow = function () { if (G) { G.e.ult = 0; foeUltimate(); } return G ? Math.round(G.e.ult) : null; };
 window.__lwNukeInfo = function () {
   if (!G || !G.nuke) return { on: 0, flash: Math.round((G ? (G.flash || 0) : 0) * 100) / 100 };
