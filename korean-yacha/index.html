@@ -5,6 +5,7 @@
      · v18 1단계 정예 '보행기 타이탄' 리디자인: 기계 로봇 슈트 → 아기가 실제 유아용 보행기(장난감 트레이·바퀴·범퍼)에
        앉아 발로 굴리며 장난감 망치로 돌격하는 SD 일러스트(아군 파랑/적군 코랄)로 교체
      · v18 스프라이트 캐시 버스터 ?v=15 → ?v=18 (PC·모바일 브라우저가 옛 그림을 물고 있지 않게) + 로드 실패 1회 재시도
+     · v18 돌진형 궁극기 연출도 일러스트로: 1단계 유모차 돌진 · 4단계 오토바이 질주 (단일 PNG)
      · v17 4번째 초고가 정예 유닛: 1~7단계마다 role 3 정예 1종(보행기 타이탄·태권 흑띠 대장·일진 대장·머슬 타이탄·
        중장갑 골리앗·오메가 메카·성좌 아크엔젤) — 골드 3배·두꺼운 HP/방어·광역 강타·소환 쿨다운 4초
      · v17 유닛 버튼 3칸 → 4칸 (정예 버튼은 금테 + 재소환 게이지) · 스프라이트 42 → 56칸 (idx = era*8 + role*2 + side)
@@ -6057,6 +6058,15 @@ function drawRushers(c) {
       const yy = -10 - k * 9 + Math.sin(T * 30 + k) * 2;
       c.beginPath(); c.moveTo(-22 - k * 5, yy); c.lineTo(-36 - k * 5, yy); c.stroke();
     }
+    if (RUSH_SPR[r.kind]) {
+      /* v18: 일러스트 PNG 한 장을 그대로 달려가게 그린다 (발바닥 = 지면) */
+      const im = RUSH_SPR[r.kind];
+      const h = r.kind === 'moto' ? 54 : 56;
+      const w = h * im.width / im.height;
+      c.drawImage(im, -w * 0.5, -h, w, h);
+      c.restore();
+      continue;
+    }
     if (r.kind === 'stroller') {
       // 유모차
       c.fillStyle = '#ff8fb5'; c.beginPath(); c.moveTo(-16, -18); c.lineTo(10, -18); c.lineTo(14, -36); c.quadraticCurveTo(-4, -48, -16, -34); c.closePath(); c.fill();
@@ -7275,6 +7285,23 @@ function loadPngSprites() {
     })(i);
   }
 }
+
+/* v18: 돌진형 궁극기(1단계 유모차 돌진 · 4단계 오토바이 질주)도 고퀄 일러스트로 그린다.
+   아틀라스(포즈 24칸)가 필요 없는 "한 장이 그대로 달려가는" 연출이라 단일 이미지만 쓴다. */
+const RUSH_SPR = { stroller: null, moto: null };
+(function loadRushSprites() {
+  const list = [['stroller', 'rush_stroller'], ['moto', 'rush_moto']];
+  for (let i = 0; i < list.length; i++) {
+    (function (kind, file) {
+      try {
+        const im = new Image();
+        im.onload = function () { RUSH_SPR[kind] = im; };
+        im.onerror = function () { RUSH_SPR[kind] = null; };
+        im.src = 'sprites/' + file + '.png?v=18';
+      } catch (e) { RUSH_SPR[kind] = null; }
+    })(list[i][0], list[i][1]);
+  }
+})();
 
 function pngInvalidate() {
   /* v13: 해상도·배율이 바뀌면 아틀라스를 모두 버리고 다시 굽는다.
