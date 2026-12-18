@@ -1,5 +1,13 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v27 (2026-12-18)
+<!-- Korean YACHA: Life War · v28 (2026-12-18)
+     · v28 원거리 사거리·이동속도 상향(규희님: '원거리 캐릭들 사거리 좀만 더 늘리고 이동속도 좀만 더 빠르게 ㄱㄱ 너무 느리당'):
+       · 원거리(role 2) 사거리 전 단계 +22% — 100→122 · 105→128 · 108→132 · 115→140 · 180→220 · 130→158 · 145→177
+         (원거리 밀착 거리 = 사거리 × 0.60 도 같이 늘어 앞줄 근접·탱커 뒤에서 한 걸음 더 물러나 지원 사격)
+         (적 원거리·아군 원거리 공용 ERAS 테이블이라 양쪽 동일 적용)
+       · 전체 유닛 기본 이동속도 +15~20% — 근접 16→19 · 52→61 · 18→21 · 19→22
+         · 탱커 13→15 · 14→16.5 · 원거리 9→10.5 · 8→9.5 · 정예 11→13
+         · 4단계 빅맨 6.5→8 (정예 중 유독 둔하던 묵직함은 살짝만 풀어 유지) · 궁극기 영웅 속도는 그대로
+       · data-ver="v28" · 스프라이트 요청 ?v=28 (경로 sprites/v23/ 유지 — 그림 자체는 v23 그대로)
      · v27 적 웨이브 물량 공세(규희님: '적이 유닛 보낼때 많이 보내서 밀리게끔'):
        · 웨이브 기본 수 노말 3→5 · 하드 4→6 (이지 2 유지) · 웨이브 상한 12→24 · 출격 간격 0.32→0.25초
        · 휴지기 노말 [11,10.5,10,9.5,9,8,7.5]→[8,7.5,7,6.5,6,5.5,5] · 하드 [9,8.5,8,7.5,7,6.5,6]→[6.5,6,5.5,5,4.5,4,3.6]
@@ -155,7 +163,7 @@
      · 시뮬: 1-D x정렬 전투 판정, 제로-GC 객체 풀, 제자리 압축
      · 물량: 진영당 30기 (양 진영 60기 교전)
      · 밸런스: 초반은 '터렛(건물) 먼저' — 터렛 광역 화력으로 버티고 진화 -->
-<html lang="en" data-wide data-ver="v27">
+<html lang="en" data-wide data-ver="v28">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -1597,11 +1605,11 @@ const ERAS = [
     baseHp: 1000, income: 2.55, xpNeed: 200,      // v25: 170 → 200 (×1.18) · v16: 60 → 170 · 수입 ×1.5(골드 경제 보정)
     ult: { name: '유모차 돌진', hint: '유모차가 적진을 질주하며 전체 적에게 큰 피해!' },
     units: [
-      { name: '아기', role: 0, cost: 2, hp: 60, dmg: 8, cd: 0.7, range: 26, speed: 16 },
-      { name: '기저귀 탱커', role: 1, cost: 5, hp: 200, dmg: 13, cd: 1.0, range: 26, speed: 13, dr: 0.50 },
-      { name: '젖병 던지기', role: 2, cost: 4, hp: 35, dmg: 21, cd: 1.0, range: 100, speed: 9 },
+      { name: '아기', role: 0, cost: 2, hp: 60, dmg: 8, cd: 0.7, range: 26, speed: 19 },
+      { name: '기저귀 탱커', role: 1, cost: 5, hp: 200, dmg: 13, cd: 1.0, range: 26, speed: 15, dr: 0.50 },
+      { name: '젖병 던지기', role: 2, cost: 4, hp: 35, dmg: 21, cd: 1.0, range: 122, speed: 10.5 },
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
-      { name: '보행기 땡깡', role: 3, cost: 16, hp: 760, dmg: 46, cd: 1.35, range: 44, speed: 11, dr: 0.56, splash: 26, elite: 1 },
+      { name: '보행기 땡깡', role: 3, cost: 16, hp: 760, dmg: 46, cd: 1.35, range: 44, speed: 13, dr: 0.56, splash: 26, elite: 1 },
     ],
   },
   {
@@ -1609,11 +1617,11 @@ const ERAS = [
     baseHp: 2800, income: 5.1, xpNeed: 600,      // v25: 500 → 600 (×1.20) · v16: 200 → 500
     ult: { name: '유니콘 무적 킥보드', hint: '8초간 무적 킥보드로 돌격!' },
     units: [
-      { name: '킥보드 돌격', role: 0, cost: 4, hp: 120, dmg: 16, cd: 0.7, range: 28, speed: 52, rush: 1 },
-      { name: '헬멧 방패 탱커', role: 1, cost: 9, hp: 400, dmg: 26, cd: 1.0, range: 28, speed: 14, dr: 0.52 },
-      { name: '돌 던지기', role: 2, cost: 7, hp: 72, dmg: 43, cd: 1.0, range: 105, speed: 9 },
+      { name: '킥보드 돌격', role: 0, cost: 4, hp: 120, dmg: 16, cd: 0.7, range: 28, speed: 61, rush: 1 },
+      { name: '헬멧 방패 탱커', role: 1, cost: 9, hp: 400, dmg: 26, cd: 1.0, range: 28, speed: 16.5, dr: 0.52 },
+      { name: '돌 던지기', role: 2, cost: 7, hp: 72, dmg: 43, cd: 1.0, range: 128, speed: 10.5 },
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
-      { name: '태권 흑띠 대장', role: 3, cost: 27, hp: 1500, dmg: 92, cd: 1.35, range: 46, speed: 11, dr: 0.58, splash: 28, elite: 1 },
+      { name: '태권 흑띠 대장', role: 3, cost: 27, hp: 1500, dmg: 92, cd: 1.35, range: 46, speed: 13, dr: 0.58, splash: 28, elite: 1 },
     ],
   },
   {
@@ -1621,11 +1629,11 @@ const ERAS = [
     baseHp: 7800, income: 10.5, xpNeed: 1300,    // v25: 1080 → 1300 (×1.20) · v16: 480 → 1080
     ult: { name: '비비탄 소총 난사', hint: '6초간 전군이 비비탄 소총으로 전장을 폭풍 연사!' },
     units: [
-      { name: '질풍노도', role: 0, cost: 5, hp: 250, dmg: 33, cd: 0.7, range: 30, speed: 18 },
-      { name: '책가방 탱커', role: 1, cost: 16, hp: 820, dmg: 55, cd: 1.0, range: 30, speed: 14, dr: 0.54 },
-      { name: '비비탄 소총', role: 2, cost: 13, hp: 150, dmg: 87, cd: 1.0, range: 108, speed: 9 },
+      { name: '질풍노도', role: 0, cost: 5, hp: 250, dmg: 33, cd: 0.7, range: 30, speed: 21 },
+      { name: '책가방 탱커', role: 1, cost: 16, hp: 820, dmg: 55, cd: 1.0, range: 30, speed: 16.5, dr: 0.54 },
+      { name: '비비탄 소총', role: 2, cost: 13, hp: 150, dmg: 87, cd: 1.0, range: 132, speed: 10.5 },
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
-      { name: '일진 대장', role: 3, cost: 49, hp: 3100, dmg: 195, cd: 1.35, range: 48, speed: 11, dr: 0.60, splash: 30, elite: 1 },
+      { name: '일진 대장', role: 3, cost: 49, hp: 3100, dmg: 195, cd: 1.35, range: 48, speed: 13, dr: 0.60, splash: 30, elite: 1 },
     ],
   },
   {
@@ -1633,12 +1641,12 @@ const ERAS = [
     baseHp: 21000, income: 21, xpNeed: 2450,     // v25: 2050 → 2450 (×1.20) · v16: 950 → 2050
     ult: { name: '오토바이 질주', hint: '오토바이로 적진을 휩쓸며 종단!' },
     units: [
-      { name: '복싱 파이터', role: 0, cost: 9, hp: 520, dmg: 68, cd: 0.7, range: 32, speed: 18 },
-      { name: '헤비급 복싱 탱커', role: 1, cost: 29, hp: 1700, dmg: 112, cd: 1.0, range: 32, speed: 14, dr: 0.56 },
-      { name: '에너지 드링크', role: 2, cost: 22, hp: 300, dmg: 179, cd: 1.0, range: 115, speed: 9 },
+      { name: '복싱 파이터', role: 0, cost: 9, hp: 520, dmg: 68, cd: 0.7, range: 32, speed: 21 },
+      { name: '헤비급 복싱 탱커', role: 1, cost: 29, hp: 1700, dmg: 112, cd: 1.0, range: 32, speed: 16.5, dr: 0.56 },
+      { name: '에너지 드링크', role: 2, cost: 22, hp: 300, dmg: 179, cd: 1.0, range: 140, speed: 10.5 },
       /* v22: 4번 슬롯 — 빅맨(Big Man). 묵직한 한 방형: 아주 느리게 걷고 공속도 느리지만(2.5초)
          체력 12,500·방어 68%로 엄청 탱키하고, 한 방 1,500(일반 유닛 원샷 킬)으로 쓸어버린다 */
-      { name: '빅맨', role: 3, cost: 84, hp: 12500, dmg: 1500, cd: 2.5, range: 52, speed: 6.5, dr: 0.68, splash: 46, elite: 1 },
+      { name: '빅맨', role: 3, cost: 84, hp: 12500, dmg: 1500, cd: 2.5, range: 52, speed: 8, dr: 0.68, splash: 46, elite: 1 },
     ],
   },
   {
@@ -1646,11 +1654,11 @@ const ERAS = [
     baseHp: 55000, income: 45, xpNeed: 4300,     // v25: 3600 → 4300 (×1.19) · v16: 1700 → 3600
     ult: { name: '수류탄 폭격', hint: '적진 전방에 수류탄을 퍼붓는다!' },
     units: [
-      { name: '돌격소총병', role: 0, cost: 16, hp: 1100, dmg: 143, cd: 0.7, range: 34, speed: 18 },
-      { name: '방탄방패 탱커', role: 1, cost: 50, hp: 3400, dmg: 234, cd: 1.0, range: 34, speed: 14, dr: 0.58 },
-      { name: '저격수', role: 2, cost: 38, hp: 620, dmg: 368, cd: 1.0, range: 180, speed: 8 },
+      { name: '돌격소총병', role: 0, cost: 16, hp: 1100, dmg: 143, cd: 0.7, range: 34, speed: 21 },
+      { name: '방탄방패 탱커', role: 1, cost: 50, hp: 3400, dmg: 234, cd: 1.0, range: 34, speed: 16.5, dr: 0.58 },
+      { name: '저격수', role: 2, cost: 38, hp: 620, dmg: 368, cd: 1.0, range: 220, speed: 9.5 },
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
-      { name: '중장갑 골리앗', role: 3, cost: 150, hp: 12800, dmg: 830, cd: 1.35, range: 52, speed: 11, dr: 0.62, splash: 34, elite: 1 },
+      { name: '중장갑 골리앗', role: 3, cost: 150, hp: 12800, dmg: 830, cd: 1.35, range: 52, speed: 13, dr: 0.62, splash: 34, elite: 1 },
     ],
   },
   {
@@ -1658,11 +1666,11 @@ const ERAS = [
     baseHp: 150000, income: 92, xpNeed: 11000,   // v25: 9200 → 11000 (×1.20) · v23: 117 → 92 · v16: 5200 → 9200
     ult: { name: '드론 공습', hint: '드론 편대가 상공에서 적진을 폭격!' },
     units: [
-      { name: '경량 배틀봇', role: 0, cost: 29, hp: 2200, dmg: 286, cd: 0.7, range: 36, speed: 19 },
-      { name: '타이탄봇', role: 1, cost: 88, hp: 7100, dmg: 468, cd: 1.0, range: 36, speed: 14, dr: 0.60 },
-      { name: '미사일봇', role: 2, cost: 65, hp: 1300, dmg: 754, cd: 1.0, range: 130, speed: 9 },
+      { name: '경량 배틀봇', role: 0, cost: 29, hp: 2200, dmg: 286, cd: 0.7, range: 36, speed: 22 },
+      { name: '타이탄봇', role: 1, cost: 88, hp: 7100, dmg: 468, cd: 1.0, range: 36, speed: 16.5, dr: 0.60 },
+      { name: '미사일봇', role: 2, cost: 65, hp: 1300, dmg: 754, cd: 1.0, range: 158, speed: 10.5 },
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
-      { name: '오메가 메카', role: 3, cost: 265, hp: 26800, dmg: 1660, cd: 1.35, range: 54, speed: 11, dr: 0.64, splash: 36, elite: 1 },
+      { name: '오메가 메카', role: 3, cost: 265, hp: 26800, dmg: 1660, cd: 1.35, range: 54, speed: 13, dr: 0.64, splash: 36, elite: 1 },
     ],
   },
   {
@@ -1670,11 +1678,11 @@ const ERAS = [
     baseHp: 400000, income: 135, xpNeed: 0,      // v23: 195 → 135
     ult: { name: '핵 출격', hint: '경고 후 적 기지에 핵미사일 낙하!' },
     units: [
-      { name: '플라즈마 블레이드봇', role: 0, cost: 52, hp: 4500, dmg: 585, cd: 0.7, range: 38, speed: 19 },
-      { name: '이지스 쉴드 메카', role: 1, cost: 155, hp: 14000, dmg: 962, cd: 1.0, range: 38, speed: 14, dr: 0.62 },
-      { name: '레이저 캐논봇', role: 2, cost: 113, hp: 2600, dmg: 1508, cd: 1.0, range: 145, speed: 9 },
+      { name: '플라즈마 블레이드봇', role: 0, cost: 52, hp: 4500, dmg: 585, cd: 0.7, range: 38, speed: 22 },
+      { name: '이지스 쉴드 메카', role: 1, cost: 155, hp: 14000, dmg: 962, cd: 1.0, range: 38, speed: 16.5, dr: 0.62 },
+      { name: '레이저 캐논봇', role: 2, cost: 113, hp: 2600, dmg: 1508, cd: 1.0, range: 177, speed: 10.5 },
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
-      { name: '성좌 아크엔젤', role: 3, cost: 465, hp: 53000, dmg: 3000, cd: 1.35, range: 56, speed: 11, dr: 0.66, splash: 38, elite: 1 },
+      { name: '성좌 아크엔젤', role: 3, cost: 465, hp: 53000, dmg: 3000, cd: 1.35, range: 56, speed: 13, dr: 0.66, splash: 38, elite: 1 },
     ],
   },
 ];
@@ -3268,7 +3276,9 @@ const STACK_MAX = 4;      // 전선에서 겹쳐 싸우는 최대 기수
 const STACK_GAP = 3.2;    // 겹친 기수 사이 간격(월드 단위) — 스프라이트가 포개져 한 덩어리로 보인다
 const QUEUE_GAP = 12;     // 4기를 넘은 유닛이 줄 서는 간격
 const STACK_REACH = 10;   // 겹친 2~4번째 줄이 같은 적을 때릴 수 있는 여유 사거리
-/* v15: 원거리 밀착 대형 — 기본 사거리 60%까지 파고들고, 원거리끼리 앞쪽 4기까지 겹쳐 선다 */
+/* v15: 원거리 밀착 대형 — 기본 사거리 60%까지 파고들고, 원거리끼리 앞쪽 4기까지 겹쳐 선다
+   v28: 원거리 사거리를 +22% 올리면서 이 60% 밀착 거리도 같이 늘었다(예: 1단계 60→73 · 5단계 108→132)
+   → 원거리가 앞줄 근접·탱커 뒤에서 한 걸음 더 물러나 지원 사격한다 */
 const RANGED_PUSH = 0.60;       // 원거리가 멈추는 거리 = 기본 사거리의 60%
 const RANGED_CLOSE_MIN = 46;    // 밀착 거리 하한 (근접·탱커 정지 거리 26~38 보다 항상 멀다)
 const RANGED_STACK = 4;         // 원거리끼리 앞쪽 4기까지 겹쳐 선다
@@ -7935,7 +7945,7 @@ function loadPngSprites() {
   for (let i = 0; i < PNG_N; i++) {
     (function (idx) {
       const inl = PNG_INLINE[PNG_SPR.files[idx]];
-      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=27');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
+      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=28');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
       let tries = 0;
       const grab = function () {
         try {
@@ -7970,7 +7980,7 @@ const RUSH_SPR = { stroller: null, moto: null };
         const im = new Image();
         im.onload = function () { RUSH_SPR[kind] = im; };
         im.onerror = function () { RUSH_SPR[kind] = null; };
-        im.src = 'sprites/v23/' + file + '.png?v=27';
+        im.src = 'sprites/v23/' + file + '.png?v=28';
       } catch (e) { RUSH_SPR[kind] = null; }
     })(list[i][0], list[i][1]);
   }
