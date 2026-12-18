@@ -1,5 +1,13 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v18 (2026-12-18)
+<!-- Korean YACHA: Life War · v19 (2026-12-18)
+     · v19 3단계 궁극기 '비비탄 소총 난사' 초장거리화: 사거리 150·160 → 전장 전체(BB_ULT_RANGE) — 아군 기지에서 쏴도
+       적 기지 앞까지 탄환이 날아간다 · 비비탄 탄속 250~320 → 500~760 · 궁극기 비비탄의 기지 피해는 8% 예산(ultBaseHit) 유지
+     · v19 PNG 유닛 공격 모션 대폭 강화: 백스윙(-10°) → 강타 런지 +16px·기울기 +19°·스케일 펀치 1.10 → 복귀
+       + 정예·근접 무기 휘두름 초승달 아크 + 지면 스매시 먼지·충격파 링 + 원거리 머즐 플래시
+     · v19 전쟁시대식 생산 대기열(최대 5칸): 버튼/키 1~4를 누르면 골드 선불 후 대기열 등록 → 역할별 생산 시간
+       (1번 0.85s · 2번 탱커 1.45s · 3번 원거리 1.25s · 4번 정예 2.8s) 후 기지에서 출격 · 슬롯 클릭 시 취소·환불
+       · 하단 버튼 위 5칸 생산 대기열 바(아이콘·진행 바) · 구 정예 4초 쿨다운 → 대기열로 통합
+     · v19 스프라이트 캐시 버스터 ?v=18 → ?v=19
      · v18 궁극기 영웅 2종도 고퀄 SD 일러스트 PNG: 유니콘 킥보더(핑크 머리·무지개 킥보드)·비비탄 소총수(하늘색 후드·장난감 소총)
        — 2단계·3단계 궁극기가 벡터 도형으로 그려지던 것을 전부 아틀라스(idx 56·57)로 교체, 벡터 폴백 0
      · v18 1단계 정예 '보행기 타이탄' 리디자인: 기계 로봇 슈트 → 아기가 실제 유아용 보행기(장난감 트레이·바퀴·범퍼)에
@@ -61,7 +69,7 @@
      · 시뮬: 1-D x정렬 전투 판정, 제로-GC 객체 풀, 제자리 압축
      · 물량: 진영당 30기 (양 진영 60기 교전)
      · 밸런스: 초반은 '터렛(건물) 먼저' — 터렛 광역 화력으로 버티고 진화 -->
-<html lang="en" data-wide data-ver="v17">
+<html lang="en" data-wide data-ver="v19">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -679,6 +687,26 @@ input[type=range]::-moz-range-thumb{ width:18px; height:18px; border-radius:50%;
 .ubtn.elite::before{ content:'★'; position:absolute; top:0; right:3px; font-size:9px; line-height:1.2; color:#B7791F; opacity:.9; }
 .ubtn.elite .ucost{ color:#A85B00; }
 .ubtn.elite:active{ background:linear-gradient(180deg,#FFF0C0,#EBCE93); }
+/* ===================== v19: 전쟁시대식 생산 대기열(최대 5칸) ===================== */
+#queueBar{ display:flex; align-items:center; justify-content:center; gap:4px; height:32px; flex:none; }
+.qslot{ position:relative; width:30px; height:30px; border-radius:8px; border:1.5px solid #6B4A22; padding:0; flex:none; overflow:hidden; cursor:pointer;
+  background:linear-gradient(180deg,#2C1B0D,#1A1008); box-shadow:inset 0 1px 3px rgba(0,0,0,.75), 0 1px 0 rgba(255,226,160,.12); }
+.qslot .qic{ position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; }
+.qslot .qfill{ position:absolute; left:0; bottom:0; height:3px; width:0%; pointer-events:none; border-radius:0 2px 2px 0;
+  background:linear-gradient(90deg,#FFB020,#FFE9A8); box-shadow:0 0 5px rgba(255,180,60,.9); }
+.qslot.empty{ opacity:.5; cursor:default; }
+.qslot.empty .qfill{ display:none; }
+.qslot.qhead{ border-color:#F2C55C; box-shadow:inset 0 0 0 1px rgba(255,220,120,.35), 0 0 8px rgba(255,190,70,.55); }
+@media (min-aspect-ratio: 5/4){
+  /* 가로(PC·가로 폰): 하단 버튼 바로 위에 떠 있는 작은 패널 */
+  #queueBar{ position:absolute; left:50%; bottom:calc(100% - 14px); transform:translateX(-50%); height:auto; padding:4px 8px; gap:5px;
+    background:rgba(22,13,5,.78); border:1px solid rgba(226,184,106,.32); border-radius:12px;
+    box-shadow:0 3px 10px rgba(0,0,0,.4); }
+}
+@media (max-width:380px){ #queueBar{ height:28px; gap:3px; } .qslot{ width:26px; height:26px; } }
+.ubtn[data-q]::after{ content:attr(data-q); position:absolute; top:1px; left:2px; min-width:14px; height:14px; padding:0 3px; border-radius:7px;
+  background:linear-gradient(180deg,#FFD77A,#E8890C); color:#3A1E00; font-family:var(--f-num); font-weight:800; font-size:10px; line-height:14px; text-align:center;
+  box-shadow:0 1px 0 #6B3E08; pointer-events:none; }
 @media (max-width:560px){
   .ubtn{ height:62px; padding:4px 3px 4px 2px; gap:3px; }
   .ubtn .prev{ width:30px; height:41px; }
@@ -1025,6 +1053,13 @@ input[type=range]::-moz-range-thumb{ width:18px; height:18px; border-radius:50%;
     </div>
   </main>
   <footer id="bottombar">
+    <div id="queueBar" aria-label="Production queue">
+      <button class="qslot empty" data-qi="0" title="Tap to cancel &amp; refund"><canvas class="qic"></canvas><i class="qfill"></i></button>
+      <button class="qslot empty" data-qi="1"><canvas class="qic"></canvas><i class="qfill"></i></button>
+      <button class="qslot empty" data-qi="2"><canvas class="qic"></canvas><i class="qfill"></i></button>
+      <button class="qslot empty" data-qi="3"><canvas class="qic"></canvas><i class="qfill"></i></button>
+      <button class="qslot empty" data-qi="4"><canvas class="qic"></canvas><i class="qfill"></i></button>
+    </div>
     <div id="unitsRow">
       <button class="ubtn" data-role="0"><i class="cool"></i><canvas class="prev"></canvas><span class="info"><span class="uname"></span><span class="ucost"></span></span></button>
       <button class="ubtn" data-role="1"><i class="cool"></i><canvas class="prev"></canvas><span class="info"><span class="uname"></span><span class="ucost"></span></span></button>
@@ -1448,7 +1483,7 @@ const ERAS = [
   {
     tag: '3단계', name: '청소년기', alias: '중학생',
     baseHp: 7800, income: 10.5, xpNeed: 1080,    // v16: 480 → 1080
-    ult: { name: '비비탄 소총 난사', hint: '6초간 전군이 비비탄 소총으로 폭풍 연사!' },
+    ult: { name: '비비탄 소총 난사', hint: '6초간 전군이 비비탄 소총으로 전장을 폭풍 연사!' },
     units: [
       { name: '질풍노도', role: 0, cost: 3, hp: 250, dmg: 33, cd: 0.7, range: 30, speed: 18 },
       { name: '책가방 탱커', role: 1, cost: 9, hp: 820, dmg: 55, cd: 1.0, range: 30, speed: 14, dr: 0.54 },
@@ -1509,7 +1544,11 @@ const ERAS = [
 
 /* 궁극기로 소환되는 특수 유닛 설정 */
 const HERO_UNICORN = { hero: 'unicorn', era: 1, role: 0, name: '유니콘 킥보더', hp: 1e9, dmg: 38, cd: 0.22, range: 30, speed: 165, rush: 1, invincible: true, life: 8, baseMul: 1.3 };
-const HERO_BB      = { hero: 'bb',      era: 2, role: 2, name: '비비탄 소총수',   hp: 600, dmg: 1,  cd: 0.1,  range: 150, speed: 14, life: 6.5, baseMul: 1 };
+/* v19: 3단계 궁극기 '비비탄 소총 난사' 초장거리화 — 사거리를 전장 전체로 늘려 아군 기지에서 쏴도 적 기지 앞까지 닿는다 */
+const BB_ULT_RANGE  = W + 20;      // 전장 전체(+여유) — 아군 기지(76)에서 적 기지 앞면(464)까지 한 번에 커버
+const BB_HERO_SPEED = [640, 760];  // 영웅 비비탄 탄속 (v18 250~320 → v19 640~760)
+const BB_ALLY_SPEED = [500, 620];  // 궁극기 중 아군 전군 비비탄 탄속
+const HERO_BB      = { hero: 'bb',      era: 2, role: 2, name: '비비탄 소총수',   hp: 600, dmg: 1,  cd: 0.1,  range: BB_ULT_RANGE, speed: 14, life: 6.5, baseMul: 1 };
 
 /* 유닛 스프라이트 대략 높이(체력바 위치·미리보기 스케일용) */
 const UNIT_H = [
@@ -1587,7 +1626,8 @@ function newSide(isFoe) {
     hp: baseHpOf(isFoe, 0), maxHp: baseHpOf(isFoe, 0), hitFlash: 0,
     turret: 0, turretCd: 0, turretAngle: isFoe ? Math.PI + 0.55 : -0.55, siegeCd: 0, turretFlash: 0,
     spawnTimer: 1.0, want: -1, ult: 0, compBag: [], waveTimer: 34, strikeTimer: 26,
-    eliteCd: 0, eliteT: 0,                       // v17: 정예(4번) 소환 쿨다운 / 적 AI 정예 타이머
+    eliteCd: 0, eliteT: 0,                       // (구) v17 정예 쿨다운 / 적 AI 정예 타이머
+    queue: [],                                   // v19: 전쟁시대식 생산 대기열 [{role, t, cost}] — 최대 5칸
   };
 }
 
@@ -2412,26 +2452,59 @@ function capE() {
   return d ? Math.min(c, d) : c;
 }
 
-const ELITE_CD = 4.0;      // v17: 4번 정예 재소환 대기(초) — 비싼 만큼 무제한 도배 방지
+const ELITE_CD = 4.0;      // (구) v17 정예 재소환 대기 — v19 생산 대기열로 통합(참고값)
+/* v19: 전쟁시대식 생산 대기열 — 버튼/키 1~4를 누르면 골드를 먼저 내고 대기열(최대 5칸)에 등록되며,
+   역할별 생산 시간이 지나면 아군 기지에서 출격하고 다음 대기열이 이어진다. */
+const QUEUE_MAX = 5;
+const PROD_TIME = [0.85, 1.45, 1.25, 2.8];   // 1번 저가 0.85s · 2번 탱커 1.45s · 3번 원거리 1.25s · 4번 정예 2.8s
+/* 버튼/키 1~4 → 대기열에 예약(골드 즉시 차감). 꽉 찼거나 돈이 모자라면 false */
 function trySpawn(role) {
-  if (state !== 'playing' || !G) return;
+  if (state !== 'playing' || !G) return false;
   const cfg = ERAS[G.p.era].units[role];
-  if (cfg.elite && (G.p.eliteCd || 0) > 0) return;
-  if (G.p.money < cfg.cost) return;
-  let mine = 0;
-  for (let i = 0; i < G.units.length; i++) if (G.units[i].side === 0 && !G.units[i].dead) mine++;
-  if (mine >= capP()) return;
+  if (!cfg) return false;
+  const q = G.p.queue || (G.p.queue = []);
+  if (q.length >= QUEUE_MAX) return false;
+  if (G.p.money < cfg.cost) return false;
   G.p.money -= cfg.cost;
-  if (cfg.elite) { G.p.eliteCd = ELITE_CD; G.pEliteN = (G.pEliteN || 0) + 1; }
-  const u = spawnUnit(0, role);
-  u.cd = 0.12;
-  if (G.parts.length < 340) {
-    const sp0 = poolGet('part');
-    sp0.x = u.x; sp0.y = GY - 8; sp0.vx = -18; sp0.vy = -12; sp0.life = 0.3; sp0.max = 0.3;
-    sp0.color = 'rgba(255,255,255,0.85)'; sp0.size = 4; sp0.grav = 0; sp0.star = false;
-    G.parts.push(sp0);
+  q.push({ role: role, t: 0, cost: cfg.cost });
+  return true;
+}
+/* 대기열 슬롯 클릭 → 예약 취소 + 골드 환불 */
+function cancelQueue(idx) {
+  if (state !== 'playing' || !G || !G.p.queue) return false;
+  const q = G.p.queue;
+  if (idx < 0 || idx >= q.length) return false;
+  const it = q.splice(idx, 1)[0];
+  G.p.money += it.cost || 0;
+  return true;
+}
+/* 대기열 생산 진행 — 첫 칸이 생산 시간만큼 차오르면 출격하고 다음 칸이 이어진다 */
+function stepQueue(dt) {
+  const p = G.p, q = p.queue;
+  if (!q || !q.length) return;
+  let rem = dt, guard = 0;
+  while (q.length && guard++ < 8) {
+    const it = q[0];
+    const dur = PROD_TIME[it.role] || 1;
+    it.t += rem;
+    if (it.t < dur) break;
+    let mine = 0;
+    for (let i = 0; i < G.units.length; i++) if (G.units[i].side === 0 && !G.units[i].dead) mine++;
+    if (mine >= capP()) { it.t = dur; break; }    // 유닛 상한이면 생산 완료 상태로 대기
+    rem = it.t - dur;
+    q.shift();
+    const u = spawnUnit(0, it.role);
+    u.cd = 0.12;
+    if (it.role === 3) G.pEliteN = (G.pEliteN || 0) + 1;
+    if (G.parts.length < 340) {
+      const sp0 = poolGet('part');
+      sp0.x = u.x; sp0.y = GY - 8; sp0.vx = -18; sp0.vy = -12; sp0.life = 0.3; sp0.max = 0.3;
+      sp0.color = 'rgba(255,255,255,0.85)'; sp0.size = 4; sp0.grav = 0; sp0.star = false;
+      G.parts.push(sp0);
+    }
+    sfx('spawn');
+    if (rem <= 0) break;
   }
-  sfx('spawn');
 }
 
 function tryEvolve() {
@@ -2599,11 +2672,11 @@ function useUltimate() {
       dmg: ERAS[1].units[1].hp * 0.30, cd: 0.22, range: 34, speed: 165, rush: 1, invincible: true, life: 8, baseMul: 1.3 });
     G.flash = Math.max(G.flash, 0.22); G.shake = Math.max(G.shake, 6);
   } else if (era === 2) {
-    /* 비비탄 소총 난사 — 전군 비비탄 + 영웅 2기가 광역 탄을 뿌린다 */
+    /* 비비탄 소총 난사 — 전군 비비탄 + 영웅 2기가 전장 전체(상대 진영까지)로 광역 탄을 뿌린다 (v19 초장거리) */
     G.bbUntil = T + 6;
     for (let i = 0; i < 2; i++) {
       spawnUnit(0, 2, { hero: 'bb', era: 2, role: 2, name: HERO_BB.name, hp: ERAS[2].units[1].hp * 1.4,
-        dmg: 1, cd: 0.1, range: 160, speed: 14, life: 6.5, baseMul: 1 });
+        dmg: 1, cd: 0.1, range: BB_ULT_RANGE, speed: 14, life: 6.5, baseMul: 1 });
     }
     G.shake = Math.max(G.shake, 5);
   } else if (era === 3) {
@@ -2840,10 +2913,11 @@ function stepUnit(u, dt) {
     const dir = u.side === 0 ? 1 : -1;
     let range = cfg.range, dmg = cfg.dmg, cdMax = cfg.cd, projKind = null, hitscan = null, bbMode = false;
 
+    /* v19: 비비탄 소총 난사 — 사거리를 전장 전체로. 아군 기지 쪽에 서 있어도 상대 진영(적 기지 앞)까지 탄이 닿는다 */
     if (u.side === 0 && T < G.bbUntil && u.hero !== 'bb') {
-      bbMode = true; range = 150; dmg = ERAS[2].units[2].dmg * 0.11; cdMax = 0.11; projKind = 'pellet';
+      bbMode = true; range = BB_ULT_RANGE; dmg = ERAS[2].units[2].dmg * 0.11; cdMax = 0.11; projKind = 'pellet';
     } else if (u.hero === 'bb') {
-      bbMode = true; range = 160; dmg = ERAS[2].units[2].dmg * 0.22; cdMax = 0.1; projKind = 'pellet';
+      bbMode = true; range = BB_ULT_RANGE; dmg = ERAS[2].units[2].dmg * 0.22; cdMax = 0.1; projKind = 'pellet';
     } else if (u.hero === 'unicorn') {
       /* 근접 영웅 */
     } else if (u.role === 2) {
@@ -2915,8 +2989,11 @@ function stepUnit(u, dt) {
         u.atkAnim = 1;
         if (bbMode) {
           const tg = target || { base: true, side: 1 - u.side };
-          /* v14: 비비탄 영웅의 탄은 착탄 반경 62 의 광역 피해를 준다 */
-          fireProjectile(u, 'pellet', tg, dmg, 250 + Math.random() * 70, 0, u.era, u.hero === 'bb' ? 62 : 0);
+          /* v14: 비비탄 영웅의 탄은 착탄 반경 62 의 광역 피해를 준다
+             v19: 초장거리 난사 — 탄속을 크게 올려 전장을 가로질러 적 진영까지 빠르게 날아간다.
+             9번째 인자 1 = 궁극기 비비탄(기지 피해는 8% 예산 안에서만 들어간다) */
+          const SB = u.hero === 'bb' ? BB_HERO_SPEED : BB_ALLY_SPEED;
+          fireProjectile(u, 'pellet', tg, dmg, SB[0] + Math.random() * (SB[1] - SB[0]), 0, u.era, u.hero === 'bb' ? 62 : 0, 1);
           sfxThrottle('bb', 0.05);
         } else if (hitscan) {
           doHitscan(u, target, dmg, hitscan);
@@ -3047,7 +3124,7 @@ function separateUnits() {
   }
 }
 
-function fireProjectile(u, kind, target, dmg, spd, phase, era, splash) {
+function fireProjectile(u, kind, target, dmg, spd, phase, era, splash, ultFlag) {
   const dir = u.side === 0 ? 1 : -1;
   const x = u.x + dir * 12;
   const y = GY - (u.role === 2 ? 28 : 26);
@@ -3056,7 +3133,7 @@ function fireProjectile(u, kind, target, dmg, spd, phase, era, splash) {
   else { tx = target.x; ty = GY - target.h; }
   const p = poolGet('proj');
   p.side = u.side; p.kind = kind; p.x = x; p.y = y; p.tx = tx; p.ty = ty; p.target = target;
-  p.dmg = dmg; p.speed = spd; p.era = era; p.t = 0; p.dir = dir; p.hit = false; p.splash = splash || 0;
+  p.dmg = dmg; p.speed = spd; p.era = era; p.t = 0; p.dir = dir; p.hit = false; p.splash = splash || 0; p.ult = ultFlag ? 1 : 0;
   G.proj.push(p);
 }
 
@@ -3096,7 +3173,9 @@ function stepProjectiles(dt) {
     if (dist <= step + 3) {
       p.hit = true;
       if (p.target.base) {
-        damageBase(p.target.side, p.dmg);
+        /* v19: 궁극기 비비탄도 기지 피해는 '궁극기 1회 최대 8%' 예산 안에서만 (초장거리 난사로 적 기지가 녹지 않게) */
+        if (p.ult && p.target.side === 1) ultBaseHit(1, p.dmg / Math.max(1, G.e.maxHp));
+        else damageBase(p.target.side, p.dmg);
         spawnHit(tx, ty, 0.6);
       } else if (!p.target.dead) {
         damageUnit(p.target, p.dmg, p.side, p.era);
@@ -3631,7 +3710,7 @@ function step(dt) {
   /* v13: 시대가 바뀌면 그 시대 아틀라스만 남기고 정리 (캔버스 메모리 상한) */
   if (pngKeepP !== p.era || pngKeepE !== e.era) pngRefreshKeep();
   p.money += ERAS[p.era].income * dt;
-  if (p.eliteCd > 0) p.eliteCd -= dt;            // v17: 정예 소환 쿨다운
+  stepQueue(dt);                                 // v19: 생산 대기열 진행(출격)
   if (p.era < 6) p.xp = Math.min(eraNeed(p.era), p.xp + eraNeed(p.era) * XP_PASSIVE * dt);
   p.ult = Math.min(100, p.ult + ULT_PASSIVE * dt);
   /* v8: 다음 시대 스프라이트를 미리 구워 진화 순간의 멈칫을 없앤다 */
@@ -5164,6 +5243,129 @@ function drawBBGun(c) {
   c.fillStyle = '#ff8c42'; rr(c, 27, -25.6, 2.6, 3.2, 1);
   c.fillStyle = '#2f3644'; rr(c, 8, -22.4, 3.4, 5.6, 1.2);
 }
+/* v19: PNG 유닛 공격 모션 포즈 — atk 는 1 → 0 으로 줄어드는 공격 타이머(약 0.28초). p = 1 - atk (0=시작, 1=끝)
+   근접·정예: 백스윙(뒤로 젖힘 -10°) → 확 찌르는 강타(런지 +16~19px · 기울기 +19~23° · 스케일 펀치 1.10) → 복귀
+   원거리: 살짝 앞으로 → 발사 반동으로 뒤로 댕김 */
+function atkPose(u, atk, ranged) {
+  const p = 1 - atk;
+  let lunge = 0, tilt = 0, sc = 1;
+  if (ranged) {
+    if (p < 0.22) { const k = p / 0.22; lunge = 2.2 * k; tilt = 0.03 * k; }
+    else if (p < 0.5) { const k = (p - 0.22) / 0.28; const e = 1 - (1 - k) * (1 - k); lunge = 2.2 - 8.2 * e; tilt = 0.03 - 0.14 * e; sc = 1 - 0.02 * e; }
+    else { const k = (p - 0.5) / 0.5; const e = k * k * (3 - 2 * k); lunge = -6 * (1 - e); tilt = -0.11 * (1 - e); sc = 0.98 + 0.02 * e; }
+    return { lunge: lunge, tilt: tilt, sc: sc };
+  }
+  const m = u.role === 3 ? 1.18 : 1;          // 정예는 동작이 더 크다
+  if (p < 0.26) {
+    /* 백스윙 — 뒤로 웅크리며 몸을 뒤로 젖힌다 */
+    const k = p / 0.26;
+    lunge = -5.5 * k * m; tilt = -0.19 * k * m; sc = 1 + 0.03 * k;
+  } else if (p < 0.60) {
+    /* 강타 — 확 찌르고 몸이 정면으로 크게 기울어진다 (이징 아웃) */
+    const k = (p - 0.26) / 0.34; const e = 1 - (1 - k) * (1 - k) * (1 - k);
+    lunge = (-5.5 + 21.5 * e) * m; tilt = (-0.19 + 0.53 * e) * m; sc = 1.03 + 0.08 * e;
+  } else {
+    /* 복귀 */
+    const k = (p - 0.60) / 0.40; const e = k * k * (3 - 2 * k);
+    lunge = 16 * (1 - e) * m; tilt = 0.34 * (1 - e) * m; sc = 1.11 - 0.11 * e;
+  }
+  return { lunge: lunge, tilt: tilt, sc: sc };
+}
+
+/* v19: PNG 유닛 공격 연출 — 무기 휘두름 초승달 아크 + 지면 스매시 먼지·충격파 링 (+ 원거리·비비탄 머즐 플래시) */
+const ATK_ARC = [      /* 시대별 휘두름 각도 [시작, 끝] (라디안, 정면=0 · 음수=위) */
+  [-1.95, 0.42],   // 1단계 보행기 타이탄 — 장난감 망치
+  [-2.10, 0.32],   // 2단계 태권 흑띠 대장 — 앞차기
+  [-1.70, 0.50],   // 3단계 일진 대장 — 방망이 휘두르기
+  [-2.35, 0.55],   // 4단계 머슬 타이탄 — 바벨 오버헤드 스매시
+  [-1.85, 0.42],   // 5단계 중장갑 골리앗
+  [-1.95, 0.38],   // 6단계 오메가 메카
+  [-2.05, 0.45],   // 7단계 성좌 아크엔젤
+];
+function drawAttackFx(c, u, atk, shootMode) {
+  const p = 1 - atk;
+  const dir = u.side === 0 ? 1 : -1;
+  const cellIdx = u.hero === 'unicorn' ? PNG_HERO_UNI : (u.hero === 'bb' ? PNG_HERO_BB : (u.era * 8 + u.role * 2 + (u.side ? 1 : 0)));
+  const H = PNG_SPR.hgt[cellIdx] || UNIT_H[u.era][u.role] || 44;
+  const elite = u.role === 3 || u.hero === 'unicorn';
+  const isRanged = (u.role === 2 && u.hero !== 'unicorn') || shootMode;
+  c.save();
+  c.translate(u.x, GY);
+  c.scale(dir, 1);                       // 항상 오른쪽(정면) 기준으로 그린다
+  if (isRanged) {
+    /* 원거리·비비탄: 머즐 플래시 — 발사 순간 총구에 별빛이 번쩍 */
+    if (p >= 0.18 && p <= 0.64) {
+      const k = (p - 0.18) / 0.46, a = 1 - k;
+      const mx = 20, my = -H * 0.56;
+      c.globalAlpha = a;
+      starShape(c, mx, my, 7 + 4 * a, 2.6 + 1.6 * a, u.side === 0 ? '#fff6c8' : '#ffd7c8', 6);
+      c.fillStyle = u.side === 0 ? '#ffffff' : '#ffe9df';
+      circ(c, mx, my, 2.2 + 1.6 * a);
+      c.globalAlpha = 1;
+    }
+    c.restore();
+    return;
+  }
+  /* 근접·정예: 무기 휘두름 초승달 아크 */
+  const w0 = 0.22, w1 = 0.84;
+  if (p >= w0 && p <= w1) {
+    const k = (p - w0) / (w1 - w0);
+    const fade = k < 0.55 ? 1 : Math.max(0, 1 - (k - 0.55) / 0.45);
+    const A = ATK_ARC[u.era] || ATK_ARC[2];
+    const a0 = A[0], a1 = A[1];
+    const sweep = 1 - Math.pow(1 - Math.min(1, k * 1.45), 2.2);
+    const aCur = a0 + (a1 - a0) * sweep;
+    const R = (elite ? 0.80 : 0.60) * H + (elite ? 10 : 5);
+    const cx = elite ? 7 : 4, cy = -H * 0.50;
+    const main = u.side === 0 ? (ERA_ACC[u.era] || '#ffd166') : '#ff7b6b';
+    c.save();
+    c.translate(cx, cy);
+    c.globalAlpha = 0.32 * fade;               // 바깥 글로우 초승달
+    c.fillStyle = main;
+    c.beginPath();
+    c.arc(0, 0, R, a0, aCur);
+    c.arc(0, 0, R * 0.66, aCur, a0, true);
+    c.closePath(); c.fill();
+    const aMid = a0 + (aCur - a0) * 0.22;
+    c.globalAlpha = 0.95 * fade;               // 밝은 코어 초승달 (얇고 선명하게)
+    c.fillStyle = u.side === 0 ? '#fffbe0' : '#ffe4da';
+    c.beginPath();
+    c.arc(0, 0, R * 0.98, aMid, aCur);
+    c.arc(0, 0, R * 0.80, aCur, aMid, true);
+    c.closePath(); c.fill();
+    c.globalAlpha = 0.8 * fade;                // 칼날 같은 바깥 테두리
+    c.strokeStyle = '#ffffff';
+    c.lineWidth = elite ? 2.0 : 1.4;
+    c.beginPath(); c.arc(0, 0, R * 0.98, aMid, aCur); c.stroke();
+    c.globalAlpha = fade;                      // 궤적 끝 반짝임
+    const tx = Math.cos(aCur) * R * 0.89, ty = Math.sin(aCur) * R * 0.89;
+    starShape(c, tx, ty, elite ? 9.5 : 6.6, elite ? 3.8 : 2.7, '#fff3c4', 5);
+    c.fillStyle = '#ffffff'; circ(c, tx, ty, elite ? 2.8 : 1.9);
+    c.restore();
+  }
+  /* 지면 스매시 먼지·충격파 링 — 강타가 지면에 꽂히는 순간 */
+  if (p >= 0.34 && p <= 1) {
+    const k = Math.min(1, (p - 0.34) / 0.66);
+    const fade = Math.max(0, 1 - k);
+    const px = 8 + 30 * k;
+    c.globalAlpha = 0.85 * fade * fade + 0.05;
+    c.strokeStyle = u.side === 0 ? 'rgba(255,236,170,0.95)' : 'rgba(255,170,150,0.95)';
+    c.lineWidth = Math.max(0.8, (elite ? 3.0 : 2.0) * fade);
+    c.beginPath();
+    c.ellipse(px, 0, (elite ? 12 : 8) + (elite ? 34 : 22) * k, (elite ? 3.5 : 2.6) + (elite ? 8 : 5.5) * k, 0, 0, 6.2832);
+    c.stroke();
+    c.fillStyle = u.side === 0 ? 'rgba(236,220,180,0.75)' : 'rgba(240,200,180,0.75)';
+    for (let i = 0; i < 4; i++) {
+      const dx = px - 10 + i * (elite ? 9 : 7) + (i % 2) * 3;
+      const dy = -2 - (3 + (i % 3) * 2.2) * Math.sin(Math.min(1, k * 1.3) * Math.PI);
+      c.globalAlpha = 0.55 * fade;
+      circ(c, dx, dy, (elite ? 3.4 : 2.4) * (0.55 + k * 0.8));
+    }
+  }
+  c.globalAlpha = 1;
+  c.restore();
+}
+
 function drawUnit(c, u) {
   const yo = 0;                                 // v10: 앞뒤 3줄 높이차 제거 — 발바닥이 모두 같은 수평 지면 위
   // 그림자 (미리 구운 스프라이트 한 번 blit — 유닛마다 ellipse path 를 만들지 않는다)
@@ -5196,9 +5398,21 @@ function drawUnit(c, u) {
     spr = unitSprite(u.era, u.role, u.side, wp, ap);
   }
   if (spr && (spr.bmp || spr.src)) {
-    /* 정수 디바이스 픽셀에 스냅한 blit 한 번 — 변환/경로/그라디언트 없음 */
     const src = spr.bmp || spr.src;
-    c.drawImage(src, spr.sx, spr.sy, spr.sw, spr.sh, snapW(u.x + spr.l), snapW(GY + yo + spr.t), spr.w, spr.h);
+    if (atk > 0) {
+      /* v19: PNG 유닛 공격 모션 — 백스윙 → 강타(전방 런지 + 몸 기울기 + 스케일 펀치) → 복귀. 없을 땐 기존 정수 픽셀 blit 그대로 */
+      const ps = atkPose(u, atk, bbActive || u.role === 2);
+      const dirA = u.side === 0 ? 1 : -1;
+      c.save();
+      c.translate(u.x + dirA * ps.lunge, GY + yo);
+      c.rotate(dirA * ps.tilt);
+      c.scale(ps.sc, ps.sc);
+      c.drawImage(src, spr.sx, spr.sy, spr.sw, spr.sh, spr.l, spr.t, spr.w, spr.h);
+      c.restore();
+    } else {
+      /* 정수 디바이스 픽셀에 스냅한 blit 한 번 — 변환/경로/그라디언트 없음 */
+      c.drawImage(src, spr.sx, spr.sy, spr.sw, spr.sh, snapW(u.x + spr.l), snapW(GY + yo + spr.t), spr.w, spr.h);
+    }
     /* v18: 무적 영웅은 일러스트 위에도 금빛 오라 링을 그린다 */
     if (u.invincible) {
       c.strokeStyle = 'rgba(255,214,90,0.75)'; c.lineWidth = 1.8;
@@ -5227,6 +5441,8 @@ function drawUnit(c, u) {
     }
     c.restore();
   }
+  /* v19: PNG 유닛 공격 연출 — 휘두름 초승달 아크 · 지면 스매시 먼지/충격파 · 머즐 플래시 */
+  if (!usedVec && atk > 0) drawAttackFx(c, u, atk, bbActive);
   if (usedVec) {
     /* v15 QA: 일러스트 PNG 대신 벡터로 그린 유닛 수 — 정상 플레이에선 0 이어야 한다 */
     window.__lwVecDraws = (window.__lwVecDraws || 0) + 1;
@@ -7263,7 +7479,7 @@ let pngBakeTimer = 0;
 function loadPngSprites() {
   for (let i = 0; i < PNG_N; i++) {
     (function (idx) {
-      const src = 'sprites/' + PNG_SPR.files[idx] + '.png?v=18';   // v18: 새 일러스트 즉시 반영(캐시 무효화)
+      const src = 'sprites/' + PNG_SPR.files[idx] + '.png?v=19';   // v19: 새 일러스트 즉시 반영(캐시 무효화)
       let tries = 0;
       const grab = function () {
         try {
@@ -7297,7 +7513,7 @@ const RUSH_SPR = { stroller: null, moto: null };
         const im = new Image();
         im.onload = function () { RUSH_SPR[kind] = im; };
         im.onerror = function () { RUSH_SPR[kind] = null; };
-        im.src = 'sprites/' + file + '.png?v=18';
+        im.src = 'sprites/' + file + '.png?v=19';
       } catch (e) { RUSH_SPR[kind] = null; }
     })(list[i][0], list[i][1]);
   }
@@ -7739,7 +7955,27 @@ function cacheUI() {
     diffBtns: Array.prototype.slice.call(document.querySelectorAll('.diffBtn')),
     ovDiffBtns: Array.prototype.slice.call(document.querySelectorAll('.ovDiffBtn')),
     units: Array.prototype.slice.call(document.querySelectorAll('.ubtn')),
+    qslots: Array.prototype.slice.call(document.querySelectorAll('#queueBar .qslot')),
   };
+}
+/* v19: 생산 대기열 슬롯 아이콘 — 그 시대 유닛의 일러스트 원본을 작게 그린다 */
+function drawQueueIcon(slot, era, role) {
+  const cvp = slot.querySelector('canvas');
+  if (!cvp) return;
+  const pc = cvp.getContext('2d');
+  if (!pc) return;
+  const w = 30, h = 30, d = Math.min(window.devicePixelRatio || 1, 2);
+  cvp.width = Math.round(w * d); cvp.height = Math.round(h * d);
+  pc.setTransform(d, 0, 0, d, 0, 0);
+  pc.clearRect(0, 0, w, h);
+  if (era < 0 || role < 0) return;
+  const pIdx = era * 8 + role * 2;
+  const im = PNG_SPR.img[pIdx];
+  if (im && im.width) {
+    const gh = h - 2, gw = gh * im.width / im.height;
+    const k = Math.min(1, (w - 2) / gw);
+    pc.drawImage(im, (w - gw * k) / 2, h - 1 - gh * k, gw * k, gh * k);
+  }
 }
 function setText(el, s) { if (el && el._t !== s) { el._t = s; el.textContent = s; } }
 /* v6: 클래스 토글도 바뀔 때만 (매 동기화마다 스타일 재계산 방지) */
@@ -7849,19 +8085,33 @@ function syncUI() {
     if (lastUI.xpw !== pct) { lastUI.xpw = pct; UI.xpFill.style.width = pct; }
     setText(UI.xpText, 'XP ' + Math.min(xp, need) + ' / ' + need);
   }
-  // 유닛 버튼 (v6: class 변경도 값이 바뀔 때만)
+  // 유닛 버튼 (v6: class 변경도 값이 바뀔 때만 · v19: 모든 버튼이 생산 대기열과 연동)
+  const Q = G.p.queue || [];
+  const qFull = Q.length >= QUEUE_MAX;
   for (let i = 0; i < UI.units.length; i++) {
     const b = UI.units[i];
     const role = +b.dataset.role;
     const cost = ERAS[G.p.era].units[role].cost;
-    const elite = ERAS[G.p.era].units[role].elite;
-    const left = elite ? Math.max(0, G.p.eliteCd || 0) : 0;
-    setCls(b, 'cant', G.p.money < cost || state !== 'playing' || left > 0);
-    if (elite) {
-      /* v17: 정예 버튼 — 쿨다운이 남은 동안 하단에 게이지가 줄어든다 */
-      const w = left > 0 ? Math.max(0, Math.min(100, left / ELITE_CD * 100)).toFixed(0) + '%' : '0%';
-      if (b._coolw !== w) { b._coolw = w; b.style.setProperty('--coolw', w); }
-      setCls(b, 'cool_on', left > 0);
+    setCls(b, 'cant', G.p.money < cost || state !== 'playing' || qFull);
+    /* v19: 지금 생산 중인 유닛의 버튼에는 진행 바(--coolw), 그 역할이 대기열에 있으면 갯수 배지 */
+    let w = '0%';
+    if (Q.length && Q[0].role === role) w = (Math.min(1, Q[0].t / (PROD_TIME[role] || 1)) * 100).toFixed(0) + '%';
+    if (b._coolw !== w) { b._coolw = w; b.style.setProperty('--coolw', w); }
+    let qn = 0;
+    for (let qi = 0; qi < Q.length; qi++) if (Q[qi].role === role) qn++;
+    if (b._qn !== qn) { b._qn = qn; if (qn) b.dataset.q = String(qn); else b.removeAttribute('data-q'); }
+  }
+  /* v19: 생산 대기열 바 (최대 5칸) — 0번 칸 = 생산 중(진행 바), 1~4번 칸 = 대기 */
+  if (UI.qslots) {
+    const qEr = G.p.era;
+    for (let i = 0; i < UI.qslots.length; i++) {
+      const s = UI.qslots[i];
+      const it = Q[i];
+      const key = it ? (qEr + ':' + it.role) : '';
+      if (s._qk !== key) { s._qk = key; drawQueueIcon(s, it ? qEr : -1, it ? it.role : -1); setCls(s, 'empty', !it); }
+      setCls(s, 'qhead', i === 0 && !!it);
+      const qw = (i === 0 && it) ? (Math.min(1, it.t / (PROD_TIME[it.role] || 1)) * 100).toFixed(0) + '%' : '0%';
+      if (s._qw !== qw) { s._qw = qw; const f = s.querySelector('.qfill'); if (f) f.style.width = qw; }
     }
   }
   /* 진화 버튼 → 7시대 최종 시대부터는 ⚡ 공격력 강화 Lv.1~10(종결 MAX) 버튼 */
@@ -7982,8 +8232,20 @@ function init() {
   for (let i = 0; i < UI.units.length; i++) {
     (function(btn){
       const role = +btn.dataset.role;
-      btn.addEventListener('pointerdown', function(ev){ if (ev.preventDefault) ev.preventDefault(); initAudio(); trySpawn(role); });
+      btn.addEventListener('pointerdown', function(ev){ if (ev.preventDefault) ev.preventDefault(); if (ev.button === 2) return; initAudio(); trySpawn(role); });
+      /* 우클릭 → 그 역할의 마지막 예약 1개 취소·환불 */
+      btn.addEventListener('contextmenu', function(ev){
+        if (ev.preventDefault) ev.preventDefault();
+        if (!G || !G.p.queue) return;
+        for (let qi = G.p.queue.length - 1; qi >= 0; qi--) if (G.p.queue[qi].role === role) { cancelQueue(qi); break; }
+      });
     })(UI.units[i]);
+  }
+  /* v19: 생산 대기열 슬롯 → 클릭하면 그 예약을 취소하고 골드를 돌려준다 */
+  for (let i = 0; i < UI.qslots.length; i++) {
+    (function(slot, idx){
+      slot.addEventListener('pointerdown', function(ev){ if (ev.preventDefault) ev.preventDefault(); initAudio(); cancelQueue(idx); });
+    })(UI.qslots[i], i);
   }
   UI.evolveBtn.addEventListener('click', function(){ initAudio(); tryEvolve(); });
   UI.ultBtn.addEventListener('click', function(){ initAudio(); useUltimate(); });
@@ -8162,7 +8424,7 @@ window.__lwBalance = function (cfg) {
       const U = ERAS[G.p.era].units;
       if (G.p.turret < 1 && G.p.money >= turretCost(0)) tryUpgradeTurret();
       else if (G.p.ult >= 100) { useUltimate(); ultN++; }
-      else if (G.p.money >= U[3].cost && !(G.p.eliteCd > 0)) trySpawn(3);
+      else if (G.p.money >= U[3].cost) trySpawn(3);
       else if (G.p.money >= U[1].cost) trySpawn(1);
       tryEvolveMaybe();
     } else if (strat === 'turret') {
@@ -8655,12 +8917,47 @@ window.__lwClearUnits = function () {
   return 1;
 };
 window.__lwEliteCd = function () {
+  /* v19: 정예 쿨다운 → 생산 대기열로 통합. 정예 2개 예약 후 상태를 돌려준다 */
   if (!G) return null;
   window.__lwCheat({ era: 6, money: 9999999 });
-  G.p.eliteCd = 0;
-  const a = G.units.length; trySpawn(3); const b = G.units.length;
-  trySpawn(3); const c = G.units.length;
-  return { first: b - a, second: c - b, cdLeft: Math.round(G.p.eliteCd * 100) / 100, cdMax: ELITE_CD };
+  G.p.queue.length = 0;
+  const a = G.units.length;
+  const ok1 = trySpawn(3), ok2 = trySpawn(3);
+  return { first: 0, second: 0, cdLeft: 0, cdMax: PROD_TIME[3], queued: G.p.queue.length, ok1: ok1, ok2: ok2 };
+};
+/* v19 검증용: 생산 대기열 실측 — 예약 → 생산 시간 경과 후 출격 → 취소·환불 */
+window.__lwQueueTest = function (role) {
+  if (!G) return null;
+  role = role | 0;
+  window.__lwSimHold = true;
+  window.__lwCheat({ era: G.p.era, money: 1000, turret: 0 });
+  G.p.queue.length = 0; G.units.length = 0;
+  G.p.money = 1000;
+  const U = ERAS[G.p.era].units[role];
+  const cntAlly = function () { let n = 0; for (let i = 0; i < G.units.length; i++) if (G.units[i].side === 0 && !G.units[i].dead) n++; return n; };
+  const m0 = G.p.money;
+  const okPush = [];
+  for (let i = 0; i < 6; i++) okPush.push(trySpawn(role));   // 6번째는 5칸 초과로 거부
+  const mAfter = G.p.money, qLen = G.p.queue.length;
+  const dt = 1 / 60; let t = 0, spawnedAt = -1, spawned2At = -1;
+  while (t < 12 && G.p.queue.length) {
+    step(dt); T += dt; t += dt;
+    const n = cntAlly();
+    if (spawnedAt < 0 && n >= 1) spawnedAt = t;
+    if (spawned2At < 0 && n >= 2) spawned2At = t;
+  }
+  /* 취소·환불: 두 개 예약 후 첫 칸 취소 */
+  G.p.money = 100;
+  trySpawn(role); trySpawn(role);
+  const m2 = G.p.money;
+  cancelQueue(0);
+  const m3 = G.p.money;
+  const qAfter = G.p.queue.length;
+  G.p.queue.length = 0;
+  window.__lwSimHold = false;
+  return { role: role, okPush: okPush, cost: U.cost, spent: m0 - mAfter, qLen: qLen, prod: PROD_TIME[role],
+    spawnedAt: Math.round(spawnedAt * 100) / 100, spawned2At: Math.round(spawned2At * 100) / 100,
+    refund: m3 - m2, queuedAfter: qAfter };
 };
 /* v16 검증용: 적 기지 앞 '공성' 생존력 — 적 터렛 사거리 안에서 아군 전열이 몇 초 버티는지 */
 window.__lwSiegeTest = function (cfg) {
@@ -9021,6 +9318,12 @@ window.__lwUltNow = function () {
   if (!G || state !== 'playing') return 0;
   G.p.ult = 100; useUltimate(); return 1;
 };
+/* v19 QA 훅: IIFE 안의 상태를 검증 스크립트에서 읽고 수동 스텝(정지 컷) 돌리기 위함 */
+window.__lwG = function () { return G; };
+window.__lwT = function () { return T; };
+window.__lwState = function () { return state; };
+window.__lwStep = function (dt) { step(dt); T += dt; };
+window.__lwRender = function () { render(); };
 window.__lwFoeUltNow = function () { if (G) { G.e.ult = 0; foeUltimate(); } return G ? Math.round(G.e.ult) : null; };
 window.__lwNukeInfo = function () {
   if (!G || !G.nuke) return { on: 0, flash: Math.round((G ? (G.flash || 0) : 0) * 100) / 100 };
