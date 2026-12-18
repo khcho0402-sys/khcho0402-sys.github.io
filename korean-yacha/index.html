@@ -5328,7 +5328,7 @@ function drawAttackFx(c, u, atk, shootMode) {
     const a0 = A[0], a1 = A[1];
     const sweep = 1 - Math.pow(1 - Math.min(1, k * 1.45), 2.2);
     const aCur = a0 + (a1 - a0) * sweep;
-    const R = (kickFx || ramFx) ? (0.46 * H + 4) : (elite ? 0.80 * H + 10 : 0.60 * H + 5);
+    const R = (kickFx || ramFx) ? (0.46 * H + 4) : (elite ? 0.66 * H + 8 : 0.60 * H + 5);
     const cx = (kickFx || ramFx) ? 5 : (elite ? 7 : 4);
     const cy = kickFx ? -H * 0.44 : (ramFx ? -H * 0.36 : -H * 0.50);
     const main = u.side === 0 ? (ERA_ACC[u.era] || '#ffd166') : '#ff7b6b';
@@ -5350,7 +5350,7 @@ function drawAttackFx(c, u, atk, shootMode) {
       c.restore();
     } else {
     c.translate(cx, cy);
-    c.globalAlpha = 0.32 * fade;               // 바깥 글로우 초승달
+    c.globalAlpha = 0.26 * fade;               // 바깥 글로우 초승달
     c.fillStyle = main;
     c.beginPath();
     c.arc(0, 0, R, a0, aCur);
