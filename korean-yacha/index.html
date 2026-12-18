@@ -1,5 +1,15 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v26 (2026-12-18)
+<!-- Korean YACHA: Life War · v27 (2026-12-18)
+     · v27 적 웨이브 물량 공세(규희님: '적이 유닛 보낼때 많이 보내서 밀리게끔'):
+       · 웨이브 기본 수 노말 3→5 · 하드 4→6 (이지 2 유지) · 웨이브 상한 12→24 · 출격 간격 0.32→0.25초
+       · 휴지기 노말 [11,10.5,10,9.5,9,8,7.5]→[8,7.5,7,6.5,6,5.5,5] · 하드 [9,8.5,8,7.5,7,6.5,6]→[6.5,6,5.5,5,4.5,4,3.6]
+       · 필드 상한 노말·하드 26→28 (+over 2→3) · 후반 waveAdd 노말 2→4·하드 1→3
+       · 3웨이브마다 '대공세' — 크기 ×1.7, 정예 2~3기 동반 출격 (이지 없음)
+     · v27 적 반격 웨이브: 적 기지 체력 50% 이하 → 결사대(무료 2기) 포함 반격 버스트 (노말 26초·하드 20초 간격)
+     · v27 벼랑끝 도약: 적 기지가 55%(하드 60%) 이하 + XP 45%(하드 40%) 이상이면 즉시 도약
+       → 적 기지 풀피 회복 + 새 단계 웨이브 폭발 (1~7단계 도약 흐름 안에서만 · 6회 한정)
+     · v27 처치 골드 KILL_MONEY_RATE 0.34 → 0.26 (물량이 늘어도 골드가 아슬아슬하게)
+       · data-ver="v27" · 스프라이트 요청 ?v=27 (경로 sprites/v23/ 유지 — 그림 자체는 v23 그대로)
      · v26 인생 도약 버튼 정리: 부제 세 번째 줄 '→ 2단계 · 아동기' 제거 — 제목 '인생 도약' + 'XP n/need · $m/cost' 핵심 수치 한 줄만
        (7단계 공격 강화 버튼 '⚡ 종결 Lv.10 MAX' 표시는 그대로 유지)
      · v26 부지 건설 ↔ 터렛 구입/강화 분리:
@@ -139,7 +149,7 @@
      · 시뮬: 1-D x정렬 전투 판정, 제로-GC 객체 풀, 제자리 압축
      · 물량: 진영당 30기 (양 진영 60기 교전)
      · 밸런스: 초반은 '터렛(건물) 먼저' — 터렛 광역 화력으로 버티고 진화 -->
-<html lang="en" data-wide data-ver="v26">
+<html lang="en" data-wide data-ver="v27">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -1340,7 +1350,7 @@ function atkDrAdd() { const lv = atkLv(); return lv > 0 ? ATK_BOOST.dr[atkIdx(lv
 function atkHpMul() { const lv = atkLv(); return lv > 0 ? ATK_BOOST.hp[atkIdx(lv)] : 1; }
 function atkBaseDr() { const lv = atkLv(); return lv > 0 ? ATK_BOOST.baseDr[atkIdx(lv)] : 0; }
 function atkMaxed() { return atkLv() >= ATK_MAX; }
-let KILL_MONEY_RATE = 0.34;        // 적 처치 시 버는 달러 = 적 비용 × 이 값 (v23: 0.4 → 0.34 — 처치로 돈이 불어나지 않게)
+let KILL_MONEY_RATE = 0.26;        // 적 처치 시 버는 달러 = 적 비용 × 이 값 (v23: 0.4 → 0.34 → v27: 0.26 — 적 물량이 늘어도 골드가 아슬아슬하게)
 
 /* ---- v4 밸런스: 시대가 오를수록 압도적으로 강해진다 (War-era 스타일) ----
    · 유닛 HP·공격력은 시대마다 약 2.05배씩 폭증
@@ -1439,30 +1449,32 @@ const DIFFS = {
   normal: {
     key: 'normal', name: '노말', en: 'NORMAL', color: '#ffe08a',
     desc: '터렛으로 버티고 도약 · 적 수입 1.26배',
-    incomeMul: 1.26, spawnMul: 1.0, xpMul: 1.25, turretMul: 1.0, wave: 3, waveGap: 30, cap: 26,   // v25: 1.18→1.26
-    rubber: 0.80, catchup: 0.30, uHp: 1.46, uDmg: 1.34, over: 2, needMul: 1.0,                   // v25: uHp 1.32→1.46 · uDmg 1.24→1.34
-    strikeGap: 40, strikeN: 2, strikePct: 0.034, eBaseMul: 1.80,
+    incomeMul: 1.26, spawnMul: 1.0, xpMul: 1.25, turretMul: 1.0, wave: 5, waveGap: 30, cap: 28,   // v27: wave 3→5 · cap 26→28 (v25: 1.18→1.26)
+    rubber: 0.80, catchup: 0.30, uHp: 1.46, uDmg: 1.34, over: 3, needMul: 1.0,                   // v27: over 2→3 · v25: uHp 1.32→1.46 · uDmg 1.24→1.34
+    counterCd: 26, counterFree: 2, eliteBurst: 2, lsHp: 0.55, lsXp: 0.45, evoHp: 0.62, evoT: 105,     // v27: 반격·대공세·벼랑끝 도약
+    strikeGap: 40, strikeN: 2, strikePct: 0.034, eBaseMul: 2.40,   // v27: 적 기지 1.80 → 2.40 (최후반 공방이 길어지고 내 기력이 실제로 깎인다)
     /* v15: 5시대(era 4)부터 적이 달라진다 — 터렛 Lv 3/4/4 → 4/5/6 + 후반 배율 */
     turretLv: [0, 1, 2, 2, 4, 5, 6], comp: [0.34, 0.30, 0.36], tempo: 1.0,
     turretLvP: [0, 1, 2, 2, 4, 5, 6],     // v15: 플레이어 시대 기준 적 터렛 레벨(적이 시대에서 뒤처져도 저격수 때부터 강화)
-    late: { from: 4, hp: 1.76, dmg: 1.58, spawn: 0.52, waveAdd: 2, waveGap: 0.62, tempo: 1.40, income: 1.82, capAdd: 4,   // v25: hp 1.62→1.76 · dmg 1.45→1.58 · income 1.70→1.82
-            strikeDmg: 1.60, strikeGap: 0.52, strikePct: 1.05, strikeAdd: 1,
+    late: { from: 4, hp: 1.76, dmg: 1.58, spawn: 0.52, waveAdd: 4, waveGap: 0.62, tempo: 1.40, income: 1.82, capAdd: 4,   // v27: waveAdd 2→4 · v25: hp 1.62→1.76 · dmg 1.45→1.58 · income 1.70→1.82
+            strikeDmg: 1.60, strikeGap: 0.49, strikePct: 1.10, strikeAdd: 1,   // v27: 노말 후반 포격 소폭 강화
             tDmg: 1.30, tCd: 0.85, tRng: 1.16, tSplash: 1.60,
-            ultPeriod: 26, ultN: 8, ultDmg: 2.00, ultPct: 0.26, ultRad: 84, ultBasePct: 0.042 },
+            ultPeriod: 24, ultN: 8, ultDmg: 2.00, ultPct: 0.27, ultRad: 84, ultBasePct: 0.046 },   // v27: 노말 후반 적 궁극기 소폭 강화
   },
   hard: {
     key: 'hard', name: '하드', en: 'HARD', color: '#ff9c9c',
     desc: '방심하면 바로 패배 · 적 수입 1.62배',
-    incomeMul: 1.62, spawnMul: 1.0, xpMul: 1.35, turretMul: 1.40, wave: 4, waveGap: 17, cap: 26,   // v25: 1.50→1.62
-    rubber: 1.0, catchup: 0.45, uHp: 2.00, uDmg: 1.76, over: 2, needMul: 1.05,                    // v25: uHp 1.80→2.00 · uDmg 1.60→1.76
-    strikeGap: 27, strikeN: 3, strikePct: 0.026, eBaseMul: 2.30,
+    incomeMul: 1.62, spawnMul: 1.0, xpMul: 1.35, turretMul: 1.40, wave: 6, waveGap: 17, cap: 28,   // v27: wave 4→6 · cap 26→28 · v25: 1.50→1.62
+    rubber: 1.0, catchup: 0.45, uHp: 2.00, uDmg: 1.85, over: 3, needMul: 1.05,                    // v27: over 2→3 · v25: uHp 1.80→2.00 · uDmg 1.60→1.76
+    counterCd: 16, counterFree: 3, eliteBurst: 3, lsHp: 0.60, lsXp: 0.40, evoHp: 0.62, evoT: 95,      // v27: 반격·대공세·벼랑끝 도약
+    strikeGap: 27, strikeN: 3, strikePct: 0.026, eBaseMul: 2.90,   // v27: 적 기지 2.30 → 2.90
     /* v15: 하드도 5시대부터 적 터렛 5/6/6 + 후반 배율 */
     turretLv: [1, 2, 2, 3, 5, 6, 6], comp: [0.24, 0.30, 0.46], tempo: 1.05,
     turretLvP: [1, 2, 2, 3, 5, 6, 6],
-    late: { from: 4, hp: 1.46, dmg: 1.37, spawn: 0.72, waveAdd: 1, waveGap: 0.78, tempo: 1.18, income: 1.50, capAdd: 0,   // v25: hp 1.32→1.46 · dmg 1.24→1.37 · income 1.35→1.50 · waveAdd 0→1
-            strikeDmg: 1.37, strikeGap: 0.75, strikePct: 1.32, strikeAdd: 0,
+    late: { from: 4, hp: 1.46, dmg: 1.37, spawn: 0.72, waveAdd: 3, waveGap: 0.78, tempo: 1.18, income: 1.50, capAdd: 0,   // v27: waveAdd 1→3 · v25: hp 1.32→1.46 · dmg 1.24→1.37 · income 1.35→1.50
+            strikeDmg: 1.37, strikeGap: 0.62, strikePct: 1.45, strikeAdd: 0,   // v27: 하드 후반 포격 더 자주·세게
             tDmg: 1.10, tCd: 0.92, tRng: 1.14, tSplash: 1.55,
-            ultPeriod: 38, ultN: 7, ultDmg: 1.60, ultPct: 0.215, ultRad: 78, ultBasePct: 0.035 },
+            ultPeriod: 30, ultN: 8, ultDmg: 1.85, ultPct: 0.245, ultRad: 78, ultBasePct: 0.044 },   // v27: 하드 후반 적 궁극기·포격 강화
   },
 };
 let diffKey = 'normal';
@@ -1546,15 +1558,20 @@ const ENEMY_SPAWN_DELAY = [0.85, 0.72, 0.62, 0.52, 0.46, 0.42, 0.46]; // (구 v2
    · gap: 웨이브 안에서 한 기씩 내보내는 간격(초) — 묶음이 한 번에 쏟아지듯 · maxSize: 한 웨이브 최대 기수 */
 const FOE_WAVE = {
   first: [6.5, 4.5, 3.2],
-  gap: 0.32,
-  maxSize: 12,
+  gap: 0.25,                 // v27: 0.32 → 0.25 (한 웨이브가 순식간에 벽처럼 밀려온다)
+  maxSize: 24,               // v27: 12 → 24 (웨이브 하나가 전선을 밀어낼 수 있는 크기)
+  burstEvery: 3,             // v27: 3웨이브마다 대공세 (이지는 burstEveryEasy 로 끈다)
+  burstMul: 1.7,             // v27: 대공세 크기 배율
+  batch: 2,                  // v27: 한 틱에 내보내는 기 수(보통 웨이브)
+  batchBurst: 4,             // v27: 대공세·반격은 한 틱에 4기 — 벽처럼 밀려온다
   diffIdx: { easy: 0, normal: 1, hard: 2 },
   rest: {
     easy:   [6, 5.5, 5, 4.5, 4, 3.5, 3],
-    normal: [11, 10.5, 10, 9.5, 9, 8, 7.5],
-    hard:   [9, 8.5, 8, 7.5, 7, 6.5, 6],
+    normal: [8, 7.5, 7, 6.5, 6, 5.5, 5],          // v27: [11 … 7.5] → [8 … 5]
+    hard:   [6.5, 6, 5.5, 5, 4.5, 4, 3.6],        // v27: [9 … 6] → [6.5 … 3.6]
   },
 };
+const WAVE_TRACE = [];       // v27 QA: 적 웨이브 시작/도약/반격 기록 (최대 600줄, 밸런스 검증용)
 const TURRET_Y = [-88, -92, -98, -96, -92, -98, -100]; // 기지 옥상 기준 터렛 높이
 const TURRET_DX = 13;                                 // 기지 앞면에서 터렛까지 거리
 
@@ -1764,6 +1781,7 @@ function resetGame(keepMenu) {
     diff: diffKey, eDmgAcc: 0,
   };
   T = 0; speed = 1; last = (typeof performance !== 'undefined' ? performance.now() : 0);
+  WAVE_TRACE.length = 0;
   state = keepMenu ? 'menu' : 'playing';
   if (UI) {
     UI.overlay.classList.add('hidden');
@@ -2726,16 +2744,21 @@ function tryAtkBoost() {
   lastUI = {}; syncUI();
 }
 
-function evolveEnemy() {
+function evolveEnemy(reason) {
   const e = G.e;
   const cost = eraUpCost(e.era, true);
   if (e.money < cost) return;
+  const hpPre = Math.round(e.hp / e.maxHp * 100);   // v27 QA: 도약 직전 적 기지 체력
   e.money -= cost;
   e.xp = 0;
   e.era++;
   e.maxHp = baseHpOf(true, e.era); e.hp = e.maxHp;
   e.turret = enemyTurretLv();
-  e.wvPhase = 'rest'; e.wvT = 0.8; e.wvLeft = 0;   // v22: 진화 직후 새 시대 웨이브를 곧 시작
+  e.eraT = 0;                                      // v27: 시대 체류 시간 초기화
+  e.wvPhase = 'rest'; e.wvT = 0.7; e.wvLeft = 0;   // v22: 진화 직후 새 시대 웨이브를 곧 시작
+  e.wvBig = true;                                  // v27: 도약 직후 새 단계 대공세 + 결사대
+  e.wvFree = Math.max(e.wvFree | 0, 2);
+  if (WAVE_TRACE.length < 600) WAVE_TRACE.push([Math.round(T), reason || 'EVO', e.era + 1, hpPre, Math.round(e.money)]);
   spawnSparks(BASE_ENEMY_X + 12, GY - 46, 20, ['#ff7b7b', '#ffd166']);
   addFloat(BASE_ENEMY_X - 14, GY - 118, L('Enemy chapter up! ', '적 도약! ') + eraTag(e.era), '#ff9b8a', 14);
   addFloat(BASE_ENEMY_X - 14, GY - 94, L('Base HP ' + fmtNum(e.maxHp), '적 기지 체력 ' + fmtNum(e.maxHp)), '#ff9b8a', 12);
@@ -2977,6 +3000,7 @@ function damageBase(side, dmg, src) {
   }
   // v6: 우리 기지는 터렛 단계 + 7시대 공격력 강화로 받는 피해가 줄어든다 (합산 상한 60%)
   if (side === 0) {
+    G.pBaseUnitDmg = (G.pBaseUnitDmg || 0) + (src === 'unit' ? dmg : 0);   // v27 QA: 내 기지가 적 유닛에게 맞은 피해
     const tDr = pTurretDr();                        // v24: 지은 층들의 무기 레벨 baseDr 합산 (상한 36%)
     dmg *= (1 - Math.min(0.60, atkBaseDr() + tDr));
   }
@@ -3554,9 +3578,42 @@ function foeUltimate() {
 function stepAI(dt) {
   const e = G.e, D = diff();
   const LB = lateForEnemy(D);                 // v15: 5시대부터 적 후반 강화 배율
-  if (e.era < 6 && e.xp >= ERAS[e.era].xpNeed && e.money >= eraUpCost(e.era, true)) evolveEnemy();
+  /* v27 적 도약 페이싱 — '다 깰 때쯤 적도 도약해 풀피 회복' (1~7단계 흐름 안에서만 · 최대 6회)
+     ① 보통 도약: XP·자금이 준비됐고 + 기지가 위협받았거나(체력 80% 이하) 그 시대에 105초 이상 머물렀을 때
+     ② 벼랑끝 도약: 기지 55%(하드 60%) 이하 + XP 45%(하드 40%) 이상이면 그 자리에서 즉시 — 기지 풀피 + 새 시대 대공세 */
+  e.eraT = (e.eraT || 0) + dt;
+  if (e.era < 6) {
+    const needE = ERAS[e.era].xpNeed, costE = eraUpCost(e.era, true);
+    const hpP = e.hp / e.maxHp, prog = e.xp / needE;
+    const lsHp = (D.lsHp === undefined ? 0.55 : D.lsHp), lsXp = (D.lsXp === undefined ? 0.45 : D.lsXp);
+    const evoHp = (D.evoHp === undefined ? 0.62 : D.evoHp), evoT = (D.evoT === undefined ? 105 : D.evoT);
+    const pressured = (hpP <= evoHp) || e.eraT >= evoT;
+    if (e.xp >= needE && e.money >= costE && pressured) evolveEnemy('EVO');
+    else if (lsHp > 0 && hpP <= lsHp && prog >= lsXp) {
+      e.xp = needE;
+      if (e.money < costE) e.money = costE;              // 비상 자금 — 벼랑끝에서만 쓰는 도약 자금
+      setBanner(L('ENEMY LAST STAND — CHAPTER UP!', '적 벼랑끝 도약!'),
+        L('Their base recovers to full HP — break it again!', '적 기지가 풀피로 회복됐다 — 다시 부숴라!'), '#ff7b7b');
+      G.flash = Math.max(G.flash, 0.22); G.shake = Math.max(G.shake, 6);
+      sfx('warning');
+      evolveEnemy('LAST');
+    }
+  }
   /* v7: 적도 진화 골드를 낸다. 사입을 뚝 끊지 않고, XP 진행도에 따라 '진화 예비비'를 남기는 식으로 모은다 */
   const reserve = e.era >= 6 ? 0 : eraReserve(e.xp / ERAS[e.era].xpNeed, eraUpCost(e.era, true));
+  /* v27: 반격 웨이브 — 적 기지가 반피 이하로 떨어지면 결사대 포함 버스트로 되민다 */
+  e.cwT = (e.cwT || 0) - dt;
+  if (e.era >= 1 && e.hp / e.maxHp <= 0.5 && e.cwT <= 0) {
+    e.cwT = (D.counterCd || 26);
+    e.wvBig = true;
+    e.wvFree = Math.max(e.wvFree | 0, D.counterFree || 2);
+    if (e.wvPhase === 'rest') e.wvT = Math.min(e.wvT, 0.5);
+    setBanner(L('ENEMY COUNTERATTACK!', '적 기지 반격!'),
+      L('Their last stand pours out — hold with turret and ultimate!', '결사대가 쏟아진다 — 터렛과 궁극기로 버텨라!'), '#ff9b8a');
+    if (WAVE_TRACE.length < 600) WAVE_TRACE.push([Math.round(T), 'COUNTER', e.era + 1, Math.round(e.hp / e.maxHp * 100), Math.round(e.money)]);
+    G.shake = Math.max(G.shake, 4);
+    sfx('warning');
+  }
   /* 장거리 포격 타이머 */
   e.strikeTimer -= dt;
   if (e.strikeTimer <= 0) {
@@ -3602,21 +3659,36 @@ function stepAI(dt) {
     const avgCost = Math.max(1, comp[0] * U0[0].cost + comp[1] * U0[1].cost + comp[2] * U0[2].cost);
     const affordN = Math.floor(Math.max(0, e.money - reserve) / avgCost);
     const baseN = (D.wave || 3) + (LB ? (LB.waveAdd || 0) : 0) + ((e.era / 2) | 0);
-    if (affordN < 1) { e.wvT = 1.5; return; }              // 모은 돈이 한 기 값도 안 되면 조금 더 기다린다
-    /* 웨이브 크기 = 지금까지 모은 골드로 살 수 있는 만큼(최소 baseN) — 최대 maxSize·수 상한 안 */
-    e.wvLeft = Math.max(1, Math.min(FOE_WAVE.maxSize, eCap + over - cntAll, Math.max(baseN, affordN)));
+    if (affordN < 1 && !((e.wvFree | 0) > 0)) { e.wvT = 1.5; return; }   // 모은 돈이 한 기 값도 안 되면 조금 더 기다린다
+    /* v27: 대공세 — 3웨이브마다(또는 반격·도약 직후) 크기 ×burstMul + 결사대(무료) 포함 */
+    const _every = (D.key === 'easy' ? 0 : (FOE_WAVE.burstEvery | 0));
+    const bigNow = !!e.wvBig || (_every > 0 && (e.wvNo + 1) % _every === 0);
+    const mulW = bigNow ? (FOE_WAVE.burstMul || 1.7) : 1;
+    const wantN = Math.round(Math.max(baseN, affordN) * mulW) + (e.wvFree | 0);
+    /* 웨이브 크기 = 지금까지 모은 골드로 살 수 있는 만큼(최소 baseN·대공세 배율) — 최대 maxSize·수 상한 안 */
+    e.wvLeft = Math.max(1, Math.min(FOE_WAVE.maxSize, eCap + over - cntAll, wantN));
     e.wvSpawned = 0;
     e.wvNo++;
+    e.wvBig = false;
+    e.wvBurst = bigNow;
+    if (WAVE_TRACE.length < 600) WAVE_TRACE.push([Math.round(T), e.wvNo, e.wvLeft, e.era + 1, Math.round(e.hp / e.maxHp * 100), Math.round(e.money), cntAll, bigNow ? 1 : 0]);
     e.wvPhase = 'march';
     e.wvT = 0.05;
     /* 웨이브 선두에 정예(4번) — 정예 타이머가 돌아왔고 살 돈이 있으면 한 기 섞는다 */
     if (e.era >= 1 && e.eliteT <= 0) {
-      if (e.money - U0[3].cost >= reserve && cntAll <= eCap + over - 2) {
+      const eliteWant = bigNow ? (D.eliteBurst || 2) : 1;      // v27: 대공세는 정예를 2~3기 몰아서
+      let spawnedElite = 0;
+      for (let ei = 0; ei < eliteWant; ei++) {
+        if (e.money - U0[3].cost < reserve) break;
+        if (cntAll + ei > eCap + over - 2) break;
         e.money -= U0[3].cost;
         spawnUnit(1, 3);
         G.foeEliteN = (G.foeEliteN || 0) + 1;
-        e.wvSpawned = 1;
+        e.wvSpawned++;
         e.wvLeft = Math.max(0, e.wvLeft - 1);
+        spawnedElite++;
+      }
+      if (spawnedElite > 0) {
         e.eliteT = (D.key === 'hard' ? 26 : (D.key === 'easy' ? 42 : 33)) + Math.random() * 9;
         addFloat(BASE_ENEMY_X - 34, GY - 78, L('Enemy elite!', '적 정예 출격!'), '#ff9b8a', 13);
         sfxThrottle('warning', 1.4);
@@ -3635,30 +3707,46 @@ function stepAI(dt) {
     for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t2 = bag[i]; bag[i] = bag[j]; bag[j] = t2; }
     e.compBag = bag;
   }
-  if (e.want < 0) e.want = e.compBag.pop();
-  let wRole = e.want;
-  let wCost = U0[wRole].cost;
-  if (e.money - wCost < reserve) {
-    /* 원하는 역할을 못 사면 예비비 안에서 살 수 있는 역할로 대체 */
-    wRole = -1;
-    if (e.money - U0[1].cost >= reserve) wRole = 1;
-    else if (e.money - U0[2].cost >= reserve) wRole = 2;
-    else if (e.money - U0[0].cost >= reserve) wRole = 0;
-    if (wRole < 0) { e.wvLeft = 0; e.wvPhase = 'rest'; e.wvT = restNow(); return; }
-    if (wRole === e.want) e.want = -1;
-    wCost = U0[wRole].cost;
-  } else e.want = -1;
-  e.money -= wCost;
-  spawnUnit(1, wRole);
-  e.wvSpawned++;
-  e.wvLeft--;
-  e.wvT = FOE_WAVE.gap * (0.8 + Math.random() * 0.5);
-  if (e.wvSpawned === 1 && e.wvLeft >= 3 && (!G.assaultAt || T - G.assaultAt > 10)) {
+  if (e.wvSpawned <= 4 && e.wvLeft >= 3 && (!G.assaultAt || T - G.assaultAt > 10)) {
     G.assaultAt = T;
     setBanner(L('ENEMY WAVE!', '적 웨이브 출격!'), L('Hold it off — then hit their base while they regroup!', '막아낸 뒤 휴지기에 적 기지를 쳐라!'), '#ff9b8a');
     G.shake = Math.max(G.shake, 2.5);
     sfx('warning');
   }
+  /* v27: 묶음 출격 — 한 틱에 batch 기씩 내보내 개별로 끊기지 않고 '벽'으로 밀려온다 */
+  const batchN = Math.max(1, Math.min(e.wvLeft, e.wvBurst ? (FOE_WAVE.batchBurst || 4) : (FOE_WAVE.batch || 2)));
+  for (let bi = 0; bi < batchN; bi++) {
+    if (e.wvLeft <= 0) break;
+    if (cntAll + bi >= eCap + over) break;
+    if (!e.compBag || !e.compBag.length) {
+      const comp0 = D.comp, bag0 = [];
+      for (let r0 = 0; r0 < 3; r0++) { const n0 = Math.max(1, Math.round(comp0[r0] * 10)); for (let k0 = 0; k0 < n0; k0++) bag0.push(r0); }
+      for (let i0 = bag0.length - 1; i0 > 0; i0--) { const j0 = Math.floor(Math.random() * (i0 + 1)); const t0 = bag0[i0]; bag0[i0] = bag0[j0]; bag0[j0] = t0; }
+      e.compBag = bag0;
+    }
+    if (e.want < 0) e.want = e.compBag.pop();
+    let wRole = e.want;
+    let wCost = U0[wRole].cost;
+    const freeNow = (e.wvFree | 0) > 0;                  // v27: 결사대 — 돈 없이 나가는 기
+    if (freeNow) {
+      e.wvFree--;
+      e.want = -1;
+    } else if (e.money - wCost < reserve) {
+      /* 원하는 역할을 못 사면 예비비 안에서 살 수 있는 역할로 대체 */
+      wRole = -1;
+      if (e.money - U0[1].cost >= reserve) wRole = 1;
+      else if (e.money - U0[2].cost >= reserve) wRole = 2;
+      else if (e.money - U0[0].cost >= reserve) wRole = 0;
+      if (wRole < 0) { e.wvLeft = 0; break; }
+      if (wRole === e.want) e.want = -1;
+      wCost = U0[wRole].cost;
+      e.money -= wCost;
+    } else { e.money -= wCost; e.want = -1; }
+    spawnUnit(1, wRole);
+    e.wvSpawned++;
+    e.wvLeft--;
+  }
+  e.wvT = FOE_WAVE.gap * (0.8 + Math.random() * 0.5);
   if (e.wvLeft <= 0) { e.wvPhase = 'rest'; e.wvT = restNow(); }
 }
 
@@ -7831,7 +7919,7 @@ function loadPngSprites() {
   for (let i = 0; i < PNG_N; i++) {
     (function (idx) {
       const inl = PNG_INLINE[PNG_SPR.files[idx]];
-      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=26');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
+      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=27');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
       let tries = 0;
       const grab = function () {
         try {
@@ -7866,7 +7954,7 @@ const RUSH_SPR = { stroller: null, moto: null };
         const im = new Image();
         im.onload = function () { RUSH_SPR[kind] = im; };
         im.onerror = function () { RUSH_SPR[kind] = null; };
-        im.src = 'sprites/v23/' + file + '.png?v=26';
+        im.src = 'sprites/v23/' + file + '.png?v=27';
       } catch (e) { RUSH_SPR[kind] = null; }
     })(list[i][0], list[i][1]);
   }
@@ -8930,7 +9018,10 @@ window.__lwBalance = function (cfg) {
       nextMark += (cfg.mark || 10);
       let m = 0, f = 0;
       for (let i = 0; i < G.units.length; i++) { if (G.units[i].side === 0) m++; else f++; }
-      marks.push([Math.round(t), G.p.era + 1, G.e.era + 1, Math.round(pct * 100), Math.round(G.p.money), G.p.turret, m, f, Math.round(G.e.money), Math.round(G.e.xp), G.e.turret, Math.round(G.e.hp / G.e.maxHp * 100), (G.e.wvPhase || '-') + ':' + Math.max(0, G.e.wvLeft), (G.p.tFloors || 0) + ':' + (G.p.tLv || []).join('/'), Math.round(G.earn || 0)]);
+      let _fm = 0, _ff = 1e9;
+      for (let i = 0; i < G.units.length; i++) { const u2 = G.units[i]; if (u2.side === 0) { if (u2.x > _fm) _fm = u2.x; } else if (u2.x < _ff) _ff = u2.x; }
+      if (_ff > 1e8) _ff = BASE_ENEMY_X;
+      marks.push([Math.round(t), G.p.era + 1, G.e.era + 1, Math.round(pct * 100), Math.round(G.p.money), G.p.turret, m, f, Math.round(G.e.money), Math.round(G.e.xp), G.e.turret, Math.round(G.e.hp / G.e.maxHp * 100), (G.e.wvPhase || '-') + ':' + Math.max(0, G.e.wvLeft), (G.p.tFloors || 0) + ':' + (G.p.tLv || []).join('/'), Math.round(G.earn || 0), Math.round(_fm), Math.round(_ff)]);
     }
   }
   const out = {
@@ -8943,7 +9034,7 @@ window.__lwBalance = function (cfg) {
     tFloors: G.p.tFloors || 0, tLv: (G.p.tLv || []).join('/'), towerMaxAt: towerMaxAt, ultN: ultN,
     eBaseUnitHits: G.eBaseUnitHits || 0, eBaseUnitDmg: Math.round(G.eBaseUnitDmg || 0),
     eBaseUnitRestHits: G.eBaseUnitRestHits || 0, eBaseUnitRestDmg: Math.round(G.eBaseUnitRestDmg || 0),
-    eBaseHits: G.eBaseHits || 0, eWaves: (G.e && G.e.wvNo) || 0,
+    eBaseHits: G.eBaseHits || 0, eWaves: (G.e && G.e.wvNo) || 0, pBaseUnitDmg: Math.round(G.pBaseUnitDmg || 0),
   };
   window.__lwSimHold = false;
   return out;
@@ -9803,6 +9894,14 @@ window.__lwTuneDiff = function (key, patch) {
   if (DIFFS[key] && patch) { for (const k in patch) DIFFS[key][k] = patch[k]; }
   return DIFFS[key];
 };
+/* v27 QA: 웨이브 파라미터 실시간 스윕 + 웨이브/도약/반격 기록 */
+window.__lwTuneFoe = function (o) {
+  if (o) for (const k in o) if (k !== 'kill') FOE_WAVE[k] = o[k];
+  if (o && o.kill !== undefined) KILL_MONEY_RATE = o.kill;
+  return { gap: FOE_WAVE.gap, maxSize: FOE_WAVE.maxSize, batch: FOE_WAVE.batch, batchBurst: FOE_WAVE.batchBurst, burstEvery: FOE_WAVE.burstEvery, burstMul: FOE_WAVE.burstMul,
+    rest: FOE_WAVE.rest, kill: KILL_MONEY_RATE };
+};
+window.__lwWaveTrace = function () { return WAVE_TRACE.slice(0); };
 /* v20 QA: 슬롯 수·foot/hgt 길이·아틀라스 굽기 상태·정예 이름 확인 */
 window.__lwSpr20 = function () {
   return {
