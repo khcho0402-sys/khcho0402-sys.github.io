@@ -8286,7 +8286,7 @@ function init() {
   resize();
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', function(){ setTimeout(resize, 250); });
-  document.addEventListener('touchend', function(){ if (AC && AC.state === 'suspended') { try { AC.resume(); } catch (e) {} } }, { passive: true });
+  document.addEventListener('touchend', function(){ if (typeof AU !== 'undefined' && AU.ctx && AU.ctx.state === 'suspended') { try { AU.ctx.resume(); } catch (e) {} } }, { passive: true });
   if (window.ResizeObserver) {
     try { new ResizeObserver(function(){ resize(); }).observe($id('stage')); } catch (err) {}
     // 상단바 높이가 바뀌면(가로 모드·언어 전환 등) 캔버스 HUD 기준선을 다시 잡는다
