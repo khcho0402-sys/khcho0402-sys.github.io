@@ -1,5 +1,15 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v39 (2026-12-19)
+<!-- Korean YACHA: Life War · v40 (2026-12-19)
+     · v40 (규희님 요청: "그리고 탱커는 밀리지 않게 해줘"):
+       ① 전 세대 탱커(role 1 = 각 세대 2번 슬롯: 기저귀 탱커·헬멧 방패 탱커·책가방 탱커·헤비급 복싱 탱커·방탄방패 탱커·타이탄봇·이지스 쉴드 메카)에
+          넉백 완전 면역(isKnockbackImmune(u) → u.role === 1) · 아군·적군 공용
+       ② 피격 넉백 경로 전수 차단 — applyKnock() 이 탱커를 즉시 반환(일반 공격 role 0·정예 강타 role 3·유니콘 무적 킥보드),
+          stepUnit() 의 넉백 슬라이드(kbT)도 탱커는 실행하지 않음
+       ③ 유닛 간 충돌 밀어내기(separateUnits)에서도 탱커는 뒤로 밀리지 않는다 —
+          돌격형 통과 간격(aRush/bRush)·일반 스택 밀어내기에서 뒤쪽(rear)이 탱커면 당기지 않고 앞쪽 유닛만 비킨다(탱커끼리는 겹친 채 유지)
+          · 돌진(유모차/오토바이)·수류탄·드론·핵폭탄·터렛 포격은 유닛 x 를 직접 밀지 않음(피해만) — 전수 확인
+       ④ 공략 모달 '유닛 4종 & 정예 활용'에 '탱커 넉백 면역' 1줄 추가 (KR/EN)
+       ⑤ 버전: data-ver="v40" · 스프라이트/BGM ?v=40 · QA 훅 __lwTankKnockTest
      · v39 (규희님 요청: "베리어 있는 애들 궁극기도 한번 베리어로 막을 수 있게 해줘. 베리어로 저격수 애들 싹 다 죽으면 저격수를 세울 이유가 없잖아."):
        ① 배리어 = 궁극기 1회 캐스팅 단위 방어 — 궁극기 발동마다 고유 castId(ULT_CAST_SEQ → newUltCastId())를 부여해
           모든 궁극기 피해(직접·최대체력 비례%·광역 폭발·다단 히트·지속형)가 damageUnit(u, dmg, side, era, ultCast) 로 흐른다.
@@ -324,7 +334,7 @@
      · 시뮬: 1-D x정렬 전투 판정, 제로-GC 객체 풀, 제자리 압축
      · 물량: 진영당 30기 (양 진영 60기 교전)
      · 밸런스: 초반은 '터렛(건물) 먼저' — 터렛 광역 화력으로 버티고 진화 -->
-<html lang="en" data-wide data-ver="v39">
+<html lang="en" data-wide data-ver="v40">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -3385,7 +3395,7 @@ function ensureBgmEl(name) {
   a.loop = true;
   a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', '');
   a.setAttribute('data-aud', name);
-  a.src = AU.dir + name + '.mp3?v=39';   // v34: 캐시 버스터
+  a.src = AU.dir + name + '.mp3?v=40';   // v34: 캐시 버스터
   a.addEventListener('error', function () {
     AU.dead[name] = 1;
     if (AU.errors.indexOf(name) < 0) AU.errors.push(name);
@@ -4368,9 +4378,13 @@ function applySlow(u) {
   if (!u || u.dead) return;
   u.slowT = u.role === 3 ? SLOW_DUR * ELITE_SLOW_DUR : SLOW_DUR;   // v17: 정예는 슬로우 지속 절반
 }
+/* v40: 탱커 판정 — 각 세대 2번 슬롯(role 1) 7종 전부 넉백 완전 면역 (아군·적군 공용).
+   일반 공격(role 0)·정예 강타(role 3)·유니콘 킥보드가 부르는 applyKnock 과 유닛 충돌 밀어내기 모두 여기서 막는다 */
+function isKnockbackImmune(u) { return !!u && u.role === 1; }
 /* 피격 넉백: 때린 쪽(fromSide) 반대 방향 = 자기 기지 쪽으로 조금 밀린다 */
 function applyKnock(u, fromSide) {
   if (!u || u.dead || u.invincible) return;
+  if (isKnockbackImmune(u)) { u.kbT = 0; u.kbv = 0; return; }   /* v40: 탱커는 어떤 피격에도 밀리지 않는다 */
   if (u.kbCd > 0) return;                       /* 넉백 면역 시간 — 전선이 통째로 밀려가지 않게 */
   u.kbCd = KB_CD;
   const dir = fromSide === 0 ? 1 : -1;
@@ -4393,7 +4407,7 @@ function stepUnit(u, dt) {
     if (u.hitFlash > 0) u.hitFlash -= dt;
     if (u.slowT > 0) u.slowT -= dt;                // v15: 슬로우 잔여 시간
     if (u.kbCd > 0) u.kbCd -= dt;                 // v16: 넉백 면역 잔여 시간
-    if (u.kbT > 0) {                               // v16: 피격 넉백 — 짧게 뒤로 밀리는 슬라이드
+    if (u.kbT > 0 && !isKnockbackImmune(u)) {      // v16: 피격 넉백 — 짧게 뒤로 밀리는 슬라이드 (v40: 탱커는 면역)
       u.kbT -= dt;
       const klo = u.side === 0 ? BASE_PLAYER_X - 2 : BASE_PLAYER_X + 6;
       const khi = u.side === 0 ? BASE_ENEMY_X - 6 : BASE_ENEMY_X + 2;
@@ -4575,7 +4589,10 @@ function separateUnits() {
       const aRush = !!(a.cfg && a.cfg.rush && a.moving), bRush = !!(b.cfg && b.cfg.rush && b.moving);
       if (aRush || bRush) {
         const hole = STACK_GAP - (b.x - a.x);
-        if (hole > 0) { a.x -= hole * 0.25; b.x += hole * 0.25; }
+        if (hole > 0) {   /* v40: 탱커는 뒤로 밀리지 않는다 — 뒤쪽(a)이 탱커면 당기지 않는다 */
+          if (!isKnockbackImmune(a)) a.x -= hole * 0.25;
+          if (!isKnockbackImmune(b)) b.x += hole * 0.25;
+        }
         continue;
       }
       /* ── v14: 탱커(role 1)는 아군 근접·원거리를 통과해 전선 맨 앞으로 걸어 나간다 ──
@@ -4609,8 +4626,11 @@ function separateUnits() {
       const d = b.x - a.x;
       if (Math.abs(d) < gap) {
         const push = (gap - Math.abs(d)) * 0.5;
-        if (d >= 0) { a.x -= push * 0.6; b.x += push * 0.4; }
-        else { b.x -= push * 0.6; a.x += push * 0.4; }
+        /* v40: 탱커는 밀어내기에도 뒤로 밀리지 않는다 — 뒤쪽(rear)이 탱커면 당기지 않고 앞쪽만 비키게 한다.
+           둘 다 탱커면 서로 밀지 않고 겹친 채로 둔다. */
+        const rear = d >= 0 ? a : b, front = d >= 0 ? b : a;
+        if (isKnockbackImmune(rear)) { if (!isKnockbackImmune(front)) front.x += push; }
+        else { rear.x -= push * 0.6; if (!isKnockbackImmune(front)) front.x += push * 0.4; }
       }
     }
   }
@@ -9652,7 +9672,7 @@ function loadPngSprites() {
   for (let i = 0; i < PNG_N; i++) {
     (function (idx) {
       const inl = PNG_INLINE[PNG_SPR.files[idx]];
-      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=39');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
+      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=40');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
       let tries = 0;
       const grab = function () {
         try {
@@ -9687,7 +9707,7 @@ const RUSH_SPR = { stroller: null, moto: null };
         const im = new Image();
         im.onload = function () { RUSH_SPR[kind] = im; };
         im.onerror = function () { RUSH_SPR[kind] = null; };
-        im.src = 'sprites/v23/' + file + '.png?v=39';
+        im.src = 'sprites/v23/' + file + '.png?v=40';
       } catch (e) { RUSH_SPR[kind] = null; }
     })(list[i][0], list[i][1]);
   }
@@ -10376,6 +10396,7 @@ function guideBuildBody() {
     + '<div class="gsec-b"><div class="gunits">' + h4 + '</div>'
     + '<ul class="glist">'
     + '<li>' + (ko ? '<b>탱커(2번)</b>가 맨 앞줄에서 버티고, <b>원거리(3번)</b>는 그 뒤에서 사격합니다. 근접(1번)은 가장 싸게 물량을 채웁니다.' : '<b>Tanks (slot 2)</b> hold the front while <b>Ranged (slot 3)</b> fire from behind. Melee (slot 1) fills the line cheapest.') + '</li>'
+    + '<li>' + (ko ? '<b>탱커 넉백 면역</b> — 1~7단계 모든 탱커(2번 슬롯)는 일반 공격·정예 강타·돌진·폭발·밀어내기에도 뒤로 밀리지 않고 <b>넉백 면역으로 전선을 버팁니다.</b>' : '<b>Tank knockback immunity</b> — every tank (slot 2, all 7 chapters) ignores knockback from normal hits, elite slams, charges, blasts and pushes, and <b>holds the line with knockback immunity.</b>') + '</li>'
     + '<li>' + (ko ? '<b>정예(4번)</b>는 가격이 3배·쿨다운 4초지만 광역 강타에 슬로우도 절반만 받습니다. 돈을 모아 뽑으면 웨이브를 뒤집습니다.' : '<b>Elite (slot 4)</b> costs 3× with a 4s cooldown, but delivers a splash slam and takes half slow — one elite flips a wave.') + '</li>'
     + '<li>' + (ko ? '<b>배리어</b> — 저격수(5단계)·레이저 캐논봇(7단계)은 1회 방어 배리어를 달고 나옵니다. 일반 공격은 물론 <b>궁극기 공격도 통째로 1회 막아냅니다.</b>' : '<b>Barrier</b> — Sniper (Ch.5) and Laser Cannon Bot (Ch.7) spawn with a barrier that blocks one hit — and <b>one whole ultimate attack</b>.') + '</li>'
     + '<li>' + (ko ? '소환 대기열(최대 5칸)을 활용해 도약 직전·궁극기 타이밍에 유닛을 몰아 내보내세요.' : 'Use the queue (5 slots) to flood units right before an evolve or ultimate.') + '</li>'
@@ -12195,6 +12216,147 @@ window.__lwShieldTest = function () {
 };
 /* v39 검증용: 배리어 = 궁극기 1회 캐스팅 단위 방어 — 아군·적군 공용 실측
    ① 핵폭탄(1방) ② 수류탄 16발(+새 castId 2차) ③ 드론 폭격 ④ 비비탄 연사 ⑤ 유모차 돌진 ⑥ 유니콘 킥보드 ⑦ 적 궁극기 8발(+2차) ⑧ 일반 공격/궁극기 교차 */
+
+/* v40 검증용: 전 세대 탱커(role 1) 넉백 면역 실측 — 일반 공격·정예 강타·유니콘·돌진·폭발·충돌 밀어내기에서 뒤로 밀리지 않는다 (아군·적군 공용) */
+window.__lwTankKnockTest = function () {
+  if (!G) return null;
+  window.__lwSimHold = true;
+  const dt = 1 / 60;
+  const clearAll = function () {
+    G.units.length = 0; G.proj.length = 0; G.parts.length = 0; G.floats.length = 0;
+    G.beams.length = 0; G.booms.length = 0; G.rushers.length = 0; G.nades.length = 0;
+    G.drones.length = 0; G.bombs.length = 0; G.nuke = null; G.bbUntil = 0; G.bbCast = 0;
+    G.e.spawnTimer = 1e9; G.e.waveTimer = 1e9; G.e.strikeTimer = 1e9; G.e.money = 0; G.e.xp = 0;
+    G.p.money = 0; G.p.turret = 0; G.e.turret = 0; G.p.tFloors = 0; G.p.tLv = [0, 0, 0, 0]; G.e.ult = 0;
+    G.p.maxHp = G.p.hp = 1e9; G.e.maxHp = G.e.hp = 1e12;
+  };
+  const mk = function (side, era, role, x) {
+    const u = spawnUnit(side, role);
+    u.era = era; u.cfg = Object.assign({}, ERAS[era].units[role], { speed: 0 });   // 시험용: 제자리 고정(밀림만 측정)
+    u.hp = u.maxHp = 1e9; u.dr = 0; u.guard = 0; u.invincible = false; u.cd = 99; u.dmgMul = 1;
+    u.rewardXp = 0; u.rewardMoney = 0; u.kbT = 0; u.kbv = 0; u.kbCd = 0; u.x = x; u.moving = false;
+    return u;
+  };
+  const round2 = function (v) { return Math.round(v * 100) / 100; };
+  const out = {};
+  /* ① 세대별 탱커 목록 (role 1 = 2번 슬롯) */
+  out.tanks = ERAS.map(function (e, i) { return { era: i + 1, name: e.units[1].name, role: e.units[1].role, immune: isKnockbackImmune({ role: e.units[1].role }) }; });
+  /* ② 한 대 맞은 뒤 밀린 거리 — 공격자 역할(attRole) 또는 영웅(hero) · 피격자 역할(tgtRole) · 양 진영 */
+  const hitMeasure = function (era, attRole, tgtRole, tgtSide, hero) {
+    clearAll();
+    const x0 = 320, gap = 14;
+    const atkX = tgtSide === 1 ? x0 - gap : x0 + gap;
+    const atk = hero ? spawnUnit(1 - tgtSide, 0, hero) : mk(1 - tgtSide, era, attRole, atkX);
+    if (hero) { atk.era = era; atk.guard = 0; atk.cd = 0; atk.invincible = false; atk.x = atkX; atk.cfg = Object.assign({}, hero, { speed: 0 }); }
+    atk.cd = 0; atk.slowT = 0;
+    const tgt = mk(tgtSide, era, tgtRole, x0);
+    rebuildSorted();
+    stepUnit(atk, dt);                       // 공격 1회 → 명중 · applyKnock
+    const kbAfterHit = { kbT: round2(tgt.kbT), kbv: Math.round(tgt.kbv || 0), x: round2(tgt.x), hpLost: round2(1e9 - tgt.hp) };
+    for (let i = 0; i < 30; i++) { rebuildSorted(); stepUnit(tgt, dt); }   // 0.5초 슬라이드 관찰
+    return { hit: kbAfterHit.hpLost > 0, dx: round2(tgt.x - x0), kbT: round2(tgt.kbT), kbv: Math.round(tgt.kbv || 0), kbCd: round2(tgt.kbCd), hpLost: kbAfterHit.hpLost };
+  };
+  out.melee = { allyTank: [], foeTank: [], ctrlAlly: [], ctrlFoe: [] };
+  for (let e = 0; e < 7; e++) {
+    out.melee.allyTank.push(Object.assign({ era: e + 1, name: ERAS[e].units[1].name }, hitMeasure(e, 0, 1, 0)));
+    out.melee.foeTank.push(Object.assign({ era: e + 1, name: ERAS[e].units[1].name }, hitMeasure(e, 0, 1, 1)));
+    if (e === 3) {   // 대조군: 같은 4단계 일반 근접(role 0)은 밀린다
+      out.melee.ctrlAlly.push(hitMeasure(e, 0, 0, 0));
+      out.melee.ctrlFoe.push(hitMeasure(e, 0, 0, 1));
+    }
+  }
+  /* ③ 정예(role 3) 강타에도 탱커는 안 밀림 (전 세대 · 양 진영) / 일반 유닛 대조 */
+  out.elite = { allyTank: [], foeTank: [], ctrl: [] };
+  for (let e = 0; e < 7; e++) {
+    out.elite.allyTank.push(Object.assign({ era: e + 1 }, hitMeasure(e, 3, 1, 0)));
+    out.elite.foeTank.push(Object.assign({ era: e + 1 }, hitMeasure(e, 3, 1, 1)));
+  }
+  out.elite.ctrl.push(hitMeasure(3, 3, 0, 1));
+  /* ④ 유니콘 무적 킥보드(궁극기 근접)에도 탱커는 안 밀림 */
+  out.unicorn = { tankFoe: hitMeasure(1, 0, 1, 1, HERO_UNICORN), tankAlly: hitMeasure(1, 0, 1, 0, HERO_UNICORN), ctrl: hitMeasure(1, 0, 0, 1, HERO_UNICORN) };
+  /* ⑤ 돌진(유모차·오토바이) 관통 — 피해는 입어도 x 는 그대로 */
+  const rusherTest = function (kind) {
+    clearAll();
+    const tank = mk(1, 1, 1, 320), x0 = tank.x;
+    const r = { kind: kind, x: x0 - 60, speed: kind === 'moto' ? 460 : 330, dmg: 10, pct: 0, hit: {}, hitRad: 22, rad: 42, basePct: 0, cast: 0, t: 0, dead: false };
+    G.rushers.push(r);
+    let hit = false;
+    for (let i = 0; i < 40; i++) { stepRushers(dt); if (Object.keys(r.hit).length) hit = true; }
+    return { kind: kind, hit: hit, dx: round2(tank.x - x0), kbT: round2(tank.kbT), hpLost: round2(1e9 - tank.hp) };
+  };
+  out.rusher = { stroller: rusherTest('stroller'), moto: rusherTest('moto') };
+  /* ⑥ 폭발(수류탄·드론 폭탄·핵폭탄) — 피해는 입어도 x 는 그대로 · 넉백 상태 없음 */
+  clearAll();
+  const bn = mk(1, 4, 1, 400), bx0 = bn.x;
+  G.nades.push({ x: 0, y: 0, tx: bx0, ty: GY - 8, t: 0, dur: 0.01, rad: 200, dmg: 10, pct: 0, basePct: 0, cast: 0, done: false });
+  stepNades(0.05);
+  out.blastNade = { dx: round2(bn.x - bx0), kbT: round2(bn.kbT), hpLost: round2(1e9 - bn.hp) };
+  clearAll();
+  const bb = mk(1, 5, 1, 400), bbx0 = bb.x;
+  G.bombs.push({ x: bbx0, y: GY - 3, vy: 0, rad: 60, dmg: 10, pct: 0, basePct: 0, cast: 0, dead: false });
+  stepBombs(0.05);
+  out.blastBomb = { dx: round2(bb.x - bbx0), kbT: round2(bb.kbT), hpLost: round2(1e9 - bb.hp) };
+  clearAll();
+  const bk = mk(1, 6, 1, 400), bkx0 = bk.x;
+  G.nuke = { phase: 'fall', t: NUKE_FALL, x: 0, y: 0, cast: 0 };
+  stepNuke(0.001);
+  out.blastNuke = { dx: round2(bk.x - bkx0), kbT: round2(bk.kbT), hpLost: round2(1e9 - bk.hp) };
+  /* ⑦ 유닛 간 충돌 밀어내기(separateUnits) — 탱커는 뒤로 밀리지 않는다 */
+  const sepTest = function (setupFn) {
+    clearAll();
+    const us = setupFn();
+    rebuildSorted(); separateUnits();
+    return us;
+  };
+  // (a) 탱커 뒤에 아군 돌격형(킥보드 돌격, rush)이 겹쳐 통과
+  const sa = sepTest(function () {
+    const tank = mk(0, 1, 1, 300); tank.moving = false;
+    const rush = mk(0, 1, 0, 301.5); rush.moving = true;   // era1 role0 = 킥보드 돌격(rush:1)
+    return { tank: tank, x0: 300, other: rush, ox0: 301.5 };
+  });
+  out.sepRusher = { tankDx: round2(sa.tank.x - sa.x0), rusherDx: round2(sa.other.x - sa.ox0) };
+  // (b) 탱커 두 기가 겹친 상태에서 뒤쪽 탱커
+  const sb = sepTest(function () {
+    const tRear = mk(1, 3, 1, 300), tFront = mk(1, 3, 1, 305);
+    return { rear: tRear, front: tFront, x0: 300, fx0: 305 };
+  });
+  out.sepTankTank = { rearDx: round2(sb.rear.x - sb.x0), frontDx: round2(sb.front.x - sb.fx0) };
+  // (c) 탱커 바로 뒤에 여러 유닛이 밀집 (대열 전체가 탱커를 밀려고 함)
+  const sc = sepTest(function () {
+    const tank = mk(0, 2, 1, 300);
+    const o1 = mk(0, 2, 0, 302), o2 = mk(0, 2, 0, 304), o3 = mk(0, 2, 0, 306);
+    o1.moving = false; o2.moving = false; o3.moving = false;
+    return { tank: tank, x0: 300, o: [o1, o2, o3] };
+  });
+  out.sepCrowd = { tankDx: round2(sc.tank.x - sc.x0), othersDx: sc.o.map(function (u, i) { return round2(u.x - (302 + i * 2)); }) };
+  // (d) 대조군: 탱커 앞의 일반 유닛은 탱커 뒤로 밀어내짐(기존 동작 유지)
+  const sd = sepTest(function () {
+    const tank = mk(0, 2, 1, 300);
+    const other = mk(0, 2, 0, 295); other.moving = false;   // 탱커보다 뒤(뒤쪽 아군) → 탱커가 앞이면 other 가 물러남
+    return { tank: tank, other: other, x0: 300, ox0: 295 };
+  });
+  out.sepControl = { tankDx: round2(sd.tank.x - sd.x0), otherDx: round2(sd.other.x - sd.ox0) };
+  /* ⑧ 실제 교전: 아군 탱커가 적 role 0 3기에게 둘러싸여 맞아도 x 가 뒤로 안 밀림 (control: 일반 근접은 밀림) */
+  const brawl = function (defRole) {
+    clearAll();
+    const x0 = 340;
+    const def = mk(1, 1, defRole, x0); def.hp = def.maxHp = 1e9;
+    const foes = [mk(0, 1, 0, x0 - 20), mk(0, 1, 0, x0 - 22), mk(0, 1, 0, x0 - 24)];
+    for (let k = 0; k < foes.length; k++) { foes[k].cd = 0.1 + k * 0.05; foes[k].kbCd = 0; }
+    let minX = x0;
+    for (let i = 0; i < 180; i++) {   // 3초
+      rebuildSorted();
+      for (let k = 0; k < foes.length; k++) stepUnit(foes[k], dt);
+      stepUnit(def, dt);
+      if (def.x < minX) minX = def.x;
+    }
+    return { dx: round2(def.x - x0), minDx: round2(minX - x0), hit: def.hp < 1e9 };
+  };
+  out.brawl = { tank: brawl(1), ctrl: brawl(0) };
+  window.__lwSimHold = false;
+  out.eraTableNoKnock = window.__lwEraTable().map(function (e) { return e.units[1].name; });
+  return out;
+};
 window.__lwShieldUltTest = function () {
   if (!G) return null;
   window.__lwSimHold = true;
