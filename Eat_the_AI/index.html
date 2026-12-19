@@ -1083,6 +1083,40 @@ html[data-theme="light"] .nav-btn.active{color:var(--coral);background:rgba(216,
 .policy-actions .btn-coral,.policy-actions .btn-dark{width:100%;height:42px;border-radius:12px;font-size:12px;text-decoration:none;}
 .policy-actions-row{display:flex;gap:7px;}
 .policy-actions-row .btn-dark{flex:1;min-width:0;}
+
+/* ── Open event (banner · modal) ─────────── */
+.event-banner{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 0;padding:10px 11px;min-width:0;border-radius:16px;border:1px solid var(--coral-line);text-align:left;color:var(--text);position:relative;overflow:hidden;background:linear-gradient(105deg,rgba(225,59,75,.26) 0%,rgba(225,59,75,.07) 54%,var(--surface) 100%);transition:border-color .18s,transform .12s;}
+html[data-theme="light"] .event-banner{background:linear-gradient(105deg,rgba(216,47,64,.14) 0%,rgba(216,47,64,.04) 54%,var(--surface) 100%);}
+.event-banner:hover{border-color:var(--coral-bright);}
+.event-banner:active{transform:scale(.995);}
+.event-banner-ico{width:32px;height:32px;border-radius:11px;flex:none;display:grid;place-items:center;font-size:16px;background:linear-gradient(150deg,#F24A5A,#B72233);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 14px rgba(225,59,75,.30);}
+.event-banner-txt{min-width:0;flex:1;}
+.event-banner-txt b{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:800;letter-spacing:-.02em;line-height:1.3;color:var(--text);}
+.event-banner-tag{flex:none;font-size:8.5px;font-weight:800;letter-spacing:.05em;line-height:1.2;color:#fff;background:var(--coral);padding:2px 5px;border-radius:5px;}
+.event-banner-txt small{display:block;margin-top:2px;font-size:10px;font-weight:600;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em;}
+.event-banner-go{flex:none;display:inline-flex;align-items:center;gap:2px;font-family:var(--f-mono);font-size:9.5px;font-weight:700;color:var(--coral-bright);white-space:nowrap;}
+.event-banner-go svg{width:11px;height:11px;}
+.event-banner.is-new .event-banner-ico{animation:eventPulse 1.8s ease-in-out infinite;}
+@keyframes eventPulse{0%,100%{box-shadow:0 6px 14px rgba(225,59,75,.30),0 0 0 0 rgba(225,59,75,.42);}50%{box-shadow:0 6px 14px rgba(225,59,75,.30),0 0 0 7px rgba(225,59,75,0);}}
+
+.event-sheet{overflow-y:auto;}
+.event-lead{margin:-3px 0 12px;font-size:11.5px;line-height:1.55;letter-spacing:-.01em;color:var(--text-2);}
+.event-lead b{color:var(--coral-bright);font-weight:800;}
+.event-cards{display:flex;flex-direction:column;gap:9px;}
+.event-card{position:relative;overflow:hidden;min-width:0;padding:12px 12px 11px;border-radius:18px;border:1px solid var(--line-strong);background:linear-gradient(180deg,var(--surface-2) 0%,var(--bg-deep) 100%);}
+.event-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--coral-bright),var(--coral));}
+.event-card-head{display:flex;align-items:center;gap:9px;min-width:0;}
+.event-ico{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;font-size:17px;background:var(--coral-soft);border:1px solid var(--coral-line);}
+.event-card-ttl{min-width:0;flex:1;}
+.event-kicker{display:block;font-family:var(--f-mono);font-size:8.5px;font-weight:700;letter-spacing:.08em;color:var(--coral-bright);text-transform:uppercase;}
+.event-card h4{margin:1px 0 0;font-family:var(--f-title);font-size:13.5px;font-weight:800;line-height:1.35;letter-spacing:-.02em;color:var(--text);}
+.event-desc{margin:8px 0 0;font-size:11.5px;line-height:1.6;letter-spacing:-.01em;color:var(--text-2);}
+.event-desc b{color:var(--coral-bright);font-weight:800;}
+.event-period{display:flex;align-items:center;gap:5px;margin:6px 0 0;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:-.01em;}
+.event-period span{flex:none;font-size:8.5px;font-weight:800;color:var(--coral-bright);background:var(--coral-soft);border:1px solid var(--coral-line);border-radius:5px;padding:1px 5px;line-height:1.4;}
+.event-cta{height:40px;border-radius:12px;font-size:12px;margin-top:10px;box-shadow:0 6px 16px rgba(225,59,75,.20);}
+.event-more{display:inline-flex;align-items:center;gap:3px;margin:8px 1px 0;padding:0;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:-.01em;}
+.event-more:hover{color:var(--coral-bright);}
 </style>
 </head>
 <body>
@@ -1129,6 +1163,14 @@ html[data-theme="light"] .nav-btn.active{color:var(--coral);background:rgba(216,
   <!-- TAB 1: HOME FEED -->
   <section class="view active" id="view-home" data-view="home" aria-label="홈 피드 · AI를 잡아먹다">
     <p class="home-sub">AI 자동화·수익화·부업 실전 소통방 · 닷츠·챗GPT·피클</p>
+    <button class="event-banner" id="eventBanner" type="button" data-open-event aria-label="오픈 이벤트 자세히 보기 — 출시 기념 응원 댓글 1,000P 추첨, 친구 초대 +50P, 무료 수익화 프롬프트">
+      <span class="event-banner-ico" aria-hidden="true">🎁</span>
+      <span class="event-banner-txt">
+        <b><span>오픈 이벤트</span><span class="event-banner-tag">OPEN</span></b>
+        <small>출시 기념 응원 댓글 1,000P 추첨 · 친구 초대 +50P · 무료 프롬프트</small>
+      </span>
+      <span class="event-banner-go">보기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>
+    </button>
     <button class="login-strip" id="loginStrip" type="button" data-open-login>
       <span class="login-strip-g" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.4 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.5-4.1 6.6-10.2 6.6-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7L2.6 13.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.8-5.8l-7.6-5.9c-2.1 1.4-4.8 2.4-8.2 2.4-6.4 0-11.7-3.9-13.6-9.4l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg></span>
       <span class="login-strip-txt"><b>Google로 1초 로그인</b><small>포인트·해금·친구 추천이 계정에 저장돼요</small></span>
@@ -1640,6 +1682,59 @@ html[data-theme="light"] .nav-btn.active{color:var(--coral);background:rgba(216,
     </div>
     <div class="ref-slot" id="refSlotCharge"></div>
     <p class="charge-note">결제 연동 전 단계라 지금은 <b>신청만</b> 받아요.<br>무료로 열려면? <b>친구 1명 추천할 때마다 +50P!</b></p>
+  </div>
+</div>
+
+<!-- OPEN EVENT MODAL -->
+<div class="overlay center" id="eventModal" aria-hidden="true" hidden>
+  <div class="sheet event-sheet" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
+    <div class="sheet-head">
+      <div>
+        <span class="eyebrow">OPEN EVENT</span>
+        <h3 id="eventModalTitle">🎁 오픈 이벤트</h3>
+      </div>
+      <button class="close-btn" type="button" data-close-modal="eventModal" aria-label="오픈 이벤트 닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <p class="event-lead">AI를 잡아먹다 출시를 기념해서 <b>3가지 이벤트</b>를 열었어요. 지금 바로 참여해 보세요.</p>
+    <div class="event-cards">
+      <article class="event-card">
+        <div class="event-card-head">
+          <span class="event-ico" aria-hidden="true">🎉</span>
+          <div class="event-card-ttl">
+            <span class="event-kicker">응원 댓글 · 1,000P 추첨</span>
+            <h4>앱 출시 기념 응원 댓글 이벤트</h4>
+          </div>
+        </div>
+        <p class="event-desc">앱 출시 기념으로 소통방 게시글에 <b>응원 댓글</b>을 남기면 추첨을 통해 <b>1,000P</b>를 드려요.</p>
+        <p class="event-period"><span>기간</span>2026.12.19 ~ 2027.01.19 · 출시일부터 한 달간</p>
+        <button class="btn-coral full event-cta" type="button" data-event-action="comment">응원 댓글 달러 가기</button>
+      </article>
+      <article class="event-card">
+        <div class="event-card-head">
+          <span class="event-ico" aria-hidden="true">🤝</span>
+          <div class="event-card-ttl">
+            <span class="event-kicker">친구 초대 · 무제한</span>
+            <h4>친구 초대 +50P 무제한 이벤트</h4>
+          </div>
+        </div>
+        <p class="event-desc">내 추천 코드로 친구가 가입·등록하면 <b>+50P</b>가 적립돼요. 초대한 만큼 <b>무제한</b>으로 쌓이고, 친구는 가입 웰컴 <b>20P</b>를 받아요.</p>
+        <button class="btn-coral full event-cta" type="button" data-event-action="referral">내 추천 코드 확인/복사</button>
+      </article>
+      <article class="event-card">
+        <div class="event-card-head">
+          <span class="event-ico" aria-hidden="true">🔥</span>
+          <div class="event-card-ttl">
+            <span class="event-kicker">무료 프롬프트 · 순차 공유</span>
+            <h4>오픈 기념 무료 수익화 프롬프트 공유</h4>
+          </div>
+        </div>
+        <p class="event-desc">오픈 기념으로 누구나 바로 쓸 수 있는 <b>무료 실전 수익화 프롬프트</b>를 프롬프트 탭·소통방에 순차 공유 중이에요.</p>
+        <button class="btn-coral full event-cta" type="button" data-event-action="prompts">프롬프트 보러 가기</button>
+        <button class="event-more" type="button" data-event-action="prompts-room">무료 수익화 프롬프트 소통방 구경하기 →</button>
+      </article>
+    </div>
   </div>
 </div>
 
@@ -4061,6 +4156,57 @@ function closeModal(id) {
   if (modalStack.length === 0) document.body.classList.remove('modal-open');
 }
 
+/* ── 오픈 이벤트 (배너 · 모달) ── */
+const EVENT_SEEN_KEY = PREFIX + 'open_event_seen_v1';
+function openEventModal() {
+  openModal('eventModal');
+  setRaw(EVENT_SEEN_KEY, '1');
+  const banner = document.getElementById('eventBanner');
+  if (banner) banner.classList.remove('is-new');
+}
+function eventAction(kind) {
+  closeModal('eventModal');
+  if (kind === 'comment') {
+    state.group = 'all';
+    state.filter = 'all';
+    state.sort = 'latest';
+    switchTab('home');
+    renderFeed();
+    window.scrollTo(0, 0);
+    showToast('응원 댓글 한 줄 남겨주세요 🎉', 'good');
+    return;
+  }
+  if (kind === 'referral') {
+    openChargeModal();
+    setTimeout(() => {
+      const slot = document.getElementById('refSlotCharge');
+      if (slot) slot.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 140);
+    return;
+  }
+  if (kind === 'prompts') { switchTab('builder'); return; }
+  if (kind === 'prompts-room') {
+    state.group = 'free';
+    state.filter = 'all';
+    switchTab('home');
+    renderFeed();
+    return;
+  }
+}
+function maybeShowOpenEventOnce() {
+  const banner = document.getElementById('eventBanner');
+  if (!banner || getRaw(EVENT_SEEN_KEY) === '1') return;
+  banner.classList.add('is-new');
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries += 1;
+    const splash = document.getElementById('appSplash');
+    if (splash && !splash.classList.contains('hide') && tries < 40) return;
+    clearInterval(timer);
+    if (modalStack.length === 0) openEventModal();
+  }, 250);
+}
+
 /* ── Feed rendering ── */
 function storedComments(postId) {
   const list = [];
@@ -5641,6 +5787,11 @@ document.addEventListener('click', (e) => {
   if (t.closest('[data-gw-next]')) { nextLifeWar(); return; }
   if (t.closest('[data-gw-restart]')) { resetLifeWar(); renderLifeWar(); return; }
 
+  // open event
+  if (t.closest('[data-open-event]')) { openEventModal(); return; }
+  const evAct = t.closest('[data-event-action]');
+  if (evAct) { eventAction(evAct.dataset.eventAction); return; }
+
   // point charge
   if (t.closest('[data-open-charge]')) { openChargeModal(); return; }
   if (t.closest('[data-open-account-delete]')) { openAccountDeleteModal(); return; }
@@ -5815,7 +5966,7 @@ document.addEventListener('keydown', (e) => {
 /* ── Init ── */
 function init() {
   // clear any hidden attribute leftovers
-  ['postModal','badgeResultModal','badgeDetailModal','nickModal','animalModal','gameModal','copyModal','loginModal','pointModal','accountDeleteModal'].forEach(id => {
+  ['postModal','eventModal','badgeResultModal','badgeDetailModal','nickModal','animalModal','gameModal','copyModal','loginModal','pointModal','accountDeleteModal'].forEach(id => {
     const m = document.getElementById(id);
     if (m) { m.setAttribute('hidden', ''); m.setAttribute('aria-hidden', 'true'); }
   });
@@ -5838,6 +5989,7 @@ function init() {
   renderProfile();
   renderReferralCards();
   switchTab('home', { keepScroll: true });
+  maybeShowOpenEventOnce();
   // 실시간 DB 붙기 (백그라운드) — 실패하면 로컬 모드로 계속 동작
   dbBoot();
   // 계정(구글 로그인) 상태 확인 → 지갑·추천 카드 갱신 (백그라운드)
