@@ -1,5 +1,14 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v44 (2026-12-20)
+<!-- Korean YACHA: Life War · v45 (2026-12-20)
+     · v45 (규희님 지시: 모바일 짧은 뷰포트 체력바 위치 수정 + 노말 적 압박 완화 + 후반 터렛 딜 하향·저렙 유닛 3방 버팀 + 1번 저렙 유닛 슬로우 유틸 + 7단계 기지 체력 상향):
+       ① 모바일(아이폰 인앱 브라우저 등 짧은 뷰포트) 진영 체력바 위치 수정 — IS_LAND 판정을 CSS 레이아웃(@media min-aspect-ratio 5/4)과 같은 viewport 미디어쿼리로 일치시켜
+          상단바 높이(HUD_TOP)가 체력바를 캔버스 한가운데로 밀어내던 버그 제거 · 모바일 시대 라벨(1단계 · 유아기)을 체력바 아래 숫자 줄에 맞춰 겹침 제거 · QA 훅 __lwHudLayout
+       ② 노말 상대 압박 완화 — incomeMul 1.30→1.22 · uHp 1.60→1.48 · uDmg 1.47→1.36 · late.hp 1.82→1.62 · late.dmg 1.63→1.46 (초반~중반에 한 번씩 밀고 나가 공방이 오가는 노말)
+       ③ 후반부 터렛 딜 하향 + 저렙 유닛 3방 이상 버팀 — ERA_SCALE [1,2.05,4.1,8.2,16,31,60] · TURRET.dmg [31,39,48,58,66,78,90,104] · 적 터렛 시대 지수 0.72→0.70 · 노말 late.tDmg 1.30→1.10·tCd 0.85→0.95 · 하드 late.tDmg 1.14→1.00·tCd 0.90→0.95
+       ④ 1번 근접(저렙 유닛) 슬로우 유틸 + 공격력 소폭 하향 + 방어 상향 — 전 세대 role 0: dmg 약 −9% · hp 약 +10% · dr 0.10 추가 · 명중 시 슬로우(이동 ×0.42 · 공속 ×1.55 · 4.5초) 유지 → 후반 터렛에도 최소 3방(이지·노말 6~10방, 하드 4~7방) 버팀 · QA 훅 __lwTurretHits
+       ⑤ 7단계(era 6) 아군·적군 기지 체력 상향 — ERAS[6].baseHp 400000→540000 (×1.35, 이지·노말·하드 공통) → 최종 총력전이 순식간에 끝나지 않고 아슬아슬하게 공방 · QA 훅 __lwBaseHp
+       ⑥ 공략 모달 4개국어 갱신(1번 근접 슬로우·터렛 3방 버팀 · 후반 터렛 완화) · 난이도 설명 노말 적 수입 ×1.22 반영 · 버전: data-ver="v45" · ?v=45
+     · v44 (2026-12-20)
      · v44 (규희님 지시: 초반 51초 러시 차단 + 물량전 재미 유지 + 유닛 생성 슬롯 가격 오름차순):
        ① Lv.1 터렛 '불화살 장판' (아군·적군 공용) — Lv.1 터렛이 쏘는 불화살이 착탄 지점에 약 2초간 불타오르는 광역 장판을 남긴다
           · 0.25초마다 범위 피해 1틱(틱 피해 = 그 터렛 Lv.1 한 발 피해 × 0.42 · 총 8틱 ≈ 3.36발) · 장판이 겹치면 장판마다 따로 틱 피해 → 중첩 딜로 싼 유닛 떼거리가 녹는다
@@ -400,7 +409,7 @@
      · 시뮬: 1-D x정렬 전투 판정, 제로-GC 객체 풀, 제자리 압축
      · 물량: 진영당 30기 (양 진영 60기 교전)
      · 밸런스: 초반은 '터렛(건물) 먼저' — 터렛 광역 화력으로 버티고 진화 -->
-<html lang="en" data-wide data-ver="v44">
+<html lang="en" data-wide data-ver="v45">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -2848,10 +2857,10 @@ const T_ZH = {
   "<b>Up to 4 floors on your base.</b> [Build] adds an empty floor; [Turret Up] buys and upgrades that floor from Lv.1→8. Every floor fires on its own.": "<b>基地炮塔最多4层。</b>[建造1层]可添加空地，[炮塔强化]把该层武器从 Lv.1→8 逐级购买·强化。每层独立开火。",
   "Turret range reaches about half the field at Lv.5 and <b>the enemy base at Lv.8 max.</b> <b>Lv.1 Fire Arrow</b> leaves a <b>2-second burning patch</b> (0.25s ticks; <b>overlap stacks damage</b>; enemy Lv.1 same).": "炮塔射程在 Lv.5 约为战场一半，<b>Lv.8 满级可打到敌方基地。</b> <b>Lv.1火焰箭</b>会在落点留下<b>持续2秒的火焰</b>（每0.25秒范围伤害 · <b>重叠时伤害叠加</b> · 敌方Lv.1相同）。",
   "<b>All 4 floors at Lv.8</b> shells the enemy base every 0.9s — the final goal!": "<b>4层全部 Lv.8</b> 后每0.9秒直接炮击敌方基地 — 最终目标！",
-  "From Chapter 5 enemy turrets and bombardments grow stronger — hold with turret fire and base defense.": "第5阶段起敌方炮塔与炮击变强 — 用炮塔火力和基地防御顶住。",
+  "From Chapter 5 enemy turrets &amp; bombardments grow stronger, but <b>late turret shots hit softer</b> — cheap units take 3+ hits.": "第5阶段起敌方炮塔与炮击变强，但<b>后期炮塔单发伤害已下调</b> — 低价单位也能扛3发以上。",
   "Units & Elite Tips": "4种单位 & 精英运用",
-  "<b>Prices rise by slot</b> — 1 Melee (cheapest) &lt; 2 Tank (front line) &lt; 3 Ranged (back row) &lt; 4 Elite. Keys Q/W/E/R follow the same order.": "<b>价格始终按1→4号递增</b> — 1号近战(最便宜) &lt; 2号坦克(前排) &lt; 3号远程(后排) &lt; 4号精英。键盘 Q/W/E/R 顺序相同。",
-  "<b>Tank knockback immunity</b> — every tank (slot 2, all 7 chapters) ignores knockback from normal hits, elite slams, charges, blasts and pushes, and <b>holds the line with knockback immunity.</b>": "<b>坦克免疫击退</b> — 第1~7阶段所有坦克(2号位)在普通攻击、精英重击、冲锋、爆炸和推挤中都不会后退，<b>靠免击退稳守前线。</b>",
+  "<b>Slot 1 melee</b> is cheapest: its hits <b>slow</b> enemies' move &amp; attack, and its defense takes <b>3+ late turret hits</b> (attack slightly lower). Price order 1 &lt; 2 Tank &lt; 3 Ranged &lt; 4 Elite; Q/W/E/R same.": "<b>1号近战</b>最便宜：命中会<b>减速</b>敌人移动与攻速，防御提升可<b>硬抗后期炮塔3发以上</b>（攻击力略降）。价格 1 近战 &lt; 2 坦克 &lt; 3 远程 &lt; 4 精英；Q/W/E/R 相同。",
+  "<b>Tank knockback immunity</b> — every tank (slot 2, all 7 chapters) ignores knockback from any hit: normal attacks, elite slams, charges and blasts.": "<b>坦克免疫击退</b> — 第1~7阶段所有坦克(2号位)不会被普通攻击、精英重击、冲锋、爆炸等任何攻击击退。",
   "<b>Elite (slot 4)</b> costs 3× with a 4s cooldown, but delivers a splash slam, takes half slow, and resists knockback by chapter — the Ch.7 Archangel cannot be pushed back.": "<b>精英(4号)</b>价格3倍、冷却4秒，但拥有范围重击且减速效果减半。阶段越高击退抗性越强 — 第7阶段星座大天使不会被击退。",
   "<b>Barrier</b> — Sniper (Ch.5) and Laser Cannon Bot (Ch.7) spawn with a barrier that blocks one hit — and <b>one whole ultimate attack</b>.": "<b>护盾</b> — 狙击手(第5阶段)与激光炮机器人(第7阶段)自带1次防御护盾，不仅能挡普通攻击，还能<b>整段挡下1次终极技能。</b>",
   "<b>Longer ranged reach</b> — Bottle, Rock, Pellet, Energy Drink, Missile Bot and Laser Cannon Bot all fire from further back (the Sniper keeps the longest reach).": "<b>远程射程强化</b> — 奶瓶、石头、BB弹、能量饮料、导弹机器人、激光炮机器人都能在更远处射击（狙击手保持最远射程）。",
@@ -3030,10 +3039,10 @@ const T_JA = {
   "<b>Up to 4 floors on your base.</b> [Build] adds an empty floor; [Turret Up] buys and upgrades that floor from Lv.1→8. Every floor fires on its own.": "<b>拠点のタワーは最大4層。</b>[1F建設]で空き地を増やし、[タレット強化]でその層の武器を Lv.1→8 まで購入・強化。層ごとに独立して射撃。",
   "Turret range reaches about half the field at Lv.5 and <b>the enemy base at Lv.8 max.</b> <b>Lv.1 Fire Arrow</b> leaves a <b>2-second burning patch</b> (0.25s ticks; <b>overlap stacks damage</b>; enemy Lv.1 same).": "タレット射程は Lv.5 で戦場の約半分、<b>Lv.8 最大で敵基地に届く。</b> <b>Lv.1火矢</b>は着弾点に<b>2秒間燃える炎</b>を残す（0.25秒ごとに範囲ダメージ・<b>重なるとダメージ重複</b>・敵Lv.1も同じ）。",
   "<b>All 4 floors at Lv.8</b> shells the enemy base every 0.9s — the final goal!": "<b>4層すべて Lv.8</b> で0.9秒ごとに敵基地を直接砲撃 — 最終目標！",
-  "From Chapter 5 enemy turrets and bombardments grow stronger — hold with turret fire and base defense.": "第5章から敵タレット・砲撃が強くなる — タレットの火力と拠点防御で耐えよう。",
+  "From Chapter 5 enemy turrets &amp; bombardments grow stronger, but <b>late turret shots hit softer</b> — cheap units take 3+ hits.": "第5章から敵タレット・砲撃は強くなるが、<b>後半タレットの一発ダメージは抑えた</b> — 安いユニットでも3発以上耐える。",
   "Units & Elite Tips": "ユニット4種 & エリート活用",
-  "<b>Prices rise by slot</b> — 1 Melee (cheapest) &lt; 2 Tank (front line) &lt; 3 Ranged (back row) &lt; 4 Elite. Keys Q/W/E/R follow the same order.": "<b>価格は常に1→4番の順</b> — 1番近接(最安) &lt; 2番タンク(前線) &lt; 3番遠距離(後列) &lt; 4番エリート。キーボード Q/W/E/R も同じ順序。",
-  "<b>Tank knockback immunity</b> — every tank (slot 2, all 7 chapters) ignores knockback from normal hits, elite slams, charges, blasts and pushes, and <b>holds the line with knockback immunity.</b>": "<b>タンクのノックバック無効</b> — 全7世代のタンク(2番)は通常攻撃・エリート強打・突進・爆発・押し出しでも下がらず、<b>ノックバック無効で前線を守る。</b>",
+  "<b>Slot 1 melee</b> is cheapest: its hits <b>slow</b> enemies' move &amp; attack, and its defense takes <b>3+ late turret hits</b> (attack slightly lower). Price order 1 &lt; 2 Tank &lt; 3 Ranged &lt; 4 Elite; Q/W/E/R same.": "<b>1番近接</b>は最安：命中で敵の移動・攻撃を<b>スロー</b>し、防御力が上がり<b>後半タレットも3発以上耐える</b>（攻撃力はやや低下）。価格は1 近接 &lt; 2 タンク &lt; 3 遠距離 &lt; 4 エリート、Q/W/E/R も同じ。",
+  "<b>Tank knockback immunity</b> — every tank (slot 2, all 7 chapters) ignores knockback from any hit: normal attacks, elite slams, charges and blasts.": "<b>タンクのノックバック無効</b> — 全7世代のタンク(2番)は通常攻撃・エリート強打・突進・爆発など、どんな被弾でも下がらない。",
   "<b>Elite (slot 4)</b> costs 3× with a 4s cooldown, but delivers a splash slam, takes half slow, and resists knockback by chapter — the Ch.7 Archangel cannot be pushed back.": "<b>エリート(4番)</b>は価格3倍・クールダウン4秒だが範囲強打でスローも半分。世代が高いほどノックバックに強く、第7章アークエンジェルは押されない。",
   "<b>Barrier</b> — Sniper (Ch.5) and Laser Cannon Bot (Ch.7) spawn with a barrier that blocks one hit — and <b>one whole ultimate attack</b>.": "<b>バリア</b> — スナイパー(第5章)とレーザーキャノンボット(第7章)は1回防御バリアを持ち、通常攻撃はもちろん<b>アルティメット攻撃も丸ごと1回防ぐ。</b>",
   "<b>Longer ranged reach</b> — Bottle, Rock, Pellet, Energy Drink, Missile Bot and Laser Cannon Bot all fire from further back (the Sniper keeps the longest reach).": "<b>遠距離の射程強化</b> — 哺乳瓶・石・BB弾・エナジードリンク・ミサイルボット・レーザーキャノンボットがより遠くから射撃（スナイパーは最長射程を維持）。",
@@ -3203,7 +3212,7 @@ let P_ASSIST_MUL = 0.695;      // v31: 0.72 → 0.695 (아군 자동 수입 소�
    · 가격은 시대마다 약 1.75배만 올라 '같은 돈이면 상위 시대가 압승'
    · 상위 시대 유닛은 하위 시대 유닛을 상대로 추가 피해(eraEdge)를 준다
    ------------------------------------------------------------------ */
-const ERA_SCALE = [1, 2.05, 4.2, 8.6, 17.6, 36, 74];   // 시대별 전투력 배율(터렛 스탯에 적용)
+const ERA_SCALE = [1, 2.05, 4.1, 8.2, 16.0, 31.0, 60.0];   // v45: 후반 터렛 과도 한 방 딜 완화 (17.6/36/74 → 16/31/60 · 5단계 −9% · 6단계 −14% · 7단계 −19%) · 시대별 전투력 배율(터렛 스탯에 적용)
 /* v16: 단계 체류시간을 늘리면서 '처치 XP'도 조금 올려 잡몹 사냥으로도 XP가 차게 맞춘다(×1.35) */
 const KILL_XP   = [ [4,5,4,13], [9,15,11,39], [10,15,12,39], [38,61,49,158], [68,113,90,294], [124,208,166,540], [150,250,200,650] ];   /* v42: 3단계(청소년기) 처치 XP 절반 — 규희님 '3단계가 너무 빨리 지나간다' */ // [근접, 탱커, 원거리, 정예] 처치 XP
 let XP_PASSIVE = 0.010;             // 초당 패시브 XP = 다음 시대 필요 XP × 이 값
@@ -3296,9 +3305,9 @@ const DIFFS = {
   },
   normal: {
     key: 'normal', name: '노말', en: 'NORMAL', color: '#ffe08a',
-    desc: '터렛으로 버티고 도약 · 적 수입 1.30배',
-    incomeMul: 1.30, spawnMul: 1.0, xpMul: 1.25, turretMul: 1.0, wave: 5, waveGap: 30, cap: 28,   // v31: 1.26→1.30 · v27: wave 3→5 · cap 26→28 (v25: 1.18→1.26)
-    rubber: 0.80, catchup: 0.30, uHp: 1.60, uDmg: 1.47, over: 3, needMul: 1.0,                   // v31: uHp 1.46→1.60 · uDmg 1.34→1.47 · v27: over 2→3 · v25: uHp 1.32→1.46 · uDmg 1.24→1.34
+    desc: '터렛으로 버티고 도약 · 적 수입 1.22배',
+    incomeMul: 1.22, spawnMul: 1.0, xpMul: 1.25, turretMul: 1.0, wave: 5, waveGap: 30, cap: 28,   // v45: 1.30→1.22 (노말 초반~중반 일방 압박 완화 — 공방이 오가게) · v31: 1.26→1.30 · v27: wave 3→5 · cap 26→28 (v25: 1.18→1.26)
+    rubber: 0.80, catchup: 0.30, uHp: 1.48, uDmg: 1.36, over: 3, needMul: 1.0,                   // v45: uHp 1.60→1.48 · uDmg 1.47→1.36 · v31: uHp 1.46→1.60 · uDmg 1.34→1.47 · v27: over 2→3 · v25: uHp 1.32→1.46 · uDmg 1.24→1.34                   // v31: uHp 1.46→1.60 · uDmg 1.34→1.47 · v27: over 2→3 · v25: uHp 1.32→1.46 · uDmg 1.24→1.34
     counterCd: 26, counterFree: 2, eliteBurst: 2, lsHp: 0.55, lsXp: 0.45, evoHp: 0.62, evoT: 105,     // v27: 반격·대공세·벼랑끝 도약
     strikeGap: 40, strikeN: 2, strikePct: 0.031, eBaseMul: 2.40,   // v31: 0.034→0.031 · v27: 적 기지 1.80 → 2.40 (최후반 공방이 길어지고 내 기력이 실제로 깎인다)
     /* v15: 5시대(era 4)부터 적이 달라진다 — 터렛 Lv 3/4/4 → 4/5/6 + 후반 배율 */
@@ -3306,9 +3315,9 @@ const DIFFS = {
     turretLvP: [0, 1, 2, 2, 4, 5, 6],     // v15: 플레이어 시대 기준 적 터렛 레벨(적이 시대에서 뒤처져도 저격수 때부터 강화)
     prodMul: 0.85,   /* v43: 유닛 생산 쿨다운 ×0.85 (15% 단축 → [0.72, 1.23, 1.06, 2.38]초) */
     eBase0Mul: 1.30,   /* v44: 1단계 적 기지 체력 ×1.30 (2808 → 3650) — 초반 51초 러시 차단 */
-    late: { from: 4, hp: 1.82, dmg: 1.63, spawn: 0.52, waveAdd: 5, waveGap: 0.59, tempo: 1.40, income: 1.86, capAdd: 4,   // v31: hp 1.76→1.82 · dmg 1.58→1.63 · waveAdd 4→5 · waveGap 0.62→0.59 · income 1.82→1.86 · v27: waveAdd 2→4 · v25: hp 1.62→1.76 · dmg 1.45→1.58 · income 1.70→1.82
+    late: { from: 4, hp: 1.62, dmg: 1.46, spawn: 0.52, waveAdd: 5, waveGap: 0.59, tempo: 1.40, income: 1.86, capAdd: 4,   // v45: hp 1.82→1.62 · dmg 1.63→1.46 (노말 후반 압박 완화) · v31: hp 1.76→1.82 · dmg 1.58→1.63 · waveAdd 4→5 · waveGap 0.62→0.59 · income 1.82→1.86 · v27: waveAdd 2→4 · v25: hp 1.62→1.76 · dmg 1.45→1.58 · income 1.70→1.82
             strikeDmg: 1.60, strikeGap: 0.49, strikePct: 0.85, strikeAdd: 1,   // v31: 0.94→0.85 · v29: 1.10 → 0.94 · v27: 노말 후반 포격 소폭 강화
-            tDmg: 1.30, tCd: 0.85, tRng: 1.16, tSplash: 1.60,
+            tDmg: 1.10, tCd: 0.95, tRng: 1.16, tSplash: 1.60,   /* v45: tDmg 1.30→1.10 · tCd 0.85→0.95 (후반 적 터렛 완화) */
             ultPeriod: 24, ultN: 8, ultDmg: 2.00, ultPct: 0.27, ultRad: 84, ultBasePct: 0.034 },   // v31: 0.039→0.034 · v29: 0.046 → 0.039 · v27: 노말 후반 적 궁극기 소폭 강화
   },
   hard: {
@@ -3332,7 +3341,7 @@ const DIFFS = {
     eBase0Mul: 1.20,   /* v44: 1단계 적 기지 체력 ×1.20 (5265 → 6318) — 초반 51초 러시 차단 */
     late: { from: 4, hp: 1.12, dmg: 1.06, /* v44: 1.29→1.12 · 1.21→1.06 (탱커·원거리 가격 교환으로 약해진 공략 봇 보정 — guide 하드 승률 40%→~57%·아슬아슬 유지, 스팸 하드 0%) */ spawn: 0.70, waveAdd: 5, waveGap: 0.70, tempo: 1.22, income: 1.64, capAdd: 0,   // v37: hp 1.54→1.62 · dmg 1.45→1.52 · spawn 0.72→0.70 · waveAdd 4→5 · waveGap 0.74→0.70 · tempo 1.18→1.22 · income 1.56→1.64
             strikeDmg: 1.42, strikeGap: 0.60, strikePct: 1.28, strikeAdd: 0,   // v37: 1.37→1.42 · 0.62→0.60 · 1.20→1.28
-            tDmg: 1.14, tCd: 0.90, tRng: 1.15, tSplash: 1.58,               // v37: 1.10→1.14 · 0.92→0.90 · 1.14→1.15 · 1.55→1.58
+            tDmg: 1.00, tCd: 0.95, tRng: 1.15, tSplash: 1.58,   /* v45: tDmg 1.14→1.00 · tCd 0.90→0.95 (후반 적 터렛 완화) */               // v37: 1.10→1.14 · 0.92→0.90 · 1.14→1.15 · 1.55→1.58
             ultPeriod: 28, ultN: 8, ultDmg: 1.92, ultPct: 0.252, ultRad: 79, ultBasePct: 0.037 },   // v37: 30→28 · 1.85→1.92 · 0.245→0.252 · 78→79 · 0.035→0.037
   },
 };
@@ -3406,7 +3415,7 @@ const TURRET = {
      · dmg: 기존 Lv.1 31 ~ 기존 Lv.5 142 구간을 8단계로 기하 보간 (×1.243/단계) → Lv.8 = 142
      · cd:  기존 Lv.1 0.62 ~ 기존 Lv.5 0.46 구간을 8단계로 선형 보간 (-0.0229/단계) → Lv.8 = 0.46초
      · DPS: Lv.1 50 · Lv.2 65 · Lv.3 84 · Lv.4 109 · Lv.5 140 · Lv.6 182 · Lv.7 236 · Lv.8 309 (v29 Lv.8 976) */
-  dmg:   [31, 39, 48, 60, 74, 92, 114, 142],       // × ERA_SCALE[현재 시대] — 층별 무기 레벨별 (v30: 기존 Lv.5 상한)
+  dmg:   [31, 39, 48, 58, 66, 78, 90, 104],       // v45: 후반 고레벨 터렛 한 방 딜 하향 (Lv.5 74→66 · Lv.6 92→78 · Lv.7 114→90 · Lv.8 142→104) × ERA_SCALE[현재 시대] — 층별 무기 레벨별 (v30: 기존 Lv.5 상한)
   cd:    [0.62, 0.597, 0.574, 0.551, 0.529, 0.506, 0.483, 0.46],   // v30: 기존 Lv.5(0.46) 상한
   range: [115, 140, 170, 205, 270, 300, 345, 420],  // v37: 단계별 사거리 재설계 (Lv.5=270=전장 50% · Lv.8=420 만렙이 적 기지 401 에 닿음)
   /* v24: 층별 기지 방어(받는 피해 감소) — 무기 1문당 v23의 절반. 2층 Lv4 = v23 2칸 Lv4와 동일(6%), 4층 Lv8 합산 = 상한 36% */
@@ -3491,7 +3500,7 @@ const ERAS = [
     baseHp: 1000, income: 2.55, xpNeed: 200,      // v25: 170 → 200 (×1.18) · v16: 60 → 170 · 수입 ×1.5(골드 경제 보정)
     ult: { name: '유모차 돌진', hint: '유모차가 적진을 질주하며 전체 적에게 큰 피해!' },
     units: [
-      { name: '아기', role: 0, cost: 2, hp: 60, dmg: 8, cd: 0.50, range: 26, speed: 28 },   // v39: cd 0.7→0.50 · speed 19→28
+      { name: '아기', role: 0, cost: 2, hp: 66, dmg: 7, cd: 0.50, range: 26, speed: 28, dr: 0.10 },   // v45: 슬로우 유틸 유지 · 공격 8→7 · 체력 60→66 · 방어 0.10 (후반 터렛 3방 이상 버팀) · v39: cd 0.7→0.50 · speed 19→28
       { name: '기저귀 탱커', role: 1, cost: 4, hp: 200, dmg: 13, cd: 1.0, range: 26, speed: 15, dr: 0.50 },   // v44: 가격 오름차순 — 탱커 $4 < 원거리 $5 (v43 까지 5/4 역순)
       { name: '젖병 던지기', role: 2, cost: 5, hp: 35, dmg: 21, cd: 1.0, range: 205, speed: 10.5 },   // v44: cost 4→5 · v41: range 168→205 (+22.0%) · v39: 140→168
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
@@ -3503,7 +3512,7 @@ const ERAS = [
     baseHp: 2800, income: 5.1, xpNeed: 600,      // v25: 500 → 600 (×1.20) · v16: 200 → 500
     ult: { name: '유니콘 무적 킥보드', hint: '8초간 무적 킥보드로 돌격!' },
     units: [
-      { name: '킥보드 돌격', role: 0, cost: 4, hp: 120, dmg: 16, cd: 0.50, range: 28, speed: 72, rush: 1 },   // v39: cd 0.7→0.50 · speed 61→72
+      { name: '킥보드 돌격', role: 0, cost: 4, hp: 132, dmg: 15, cd: 0.50, range: 28, speed: 72, rush: 1, dr: 0.10 },   // v45: 공격 16→15 · 체력 120→132 · 방어 0.10 · v39: cd 0.7→0.50 · speed 61→72
       { name: '헬멧 방패 탱커', role: 1, cost: 7, hp: 400, dmg: 26, cd: 1.0, range: 28, speed: 16.5, dr: 0.52 },   // v44: cost 9→7 (가격 오름차순)
       { name: '돌 던지기', role: 2, cost: 9, hp: 72, dmg: 43, cd: 1.0, range: 280, speed: 10.5 },   // v44: cost 7→9 · v41: range 230→280 (+21.7%) · v39: 147→190→230
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
@@ -3515,7 +3524,7 @@ const ERAS = [
     baseHp: 7800, income: 10.5, xpNeed: 7800,    // v42: 1300 → 3900 (×3.0 — 규희님: '3단계(청소년기)가 너무 빨리 지나간다' → 3단계 체류를 넉넉히) · v25: 1080 → 1300 (×1.20) · v16: 480 → 1080
     ult: { name: '비비탄 소총 난사', hint: '6초간 전군이 비비탄 소총으로 전장을 폭풍 연사!' },
     units: [
-      { name: '질풍노도', role: 0, cost: 5, hp: 250, dmg: 33, cd: 0.42, range: 30, speed: 38 },   // v34: cd 0.7→0.56 · speed 21→30 · v39: cd 0.56→0.42 · speed 30→38
+      { name: '질풍노도', role: 0, cost: 5, hp: 275, dmg: 30, cd: 0.42, range: 30, speed: 38, dr: 0.10 },   // v45: 공격 33→30 · 체력 250→275 · 방어 0.10 · v34: cd 0.7→0.56 · speed 21→30 · v39: cd 0.56→0.42 · speed 30→38
       { name: '책가방 탱커', role: 1, cost: 13, hp: 820, dmg: 55, cd: 1.0, range: 30, speed: 16.5, dr: 0.54 },   // v44: cost 16→13 (가격 오름차순)
       { name: '비비탄 소총', role: 2, cost: 16, hp: 150, dmg: 87, cd: 1.0, range: 225, speed: 10.5 },   // v44: cost 13→16 · v41: range 182→225 (+23.6%) · v39: 152→182
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
@@ -3527,7 +3536,7 @@ const ERAS = [
     baseHp: 21000, income: 21, xpNeed: 3700,     // v29: 2450 → 3700 (×1.51) · v25: 2050 → 2450 (×1.20) · v16: 950 → 2050
     ult: { name: '오토바이 질주', hint: '오토바이로 적진을 휩쓸며 종단!' },
     units: [
-      { name: '복싱 파이터', role: 0, cost: 9, hp: 520, dmg: 68, cd: 0.50, range: 32, speed: 28 },   // v39: cd 0.7→0.50 · speed 21→28
+      { name: '복싱 파이터', role: 0, cost: 9, hp: 572, dmg: 62, cd: 0.50, range: 32, speed: 28, dr: 0.10 },   // v45: 공격 68→62 · 체력 520→572 · 방어 0.10 · v39: cd 0.7→0.50 · speed 21→28
       { name: '헤비급 복싱 탱커', role: 1, cost: 22, hp: 1700, dmg: 112, cd: 1.0, range: 32, speed: 16.5, dr: 0.56 },   // v44: cost 29→22 (가격 오름차순)
       { name: '에너지 드링크', role: 2, cost: 29, hp: 300, dmg: 145, cd: 1.0, range: 380, speed: 10.5, splash: 42 },   // v44: cost 22→29 · v41: range 312→380 (+21.8%) · v36: 140→225 · splash 42 · v39: 260→312
       /* v22: 4번 슬롯 — 빅맨(Big Man). 묵직한 한 방형: 아주 느리게 걷고 공속도 느리지만(2.5초)
@@ -3540,7 +3549,7 @@ const ERAS = [
     baseHp: 55000, income: 45, xpNeed: 7800,     // v29: 4300 → 7800 (×1.81) · v25: 3600 → 4300 (×1.19) · v16: 1700 → 3600
     ult: { name: '수류탄 폭격', hint: '적진 전방에 수류탄을 퍼붓는다!' },
     units: [
-      { name: '돌격소총병', role: 0, cost: 16, hp: 1100, dmg: 143, cd: 0.50, range: 34, speed: 28 },   // v39: cd 0.7→0.50 · speed 21→28
+      { name: '돌격소총병', role: 0, cost: 16, hp: 1210, dmg: 130, cd: 0.50, range: 34, speed: 28, dr: 0.10 },   // v45: 공격 143→130 · 체력 1100→1210 · 방어 0.10 · v39: cd 0.7→0.50 · speed 21→28
       { name: '방탄방패 탱커', role: 1, cost: 50, hp: 3400, dmg: 234, cd: 1.0, range: 34, speed: 16.5, dr: 0.58 },
       { name: '저격수', role: 2, cost: 68, hp: 620, dmg: 650, cd: 1.50, range: 420, speed: 11.5, shield: 1 },   // v34: cost 68 · shield 1회 · v39: cd 0.9→1.50 (묵직) · dmg 368→650 (+76.6%) · range 357→420
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
@@ -3552,7 +3561,7 @@ const ERAS = [
     baseHp: 150000, income: 92, xpNeed: 30000,   // v29: 11000 → 30000 (×2.73) · v25: 9200 → 11000 (×1.20) · v23: 117 → 92 · v16: 5200 → 9200
     ult: { name: '드론 공습', hint: '드론 편대가 상공에서 적진을 폭격!' },
     units: [
-      { name: '경량 배틀봇', role: 0, cost: 29, hp: 2200, dmg: 286, cd: 0.50, range: 36, speed: 29 },   // v39: cd 0.7→0.50 · speed 22→29
+      { name: '경량 배틀봇', role: 0, cost: 29, hp: 2420, dmg: 260, cd: 0.50, range: 36, speed: 29, dr: 0.10 },   // v45: 공격 286→260 · 체력 2200→2420 · 방어 0.10 · v39: cd 0.7→0.50 · speed 22→29
       { name: '타이탄봇', role: 1, cost: 64, hp: 7100, dmg: 468, cd: 1.0, range: 36, speed: 16.5, dr: 0.60 },   // v44: cost 88→64 (가격 오름차순 — 탱커 $64 < 원거리 $65)
       { name: '미사일봇', role: 2, cost: 65, hp: 1300, dmg: 1020, cd: 1.0, range: 430, speed: 10.5 },   // v44: 원거리 가격은 v43 65 유지 · v41: range 354→430 (+21.5%) · v36: 158→255 · dmg 754→1020 · v39: 295→354
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
@@ -3561,10 +3570,10 @@ const ERAS = [
   },
   {
     tag: '7단계', name: '초월기', alias: '레이저 로봇',
-    baseHp: 400000, income: 135, xpNeed: 0,      // v23: 195 → 135
+    baseHp: 540000, income: 135, xpNeed: 0,      // v45: 400000 → 540000 (×1.35 — 7단계 최종 총력전이 순식간에 끝나지 않고 아슬아슬하게 오가도록 아군·적군 기지 체력 상향) · v23: 195 → 135
     ult: { name: '핵 출격', hint: '경고 후 적 기지에 핵미사일 낙하!' },
     units: [
-      { name: '플라즈마 블레이드봇', role: 0, cost: 52, hp: 4500, dmg: 585, cd: 0.50, range: 38, speed: 29 },   // v39: cd 0.7→0.50 · speed 22→29
+      { name: '플라즈마 블레이드봇', role: 0, cost: 52, hp: 4950, dmg: 535, cd: 0.50, range: 38, speed: 29, dr: 0.10 },   // v45: 공격 585→535 · 체력 4500→4950 · 방어 0.10 · v39: cd 0.7→0.50 · speed 22→29
       { name: '이지스 쉴드 메카', role: 1, cost: 140, hp: 14000, dmg: 962, cd: 1.0, range: 38, speed: 16.5, dr: 0.62 },   // v44: cost 155→140 (가격 오름차순 — 탱커 $140 < 원거리 $145)
       { name: '레이저 캐논봇', role: 2, cost: 145, hp: 2600, dmg: 2100, cd: 1.0, range: 300, speed: 10.5, shield: 1 },   // v44: 원거리 가격은 v43 145 유지 · v41: range 245→300 (+22.4%) · v34: cost 113→145 · dmg 1508→2100 · shield 1회 · v39: 204→245
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
@@ -3616,12 +3625,12 @@ const ERA_EN = [
 ];
 const DIFF_EN = {
   easy:   { name: 'Easy',   en: 'EASY',   tag: 'EASY · Beginner friendly', desc: 'Relaxed start<br>Enemy income ×0.70 · build turret and hold' },
-  normal: { name: 'Normal', en: 'NORMAL', tag: 'NORMAL · Standard balance', desc: 'Turret first, then chapter up<br>Enemy income ×1.30 · late-game escalation' },
+  normal: { name: 'Normal', en: 'NORMAL', tag: 'NORMAL · Standard balance', desc: 'Turret first, then chapter up<br>Enemy income ×1.22 · late-game escalation' },
   hard:   { name: 'Hard',   en: 'HARD',   tag: 'HARD · Brutal hardcore', desc: 'Hardcore — one slip and it is over<br>Enemy income ×2.05 · elite waves from Chapter 5' },
 };
 const DIFF_KO = {
   easy:   { name: '이지', en: 'EASY',   tag: 'EASY · 입문 추천', desc: '여유롭게 입문<br>적 수입 0.70배 · 터렛부터 짓고 버티기' },
-  normal: { name: '노말', en: 'NORMAL', tag: 'NORMAL · 표준 밸런스', desc: '터렛으로 버티고 도약<br>적 수입 1.30배 · 5단계부터 적 강화' },
+  normal: { name: '노말', en: 'NORMAL', tag: 'NORMAL · 표준 밸런스', desc: '터렛으로 버티고 도약<br>적 수입 1.22배 · 5단계부터 적 강화' },
   hard:   { name: '하드', en: 'HARD',   tag: 'HARD · 극악 하드코어', desc: '하드코어 — 방심하면 바로 패배<br>적 수입 2.05배 · 5세대부터 정예 총공세' },
 };
 /* v41: 中文 · 日本語 데이터 표 (한국어는 ERAS · English 는 ERA_EN) */
@@ -3659,12 +3668,12 @@ const ERA_JA = [
 ];
 const DIFF_ZH = {
   easy:   { name: '简单', en: 'EASY',   tag: 'EASY · 新手推荐', desc: '轻松入门<br>敌方收入 ×0.70 · 先建炮塔再守住' },
-  normal: { name: '普通', en: 'NORMAL', tag: 'NORMAL · 标准平衡', desc: '靠炮塔守住再晋级<br>敌方收入 ×1.30 · 第5章起敌方加强' },
+  normal: { name: '普通', en: 'NORMAL', tag: 'NORMAL · 标准平衡', desc: '靠炮塔守住再晋级<br>敌方收入 ×1.22 · 第5章起敌方加强' },
   hard:   { name: '困难', en: 'HARD',   tag: 'HARD · 极限硬核', desc: '硬核 — 一松懈就败北<br>敌方收入 ×2.05 · 第5阶段起精英总攻' },
 };
 const DIFF_JA = {
   easy:   { name: 'イージー', en: 'EASY',   tag: 'EASY · 初心者おすすめ', desc: 'のんびり入門<br>敵の収入 ×0.70 · タレットを建てて守る' },
-  normal: { name: 'ノーマル', en: 'NORMAL', tag: 'NORMAL · 標準バランス', desc: 'タレットで守って進化<br>敵の収入 ×1.30 · 第5章から敵が強化' },
+  normal: { name: 'ノーマル', en: 'NORMAL', tag: 'NORMAL · 標準バランス', desc: 'タレットで守って進化<br>敵の収入 ×1.22 · 第5章から敵が強化' },
   hard:   { name: 'ハード', en: 'HARD',   tag: 'HARD · 極限ハードコア', desc: 'ハードコア — 油断すれば即敗北<br>敵の収入 ×2.05 · 第5章からエリート総攻撃' },
 };
 function diffInfo(k){ k = (k && DIFF_KO[k]) ? k : 'normal'; return LANG === 'ko' ? DIFF_KO[k] : (LANG === 'zh' ? DIFF_ZH[k] : (LANG === 'ja' ? DIFF_JA[k] : DIFF_EN[k])); }
@@ -3968,7 +3977,7 @@ function auFail(key) {
 /* v41: zh/ja 보이스는 파일 대신 페이지에 심은 data URI(VO_INLINE)에서 읽는다 — 없으면 기존 audio/ 파일 */
 function auSoundSrc(key) {
   try { if (typeof VO_INLINE !== 'undefined' && VO_INLINE[key]) return VO_INLINE[key]; } catch (e) {}
-  return AU.dir + key + '.mp3?v=44';   /* v44: 캐시 버스터 */
+  return AU.dir + key + '.mp3?v=45';   /* v45: 캐시 버스터 */
 }
 function auFetchBuf(url, cb) {
   try {
@@ -4139,7 +4148,7 @@ function ensureBgmEl(name) {
   a.loop = true;
   a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', '');
   a.setAttribute('data-aud', name);
-  a.src = AU.dir + name + '.mp3?v=44';   // v44: 캐시 버스터
+  a.src = AU.dir + name + '.mp3?v=45';   // v45: 캐시 버스터
   a.addEventListener('error', function () {
     AU.dead[name] = 1;
     if (AU.errors.indexOf(name) < 0) AU.errors.push(name);
@@ -5679,7 +5688,7 @@ function stepOneTurret(isFoe, slot, lv, dt) {
     return;
   }
   s.tCd[slot] = TURRET.cd[lv - 1] * (isFoe ? FOE_TURRET_CD * (LB ? (LB.tCd || 1) : 1) : atkCdMul());
-  const eraDmg = isFoe ? Math.pow(ERA_SCALE[era], 0.72) : ERA_SCALE[era];
+  const eraDmg = isFoe ? Math.pow(ERA_SCALE[era], 0.70) : ERA_SCALE[era];   // v45: 적 터렛 시대 배율 지수 0.72→0.70 (후반 적 터렛 한 방 딜 완화)
   const dmg = TURRET.dmg[lv - 1] * eraDmg * (isFoe ? FOE_TURRET_DMG * diff().turretMul * (LB ? (LB.tDmg || 1) : 1) : atkMul(0));
   /* v44: Lv.1 터렛은 양 진영 모두 '불화살 장판' — 착탄 지점에 2초 불길(중첩 딜)을 남긴다 */
   const fireArrow = (lv === 1);
@@ -10201,6 +10210,8 @@ function textSprite(str, size, weight, color) {
   } catch (e) { return null; }
 }
 let _hudKey = '', _hudL = '', _hudR = '', _hudC = '';
+/* v45: QA 실측용 — drawHUD 가 마지막으로 그린 체력바·라벨 좌표(화면 픽셀). 매 프레임 객체를 새로 만들지 않는다. */
+const HUD_LAST = { land: false, hudTop: 0, w: 0, h: 0, pad: 0, bw: 0, bh: 0, y: 0, bandTop: 0, bandBot: 0, ty: 0, eraX0: 0, eraX1: 0, eraTop: 0, eraBot: 0, wy: 0, wvX0: 0, wvX1: 0, wvTop: 0, wvBot: 0 };
 function drawHUD(c) {
   /* v35: 기지 체력 바·숫자를 더 큼지막하고 선명하게 (Barlow Condensed 숫자 + Pretendard 한글) */
   const pad = IS_LAND ? 20 : 10;
@@ -10245,8 +10256,17 @@ function drawHUD(c) {
   c.textAlign = 'center';
   c.fillStyle = 'rgba(255,236,214,0.96)';
   const eraSpr = mob ? textSprite(ctxt, 13, '700', 'rgba(255,236,214,0.96)') : null;
-  if (eraSpr) c.drawImage(eraSpr.c, Math.round((cssW - eraSpr.w) / 2), Math.round(ty - eraSpr.h / 2 + 0.5), eraSpr.w, eraSpr.h);
-  else c.fillText(ctxt, cssW / 2, ty);
+  HUD_LAST.land = IS_LAND; HUD_LAST.hudTop = HUD_TOP; HUD_LAST.w = cssW; HUD_LAST.h = cssH;
+  HUD_LAST.pad = pad; HUD_LAST.bw = bw; HUD_LAST.bh = bh; HUD_LAST.y = y;
+  HUD_LAST.bandTop = y - 7; HUD_LAST.bandBot = y - 7 + bh + 46; HUD_LAST.ty = ty;
+  if (eraSpr) {
+    /* v45: 모바일 시대 라벨(높이 20px 스프라이트)을 체력 숫자 줄과 같은 높이(중심 ty+7)에 그려 바(bar) 아래로 3px 이상 띄운다.
+       (예전엔 중심이 ty 라서 스프라이트 윗부분이 바 하단 테두리에 걸렸다) */
+    const ex = Math.round((cssW - eraSpr.w) / 2), ey = Math.round(ty + 7 - eraSpr.h / 2 + 0.5);
+    c.drawImage(eraSpr.c, ex, ey, eraSpr.w, eraSpr.h);
+    HUD_LAST.eraX0 = ex; HUD_LAST.eraX1 = ex + eraSpr.w; HUD_LAST.eraTop = ey; HUD_LAST.eraBot = ey + eraSpr.h;
+  }
+  else { c.fillText(ctxt, cssW / 2, ty); HUD_LAST.eraX0 = 0; HUD_LAST.eraX1 = 0; HUD_LAST.eraTop = 0; HUD_LAST.eraBot = 0; }
   if (mob) { c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0; }
   /* v22: 적 웨이브 상태 — 출격 중이면 '적 웨이브 N기', 휴지기면 '다음 웨이브 X.X초' (오른쪽 기지 바 아래) */
   if (G.e && G.e.wvPhase) {
@@ -10255,9 +10275,14 @@ function drawHUD(c) {
     else wvTxt = L('Next wave  ', '다음 웨이브  ') + Math.max(0, G.e.wvT).toFixed(1) + L('s', '초');
     const wy = y + bh + (mob ? 21 : 26);
     const wcol = G.e.wvPhase === 'march' ? 'rgba(255,178,160,0.98)' : 'rgba(255,224,150,0.95)';
+    HUD_LAST.wy = wy; HUD_LAST.wvX0 = 0; HUD_LAST.wvX1 = 0; HUD_LAST.wvTop = 0; HUD_LAST.wvBot = 0;
     if (mob) {
       const ws = textSprite(wvTxt, 12.5, '700', wcol);
-      if (ws) c.drawImage(ws.c, Math.round(cssW - pad - ws.w + 3), Math.round(wy - 4), ws.w, ws.h);
+      if (ws) {
+        const wx = Math.round(cssW - pad - ws.w + 3);
+        c.drawImage(ws.c, wx, Math.round(wy - 4), ws.w, ws.h);
+        HUD_LAST.wvX0 = wx; HUD_LAST.wvX1 = wx + ws.w; HUD_LAST.wvTop = Math.round(wy - 4); HUD_LAST.wvBot = Math.round(wy - 4) + ws.h;
+      }
     } else {
       c.textAlign = 'right'; c.textBaseline = 'top';
       c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = 'rgba(8,10,16,0.86)';
@@ -10478,7 +10503,13 @@ function resize() {
   invalidateScene();
   worldH = cssH / scale;
   GY = Math.min(Math.round(worldH * GROUND_FRAC), Math.round(worldH - 54));
-  IS_LAND = cssW >= cssH * 1.25;
+  /* v45: 가로 배치 판정은 CSS 레이아웃(#cg-css 의 @media (min-aspect-ratio: 5/4))과 '같은 기준(viewport)'으로 한다.
+     예전에는 캔버스(#stage) 크기(cssW >= cssH*1.25)로 판정해서, 아이폰 인앱 브라우저처럼 상·하단 툴바로
+     화면이 짧아진 세로 화면(390×618 등 → stage 390×243)에서 CSS 는 세로 배치(상단바가 무대 '위' flex 형제)인데
+     JS 만 가로로 판정 → 상단바 높이(HUD_TOP, 최대 110px)만큼 체력바를 아래로 밀어 무대 한가운데에 띄웠다. */
+  IS_LAND = (typeof window.matchMedia === 'function')
+    ? window.matchMedia('(min-aspect-ratio: 5/4)').matches
+    : (window.innerWidth >= window.innerHeight * 1.25);
   HUD_TOP = 0;
   if (IS_LAND) {
     const tb = $id('topbar');
@@ -10867,7 +10898,7 @@ function loadPngSprites() {
   for (let i = 0; i < PNG_N; i++) {
     (function (idx) {
       const inl = PNG_INLINE[PNG_SPR.files[idx]];
-      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=44');   // v44: 캐시 버스터 (v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단)
+      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=45');   // v45: 캐시 버스터 (v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단)
       let tries = 0;
       const grab = function () {
         try {
@@ -10905,7 +10936,7 @@ const RUSH_SPR = { stroller: null, moto: null };
         const im = new Image();
         im.onload = function () { RUSH_SPR[kind] = im; };
         im.onerror = function () { RUSH_SPR[kind] = null; };
-        im.src = 'sprites/v23/' + file + '.png?v=44';
+        im.src = 'sprites/v23/' + file + '.png?v=45';
       } catch (e) { RUSH_SPR[kind] = null; }
     })(list[i][0], list[i][1]);
   }
@@ -11608,13 +11639,13 @@ function guideBuildBody() {
     + '<li>' + (L('<b>Up to 4 floors on your base.</b> [Build] adds an empty floor; [Turret Up] buys and upgrades that floor from Lv.1→8. Every floor fires on its own.', '<b>기지 위 타워는 최대 4층.</b> [1층 건설]로 빈 부지를 올리고, [터렛 강화]로 그 층 무기를 Lv.1→8까지 구입·강화합니다. 층마다 따로 발사합니다.')) + '</li>'
     + '<li>' + (L('Turret range reaches about half the field at Lv.5 and <b>the enemy base at Lv.8 max.</b> <b>Lv.1 Fire Arrow</b> leaves a <b>2-second burning patch</b> (0.25s ticks; <b>overlap stacks damage</b>; enemy Lv.1 same).', '터렛 사거리는 Lv.5쯤 전장 절반, <b>Lv.8 만렙에서 적 기지까지 닿습니다.</b> <b>Lv.1 불화살</b>은 착탄 지점에 <b>2초간 타오르는 불길</b>을 남깁니다(0.25초마다 범위 피해 · <b>겹치면 중첩 피해</b> · 적 Lv.1도 동일).')) + '</li>'
     + '<li>' + (L('<b>All 4 floors at Lv.8</b> shells the enemy base every 0.9s — the final goal!', '<b>4층 모두 Lv.8</b>이 되면 0.9초마다 적 기지를 직접 포격합니다 — 최종 목표!')) + '</li>'
-    + '<li>' + (L('From Chapter 5 enemy turrets and bombardments grow stronger — hold with turret fire and base defense.', '5단계부터 적 터렛·궁극기 포격이 강해집니다. 터렛 화력과 기지 방어로 버티세요.')) + '</li>'
+    + '<li>' + (L('From Chapter 5 enemy turrets &amp; bombardments grow stronger, but <b>late turret shots hit softer</b> — cheap units take 3+ hits.', '5단계부터 적 터렛·궁극기 포격이 강해지지만 <b>후반 터렛 딜은 낮췄습니다</b> — 저가 유닛도 3방은 버팁니다.')) + '</li>'
     + '</ul></div></section>'
     + '<section class="gsec"><div class="gsec-h"><span class="gico">⚔️</span><h3>' + lbEsc(L('Units & Elite Tips', '유닛 4종 & 정예 활용')) + '</h3><span class="gen">UNITS</span></div>'
     + '<div class="gsec-b"><div class="gunits">' + h4 + '</div>'
     + '<ul class="glist">'
-    + '<li>' + (L('<b>Prices rise by slot</b> — 1 Melee (cheapest) &lt; 2 Tank (front line) &lt; 3 Ranged (back row) &lt; 4 Elite. Keys Q/W/E/R follow the same order.', '<b>가격은 항상 1→4번 순서</b> — 1번 근접(최저가) &lt; 2번 탱커(앞줄) &lt; 3번 원거리(뒷줄) &lt; 4번 정예. 키보드 Q/W/E/R 도 같은 순서입니다.')) + '</li>'
-    + '<li>' + (L('<b>Tank knockback immunity</b> — every tank (slot 2, all 7 chapters) ignores knockback from normal hits, elite slams, charges, blasts and pushes, and <b>holds the line with knockback immunity.</b>', '<b>탱커 넉백 면역</b> — 1~7단계 모든 탱커(2번 슬롯)는 일반 공격·정예 강타·돌진·폭발·밀어내기에도 뒤로 밀리지 않고 <b>넉백 면역으로 전선을 버팁니다.</b>')) + '</li>'
+    + '<li>' + (L('<b>Slot 1 melee</b> is cheapest: its hits <b>slow</b> enemies\' move &amp; attack, and its defense takes <b>3+ late turret hits</b> (attack slightly lower). Price order 1 &lt; 2 Tank &lt; 3 Ranged &lt; 4 Elite; Q/W/E/R same.', '<b>1번 근접</b>이 최저가 — 명중하면 적을 <b>슬로우</b>하고 방어력이 올라 <b>후반 터렛도 3방 이상 버팁니다</b>(공격력은 소폭 ↓). 가격은 1 근접 &lt; 2 탱커 &lt; 3 원거리 &lt; 4 정예, 키보드 Q/W/E/R 도 같은 순서.')) + '</li>'
+    + '<li>' + (L('<b>Tank knockback immunity</b> — every tank (slot 2, all 7 chapters) ignores knockback from any hit: normal attacks, elite slams, charges and blasts.', '<b>탱커 넉백 면역</b> — 1~7단계 모든 탱커(2번 슬롯)는 일반 공격·정예 강타·돌진·폭발 등 어떤 피격에도 밀리지 않습니다.')) + '</li>'
     + '<li>' + (L('<b>Elite (slot 4)</b> costs 3× with a 4s cooldown, but delivers a splash slam, takes half slow, and resists knockback by chapter — the Ch.7 Archangel cannot be pushed back.', '<b>정예(4번)</b>는 가격이 3배·쿨다운 4초지만 광역 강타에 슬로우도 절반만 받습니다. 단계가 높을수록 넉백에 덜 밀려 7단계 아크엔젤은 밀리지 않습니다.')) + '</li>'
     + '<li>' + (L('<b>Barrier</b> — Sniper (Ch.5) and Laser Cannon Bot (Ch.7) spawn with a barrier that blocks one hit — and <b>one whole ultimate attack</b>.', '<b>배리어</b> — 저격수(5단계)·레이저 캐논봇(7단계)은 1회 방어 배리어를 달고 나옵니다. 일반 공격은 물론 <b>궁극기 공격도 통째로 1회 막아냅니다.</b>')) + '</li>'
     + '<li>' + (L('<b>Longer ranged reach</b> — Bottle, Rock, Pellet, Energy Drink, Missile Bot and Laser Cannon Bot all fire from further back (the Sniper keeps the longest reach).', '<b>원거리 사거리 강화</b> — 젖병·돌·비비탄·에너지 드링크·미사일봇·레이저 캐논봇 모두 한 단계 더 멀리서 사격합니다 (저격수는 최장거리 유지).')) + '</li>'
@@ -13049,7 +13080,7 @@ window.__lwSiegeTest = function (cfg) {
   for (let i = 0; i < tanks.length; i++) if (!tanks[i].dead) tankAlive++;
   for (let i = 0; i < mel.length; i++) if (!mel[i].dead) meleeAlive++;
   const LB = lateForEnemy(diff());
-  const shot = TURRET.dmg[Math.max(0, G.e.turret - 1)] * Math.pow(ERA_SCALE[G.e.era], 0.72) * FOE_TURRET_DMG * diff().turretMul * (LB ? (LB.tDmg || 1) : 1);
+  const shot = TURRET.dmg[Math.max(0, G.e.turret - 1)] * Math.pow(ERA_SCALE[G.e.era], 0.70) * FOE_TURRET_DMG * diff().turretMul * (LB ? (LB.tDmg || 1) : 1);
   const cd = TURRET.cd[Math.max(0, G.e.turret - 1)] * FOE_TURRET_CD * (LB ? (LB.tCd || 1) : 1);
   window.__lwSimHold = false;
   return { pEra: G.p.era + 1, eEra: G.e.era + 1, turretLv: G.e.turret, shot: Math.round(shot), cd: Math.round(cd * 100) / 100,
@@ -13356,6 +13387,56 @@ window.__lwTurretTable = function () {
     rangeK: TURRET.range.map(function (v) { return Math.round(v * FIELD_K * 10) / 10; }), fieldK: FIELD_K, cap: TURRET_RANGE_CAP * FIELD_K,
     max: TURRET_MAX, floors: TURRET_FLOORS, eraScale: ERA_SCALE.slice(), tx: BASE_PLAYER_X - TURRET_DX, baseX: BASE_PLAYER_X,
     baseEnemyX: BASE_ENEMY_X, distBase: Math.round(BASE_ENEMY_X - (BASE_PLAYER_X - TURRET_DX)) };
+};
+/* v45 QA: 후반 터렛 '몇 방 버티는지' 실측 — 난이도 × 단계 × 역할별 적 터렛 → 아군 유닛 / 아군 터렛 → 적 유닛 피격 횟수
+   (atkLv 0 · 같은 단계 · 그 단계 터렛 레벨 기준. 실제 피해식과 같은 상수를 그대로 쓴다) */
+window.__lwTurretHits = function () {
+  const out = {};
+  const prev = diffKey;
+  const cdv = function (a, b) { return b > 0 ? Math.ceil(a / b - 1e-9) : 9999; };
+  ['easy', 'normal', 'hard'].forEach(function (k) {
+    diffKey = k; const D = DIFFS[k];
+    out[k] = [];
+    for (let e = 0; e < 7; e++) {
+      const lv = Math.min(TURRET_MAX, Math.max(D.turretLv[e] || 0, (D.turretLvP && D.turretLvP[e]) || 0));
+      const LB = lateCfg(D, e);
+      const row = { era: e, lv: lv, foeTurretDmg: 0, myTurretDmg: 0, foeHits: [0, 0, 0, 0], myHits: [0, 0, 0, 0] };
+      if (lv > 0) {
+        const fdmg = TURRET.dmg[lv - 1] * Math.pow(ERA_SCALE[e], 0.70) * FOE_TURRET_DMG * D.turretMul * (LB ? (LB.tDmg || 1) : 1);
+        const mdmg = TURRET.dmg[lv - 1] * ERA_SCALE[e];
+        row.foeTurretDmg = Math.round(fdmg * 10) / 10; row.myTurretDmg = Math.round(mdmg * 10) / 10;
+        for (let r = 0; r < 4; r++) {
+          const cfg = ERAS[e].units[r];
+          const php = cfg.hp * allyHpMul(r);
+          const pdr = Math.min(0.82, (cfg.dr || 0) + (r === 1 ? ALLY_TANK_DR : 0));
+          row.foeHits[r] = cdv(php, fdmg * (1 - pdr));
+          const ehp = cfg.hp * (D.uHp || 1) * (LB ? (LB.hp || 1) : 1);
+          row.myHits[r] = cdv(ehp, mdmg * (1 - (cfg.dr || 0)));
+        }
+      }
+      out[k].push(row);
+    }
+  });
+  diffKey = prev;
+  return out;
+};
+/* v45 QA: 기지 체력 표 (7단계 상향 확인용) */
+window.__lwBaseHp = function () {
+  const prev = diffKey, o = {};
+  ['easy', 'normal', 'hard'].forEach(function (k) { diffKey = k; o[k] = [0, 1, 2, 3, 4, 5, 6].map(function (e) { return { p: baseHpOf(false, e), e: baseHpOf(true, e) }; }); });
+  diffKey = prev; return o;
+};
+/* v45 QA: drawHUD 가 마지막으로 그린 진영 체력바·시대 라벨·웨이브 문구 좌표(화면 픽셀) + 레이아웃 판정 */
+window.__lwHudLayout = function () {
+  const r = {};
+  for (const k in HUD_LAST) r[k] = HUD_LAST[k];
+  r.innerW = window.innerWidth; r.innerH = window.innerHeight;
+  r.mqLand = (typeof window.matchMedia === 'function') ? window.matchMedia('(min-aspect-ratio: 5/4)').matches : null;
+  r.isMobile = IS_MOBILE; r.stageW = cssW; r.stageH = cssH;
+  const st = $id('stage'), tb = $id('topbar');
+  if (st) { const b = st.getBoundingClientRect(); r.stageTop = Math.round(b.top); r.stageBottom = Math.round(b.bottom); }
+  if (tb) { const b2 = tb.getBoundingClientRect(); r.topbarTop = Math.round(b2.top); r.topbarBottom = Math.round(b2.bottom); r.topbarH = Math.round(b2.height); }
+  return r;
 };
 /* v38 QA: 동적 월드 — 월드 폭·기지 좌표·전장 배율·화면 배율 */
 window.__lwWorld = function () {
@@ -13876,7 +13957,7 @@ window.__lwDiffInfo = function () {
     const D = DIFFS[k];
     out[k] = { desc: D.desc, en: DIFF_EN[k].desc, ko: DIFF_KO[k].desc, incomeMul: D.incomeMul, uHp: D.uHp, uDmg: D.uDmg, eBaseMul: D.eBaseMul,
       prodMul: D.prodMul, eBase0Mul: D.eBase0Mul, turretLv: (D.turretLv || []).slice(0), turretLvP: (D.turretLvP || []).slice(0),
-      late: D.late ? { hp: D.late.hp, dmg: D.late.dmg, income: D.late.income } : null };
+      late: D.late ? { hp: D.late.hp, dmg: D.late.dmg, income: D.late.income, tDmg: D.late.tDmg, tCd: D.late.tCd, waveAdd: D.late.waveAdd, waveGap: D.late.waveGap, capAdd: D.late.capAdd } : null };   // v45: late 터렛·웨이브 필드 추가
   });
   return out;
 };
