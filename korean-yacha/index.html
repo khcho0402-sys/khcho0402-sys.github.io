@@ -3885,7 +3885,7 @@ function auFail(key) {
 /* v41: zh/ja 보이스는 파일 대신 페이지에 심은 data URI(VO_INLINE)에서 읽는다 — 없으면 기존 audio/ 파일 */
 function auSoundSrc(key) {
   try { if (typeof VO_INLINE !== 'undefined' && VO_INLINE[key]) return VO_INLINE[key]; } catch (e) {}
-  return AU.dir + key + '.mp3';
+  return AU.dir + key + '.mp3?v=41';   /* v41 캐시 버스터 */
 }
 function auFetchBuf(url, cb) {
   try {
