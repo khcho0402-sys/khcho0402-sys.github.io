@@ -1,5 +1,15 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v42 (2026-12-19)
+<!-- Korean YACHA: Life War · v43 (2026-12-19)
+     · v43 (규희님 요청: 유닛 생산 대기열 쿨다운 난이도별 차등 단축 + 하드 1단계 상대 터렛 사거리 불합리 제거):
+       ① 생산 대기열 쿨다운 난이도별 단축 — 기본 PROD_TIME [0.85, 1.45, 1.25, 2.8]초에 난이도 배율 prodMul 을 곱하는 prodTime(role) 헬퍼로 통일
+          · 이지 ×0.80 (20% 단축) → [0.68, 1.16, 1.00, 2.24]초 · 노말 ×0.85 (15% 단축) → [0.72, 1.23, 1.06, 2.38]초 · 하드 ×0.95 (5% 단축) → [0.81, 1.38, 1.19, 2.66]초
+          · stepQueue · 버튼 진행 바(--coolw) · 대기열 슬롯 qfill · __lwEliteCd · __lwQueueTest 모두 prodTime(role) 사용 · 실측(__lwQueueTest) 출격 시각 = 표 값 ±1프레임
+       ② 하드 1단계 적 터렛 제거 — DIFFS.hard.turretLv / turretLvP [1, 2, 2, 3, 5, 6, 6] → [0, 2, 2, 3, 5, 6, 6] (1단계 index 0 = 0 · 2단계부터 기존 v42 값 유지)
+          · 후보 [0,1,2,3,5,6,6] vs [0,2,2,3,5,6,6] 시뮬 비교 → guide 하드 38/50(76%) vs 33/60(55%) · 스팸(cheap) 하드 5/36(14%) vs 2/48(4%) → [0,2,2,3,5,6,6] 확정
+          · 생산 5% 단축으로 쉬워진 하드 보정 — uHp 2.1→2.15 · uDmg 1.85→1.9 (+2.4%/+2.7%)
+          · 최종 실측(__lwBalance 1500초): guide 하드 31/60 승 (51.7% · 최소 기력 0~21% · 승리 762~816초) · 스팸(cheap) 하드 0/48 · smart 하드 26/36 (72.2%)
+            · guide 노말 8/8 (780~831초 · 최소 기력 23~40%) · guide 이지 8/8 (50~310초 · 99~100%) · cheap 노말 7/18 (생산 단축으로 대기열이 빨리 비어 진화 골드를 못 모으는 스팸 봇 특성 — v42 18/18)
+       ③ 버전: data-ver="v43" · 스프라이트/BGM/보이스 ?v=43 · QA 훅 __lwProdInfo · __lwFoeTurretByEra 추가 · __lwDiffInfo 에 prodMul·turretLv·turretLvP 추가
      · v42 (규희님 요청: 음성·번역·퀄리티 폴리싱 + "아슬아슬한 밸런스가 가장 중요해! 공략법을 쓸만한 것도 중요하고 게임은 분명 공략 공식이 있을 거야!"
             + "3단계(청소년기)가 너무 빨리 지나간다 / 3차 세대 경험치 좀 늘려줘" + "아크엔젤은 안 밀리게 · 단계가 높을수록 덜 밀리게"):
        ① 4개국어 아나운서 보이스 16개 전면 재제작 — speech CLI(Charon: en·zh·ja / ko-kr-podcaster-9: ko) · 트림 → EQ(로우컷 75Hz·200Hz 웜스·3.5kHz 프레즌스) → 컴프레서 → 리미터
@@ -376,7 +386,7 @@
      · 시뮬: 1-D x정렬 전투 판정, 제로-GC 객체 풀, 제자리 압축
      · 물량: 진영당 30기 (양 진영 60기 교전)
      · 밸런스: 초반은 '터렛(건물) 먼저' — 터렛 광역 화력으로 버티고 진화 -->
-<html lang="en" data-wide data-ver="v42">
+<html lang="en" data-wide data-ver="v43">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -3265,6 +3275,7 @@ const DIFFS = {
     strikeGap: 80, strikeN: 1, strikePct: 0.015, eBaseMul: 1.15,   // v34: 1.35 → 1.15
     turretLv: [0, 0, 0, 1, 1, 1, 2], comp: [0.50, 0.30, 0.20], tempo: 0.55,
     turretLvP: [0, 0, 0, 1, 1, 1, 2],
+    prodMul: 0.80,   /* v43: 유닛 생산 쿨다운 ×0.80 (20% 단축 → [0.68, 1.16, 1.00, 2.24]초) */
   },
   normal: {
     key: 'normal', name: '노말', en: 'NORMAL', color: '#ffe08a',
@@ -3276,6 +3287,7 @@ const DIFFS = {
     /* v15: 5시대(era 4)부터 적이 달라진다 — 터렛 Lv 3/4/4 → 4/5/6 + 후반 배율 */
     turretLv: [0, 1, 2, 2, 4, 5, 6], comp: [0.34, 0.30, 0.36], tempo: 1.0,
     turretLvP: [0, 1, 2, 2, 4, 5, 6],     // v15: 플레이어 시대 기준 적 터렛 레벨(적이 시대에서 뒤처져도 저격수 때부터 강화)
+    prodMul: 0.85,   /* v43: 유닛 생산 쿨다운 ×0.85 (15% 단축 → [0.72, 1.23, 1.06, 2.38]초) */
     late: { from: 4, hp: 1.82, dmg: 1.63, spawn: 0.52, waveAdd: 5, waveGap: 0.59, tempo: 1.40, income: 1.86, capAdd: 4,   // v31: hp 1.76→1.82 · dmg 1.58→1.63 · waveAdd 4→5 · waveGap 0.62→0.59 · income 1.82→1.86 · v27: waveAdd 2→4 · v25: hp 1.62→1.76 · dmg 1.45→1.58 · income 1.70→1.82
             strikeDmg: 1.60, strikeGap: 0.49, strikePct: 0.85, strikeAdd: 1,   // v31: 0.94→0.85 · v29: 1.10 → 0.94 · v27: 노말 후반 포격 소폭 강화
             tDmg: 1.30, tCd: 0.85, tRng: 1.16, tSplash: 1.60,
@@ -3290,12 +3302,15 @@ const DIFFS = {
     desc: '하드코어 · 적 수입 2.05배 · 후반 정예 총공세',
     incomeMul: 2.05, spawnMul: 1.0, xpMul: 1.40, turretMul: 1.40, wave: 6, waveGap: 16, cap: 28,   // v37: 1.86→2.05 · xp 1.35→1.40 · waveGap 17→16 (turretMul·wave·cap 유지)
     /* v42 하드 정밀 조정: uHp 2.5→2.25 · uDmg 2.2→2.0 · late.hp 1.62→1.42 · late.dmg 1.52→1.32 — 공략 공식(guide 봇)으로 하드 6/16 아슬아슬 클리어, 스팸은 하드 0/12 */
-    rubber: 1.0, catchup: 0.50, uHp: 2.1, uDmg: 1.85, over: 3, needMul: 1.08,                     // v38: 넓어진 전장+원거리 +15%로 하드 적 유닛 배율을 v36 수준(2.5/2.2)으로 환원 (스마트 봇 50% — v37 28~50% 유지) · v37: uHp 2.5→2.8 · uDmg 2.3→2.5 · catchup 0.45→0.50 · needMul 1.05→1.08
+    /* v43: 생산 쿨다운 5% 단축(prodMul 0.95)으로 쉬워진 하드를 보정 — uHp 2.1→2.15 · uDmg 1.85→1.9 (+2.4%/+2.7%).
+       실측(__lwBalance 1500초): guide 하드 31/60 승(51.7% · 최소 기력 0~21%) · 스팸(cheap) 하드 0/48 · smart 하드 26/36(72.2%) */
+    rubber: 1.0, catchup: 0.50, uHp: 2.15, uDmg: 1.9, over: 3, needMul: 1.08,   // v43: uHp 2.1→2.15 · uDmg 1.85→1.9                     // v38: 넓어진 전장+원거리 +15%로 하드 적 유닛 배율을 v36 수준(2.5/2.2)으로 환원 (스마트 봇 50% — v37 28~50% 유지) · v37: uHp 2.5→2.8 · uDmg 2.3→2.5 · catchup 0.45→0.50 · needMul 1.05→1.08
     counterCd: 14, counterFree: 3, eliteBurst: 3, lsHp: 0.63, lsXp: 0.38, evoHp: 0.64, evoT: 105,  // v37: 반격 16→14 · 벼랑끝 0.60→0.63 / 0.40→0.38 · 도약 압박 0.62→0.64 / 115→105
     strikeGap: 25, strikeN: 3, strikePct: 0.028, eBaseMul: 4.5,   // v37: 27→25 · 0.0245→0.028 · 적 기지 3.75→4.5
     /* v37: 5시대부터 적 터렛 5/6/6 (v36 과 동일) · 출격 편성은 FOE_COMP_ERA.hard 세대별 표로 */
-    turretLv: [1, 2, 2, 3, 5, 6, 6], comp: [0.24, 0.30, 0.46], tempo: 1.08,
-    turretLvP: [1, 2, 2, 3, 5, 6, 6],
+    turretLv: [0, 2, 2, 3, 5, 6, 6], comp: [0.24, 0.30, 0.46], tempo: 1.08,   /* v43: 1단계 적 터렛 1→0 (초반 불합리 제거) · 2단계부터 2/2/3/5/6/6 */
+    turretLvP: [0, 2, 2, 3, 5, 6, 6],   /* v43: 1단계 적 터렛 1→0 */
+    prodMul: 0.95,   /* v43: 유닛 생산 쿨다운 ×0.95 (5% 단축 → [0.81, 1.38, 1.19, 2.66]초) */
     late: { from: 4, hp: 1.29, dmg: 1.21, /* v42: 1.62→1.42 · 1.52→1.32 */ spawn: 0.70, waveAdd: 5, waveGap: 0.70, tempo: 1.22, income: 1.64, capAdd: 0,   // v37: hp 1.54→1.62 · dmg 1.45→1.52 · spawn 0.72→0.70 · waveAdd 4→5 · waveGap 0.74→0.70 · tempo 1.18→1.22 · income 1.56→1.64
             strikeDmg: 1.42, strikeGap: 0.60, strikePct: 1.28, strikeAdd: 0,   // v37: 1.37→1.42 · 0.62→0.60 · 1.20→1.28
             tDmg: 1.14, tCd: 0.90, tRng: 1.15, tSplash: 1.58,               // v37: 1.10→1.14 · 0.92→0.90 · 1.14→1.15 · 1.55→1.58
@@ -3912,7 +3927,7 @@ function auFail(key) {
 /* v41: zh/ja 보이스는 파일 대신 페이지에 심은 data URI(VO_INLINE)에서 읽는다 — 없으면 기존 audio/ 파일 */
 function auSoundSrc(key) {
   try { if (typeof VO_INLINE !== 'undefined' && VO_INLINE[key]) return VO_INLINE[key]; } catch (e) {}
-  return AU.dir + key + '.mp3?v=42';   /* v41 캐시 버스터 */
+  return AU.dir + key + '.mp3?v=43';   /* v43: 캐시 버스터 */
 }
 function auFetchBuf(url, cb) {
   try {
@@ -4083,7 +4098,7 @@ function ensureBgmEl(name) {
   a.loop = true;
   a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', '');
   a.setAttribute('data-aud', name);
-  a.src = AU.dir + name + '.mp3?v=42';   // v34: 캐시 버스터
+  a.src = AU.dir + name + '.mp3?v=43';   // v43: 캐시 버스터
   a.addEventListener('error', function () {
     AU.dead[name] = 1;
     if (AU.errors.indexOf(name) < 0) AU.errors.push(name);
@@ -4544,7 +4559,14 @@ const ELITE_CD = 4.0;      // (구) v17 정예 재소환 대기 — v19 생산 �
 /* v19: 전쟁시대식 생산 대기열 — 버튼/키 1~4를 누르면 골드를 먼저 내고 대기열(최대 5칸)에 등록되며,
    역할별 생산 시간이 지나면 아군 기지에서 출격하고 다음 대기열이 이어진다. */
 const QUEUE_MAX = 5;
-const PROD_TIME = [0.85, 1.45, 1.25, 2.8];   // 1번 저가 0.85s · 2번 탱커 1.45s · 3번 원거리 1.25s · 4번 정예 2.8s
+const PROD_TIME = [0.85, 1.45, 1.25, 2.8];   // 1번 저가 0.85s · 2번 탱커 1.45s · 3번 원거리 1.25s · 4번 정예 2.8s (v42 기준값)
+/* v43: 난이도별 생산 대기열 쿨다운 — 현재 난이도(diffKey)의 prodMul 을 곱해 소수 둘째 자리로 맞춘다.
+   이지 ×0.80 (20% 단축) · 노말 ×0.85 (15% 단축) · 하드 ×0.95 (5% 단축) */
+function prodTime(role) {
+  const d = diff();
+  const m = (d && d.prodMul !== undefined) ? d.prodMul : 1;
+  return Math.round((PROD_TIME[role] || 1) * m * 100) / 100;
+}
 /* 버튼/키 1~4 → 대기열에 예약(골드 즉시 차감). 꽉 찼거나 돈이 모자라면 false */
 function trySpawn(role) {
   if (state !== 'playing' || !G) return false;
@@ -4573,7 +4595,7 @@ function stepQueue(dt) {
   let rem = dt, guard = 0;
   while (q.length && guard++ < 8) {
     const it = q[0];
-    const dur = PROD_TIME[it.role] || 1;
+    const dur = prodTime(it.role);
     it.t += rem;
     if (it.t < dur) break;
     let mine = 0;
@@ -10566,7 +10588,7 @@ function loadPngSprites() {
   for (let i = 0; i < PNG_N; i++) {
     (function (idx) {
       const inl = PNG_INLINE[PNG_SPR.files[idx]];
-      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=42');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
+      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=43');   // v43: 캐시 버스터 (v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단)
       let tries = 0;
       const grab = function () {
         try {
@@ -10604,7 +10626,7 @@ const RUSH_SPR = { stroller: null, moto: null };
         const im = new Image();
         im.onload = function () { RUSH_SPR[kind] = im; };
         im.onerror = function () { RUSH_SPR[kind] = null; };
-        im.src = 'sprites/v23/' + file + '.png?v=42';
+        im.src = 'sprites/v23/' + file + '.png?v=43';
       } catch (e) { RUSH_SPR[kind] = null; }
     })(list[i][0], list[i][1]);
   }
@@ -11655,7 +11677,7 @@ function syncUI() {
     setCls(b, 'cant', G.p.money < cost || state !== 'playing' || qFull);
     /* v19: 지금 생산 중인 유닛의 버튼에는 진행 바(--coolw), 그 역할이 대기열에 있으면 갯수 배지 */
     let w = '0%';
-    if (Q.length && Q[0].role === role) w = (Math.min(1, Q[0].t / (PROD_TIME[role] || 1)) * 100).toFixed(0) + '%';
+    if (Q.length && Q[0].role === role) w = (Math.min(1, Q[0].t / prodTime(role)) * 100).toFixed(0) + '%';
     if (b._coolw !== w) { b._coolw = w; b.style.setProperty('--coolw', w); }
     let qn = 0;
     for (let qi = 0; qi < Q.length; qi++) if (Q[qi].role === role) qn++;
@@ -11677,7 +11699,7 @@ function syncUI() {
       const key = it ? (qEr + ':' + it.role + ':' + (PNG_SPR.ok[qEr * 8 + it.role * 2] | 0)) : '';   // v23: 그림 도착 후 다시 그린다
       if (s._qk !== key) { s._qk = key; drawQueueIcon(s, it ? qEr : -1, it ? it.role : -1); setCls(s, 'empty', !it); }
       setCls(s, 'qhead', i === 0 && !!it);
-      const qw = (i === 0 && it) ? (Math.min(1, it.t / (PROD_TIME[it.role] || 1)) * 100).toFixed(0) + '%' : '0%';
+      const qw = (i === 0 && it) ? (Math.min(1, it.t / prodTime(it.role)) * 100).toFixed(0) + '%' : '0%';
       if (s._qw !== qw) { s._qw = qw; const f = s.querySelector('.qfill'); if (f) f.style.width = qw; }
     }
   }
@@ -12673,7 +12695,7 @@ window.__lwEliteCd = function () {
   G.p.queue.length = 0;
   const a = G.units.length;
   const ok1 = trySpawn(3), ok2 = trySpawn(3);
-  return { first: 0, second: 0, cdLeft: 0, cdMax: PROD_TIME[3], queued: G.p.queue.length, ok1: ok1, ok2: ok2 };
+  return { first: 0, second: 0, cdLeft: 0, cdMax: prodTime(3), queued: G.p.queue.length, ok1: ok1, ok2: ok2 };
 };
 /* v19 검증용: 생산 대기열 실측 — 예약 → 생산 시간 경과 후 출격 → 취소·환불 */
 window.__lwQueueTest = function (role) {
@@ -12705,7 +12727,7 @@ window.__lwQueueTest = function (role) {
   const qAfter = G.p.queue.length;
   G.p.queue.length = 0;
   window.__lwSimHold = false;
-  return { role: role, okPush: okPush, cost: U.cost, spent: m0 - mAfter, qLen: qLen, prod: PROD_TIME[role],
+  return { role: role, okPush: okPush, cost: U.cost, spent: m0 - mAfter, qLen: qLen, prod: prodTime(role),
     spawnedAt: Math.round(spawnedAt * 100) / 100, spawned2At: Math.round(spawned2At * 100) / 100,
     refund: m3 - m2, queuedAfter: qAfter };
 };
@@ -13573,8 +13595,27 @@ window.__lwDiffInfo = function () {
   ['easy', 'normal', 'hard'].forEach(function (k) {
     const D = DIFFS[k];
     out[k] = { desc: D.desc, en: DIFF_EN[k].desc, ko: DIFF_KO[k].desc, incomeMul: D.incomeMul, uHp: D.uHp, uDmg: D.uDmg, eBaseMul: D.eBaseMul,
+      prodMul: D.prodMul, turretLv: (D.turretLv || []).slice(0), turretLvP: (D.turretLvP || []).slice(0),
       late: D.late ? { hp: D.late.hp, dmg: D.late.dmg, income: D.late.income } : null };
   });
+  return out;
+};
+/* v43 QA: 난이도별 생산 대기열 쿨다운 표 — 기본 PROD_TIME · 배율 · prodTime(role) 4종 · 적 터렛 레벨표 */
+window.__lwProdInfo = function () {
+  const prev = diffKey, out = { base: PROD_TIME.slice(0), cur: prev, tables: {} };
+  ['easy', 'normal', 'hard'].forEach(function (k) {
+    diffKey = k;
+    out.tables[k] = { mul: DIFFS[k].prodMul, times: [0, 1, 2, 3].map(prodTime),
+      turretLv: (DIFFS[k].turretLv || []).slice(0), turretLvP: (DIFFS[k].turretLvP || []).slice(0) };
+  });
+  diffKey = prev;
+  return out;
+};
+/* v43 QA: 난이도 k · 시대 era(0~6) 에서 enemyTurretLv() 가 돌려줄 값 (시대별 표 계산) */
+window.__lwFoeTurretByEra = function (k) {
+  const D = DIFFS[k || diffKey];
+  const out = [];
+  for (let i = 0; i < 7; i++) out.push(Math.min(TURRET_MAX, Math.max(D.turretLv[i] || 0, (D.turretLvP && D.turretLvP[i]) || 0)));
   return out;
 };
 window.__lwTuneDiff = function (key, patch) {
