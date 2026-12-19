@@ -1,5 +1,23 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v38 (2026-12-19)
+<!-- Korean YACHA: Life War · v39 (2026-12-19)
+     · v39 (규희님 요청: "베리어 있는 애들 궁극기도 한번 베리어로 막을 수 있게 해줘. 베리어로 저격수 애들 싹 다 죽으면 저격수를 세울 이유가 없잖아."):
+       ① 배리어 = 궁극기 1회 캐스팅 단위 방어 — 궁극기 발동마다 고유 castId(ULT_CAST_SEQ → newUltCastId())를 부여해
+          모든 궁극기 피해(직접·최대체력 비례%·광역 폭발·다단 히트·지속형)가 damageUnit(u, dmg, side, era, ultCast) 로 흐른다.
+          · 유닛이 그 궁극기 피해에 처음 닿는 순간 shield 1→0 소모 + shieldBlockCast = castId (🛡️ 플로트·파편·확장 링·block음)
+          · 같은 castId 의 남은 다단 피해(적 궁극기 8발 포격·수류탄 16발·드론 6기 폭격·비비탄 연사·유니콘 8초·유모차/오토바이 돌진+기지 앞 폭발·핵폭탄)는 전부 0
+            → 저격수(5단계)·레이저 캐논봇(7단계)이 궁극기 1회를 통째로 버틴다
+          · 일반 공격(ultCast 없음)과 다음 궁극기(새 castId)는 정상 피해 — 무한 무적이 아닌 정확히 1회 방어 · 아군·적군 공용 ERAS
+          · 적 장거리 포격(foeStrike)은 궁극기가 아니므로 기존처럼 1발 단위 방어 유지 (cast = 0)
+       ② 추가 요청: "제일 저렴한 유닛들(각 1~7세대 1번 슬롯) 공격속도랑 이동속도 빠르게 하고 슬로우 좀 더 길게 묻혀줘. 그냥 돌진하면 바로 원콤이라."
+          · ERAS 최저가 role 0 전 세대 7종 — cd 0.7→0.50 (질풍노도 0.56→0.42) · speed 아기 19→28 · 킥보드 61→72 · 질풍노도 30→38 · 복싱파이터/돌격소총병 21→28 · 경량 배틀봇/플라즈마 22→29
+          · 슬로우 SLOW_DUR 3.2→4.5초 · SLOW_SPD 0.50→0.42(이동 -58%) · SLOW_CDMUL 1.40→1.55(공속 -35%)
+            · 정예(role 3) 저항: 지속 0.55배 = 2.475초 · 이동 ×0.70 · 공격 간격 ×1.30 (기존 1.6초 · ×0.75 · ×1.20)
+       ③ 추가 요청: "돌던지기도 사거리 너무 짧다 좀만 더 길러주고." — 2단계 아동기 원거리 '돌 던지기' range 147→190 (+29.3%)
+       ④ 추가 요청: "소총도 그렇네 원거리 사거리 좀 늘려야겠다. 그리고 저격수는 공격속도 좀 내리고 저격총이니 데미지를 올려야겠네. 사거리는 더 늘리고."
+          · 원거리(role 2) 7세대 사거리 추가 +15~25%: 젖병 140→168 · 돌 던지기 190→230 · 비비탄 소총 152→182 · 에너지 드링크 260→312 · 미사일봇 295→354 · 레이저 캐논봇 204→245
+          · 저격수(5단계 원거리) 컨셉 개편 — cd 0.9→1.50 (공속 -40%, 묵직한 한 발) · dmg 368→650 (+76.6%, DPS 409→433) · range 357→420 (최장거리)
+       ⑤ 공략 및 조작법 모달 '유닛 4종 & 정예 활용'에 배리어 1줄 추가 (저격수·레이저 캐논봇 = 궁극기까지 통째로 1회 방어)
+       ⑥ 버전: data-ver="v39" · 스프라이트/BGM ?v=39 · QA 훅 __lwShieldUltTest (기존 __lwShieldTest 유지)
      · v38 (규희님 요청 — 초미니멀 UI · 진영 양끝 · 공략 모달 + 전투 VFX 2종):
        ① 진영 양끝 — 월드 폭 W 가 화면 비율에 따라 540(모바일)~1080(와이드 PC)으로 늘어난다(offX=0).
           BASE_PLAYER_X=76(왼쪽 끝) · BASE_ENEMY_X=W-76(오른쪽 끝) · FIELD_K=(전장 폭)/388.
@@ -306,7 +324,7 @@
      · 시뮬: 1-D x정렬 전투 판정, 제로-GC 객체 풀, 제자리 압축
      · 물량: 진영당 30기 (양 진영 60기 교전)
      · 밸런스: 초반은 '터렛(건물) 먼저' — 터렛 광역 화력으로 버티고 진화 -->
-<html lang="en" data-wide data-ver="v38">
+<html lang="en" data-wide data-ver="v39">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -2564,7 +2582,7 @@ const ULT_TUNE = [
 function ultFlat(era) { return ERAS[era].units[1].hp * ULT_TUNE[era].flat; }
 /* 광역 궁극기 피해 — 반경 안의 적 전체에게 '고정 + 최대체력 비례' 피해.
    mul 로 기지 폭발/스플래시의 세기를 조절한다. */
-function ultBlast(x, rad, era, mul, skip) {
+function ultBlast(x, rad, era, mul, skip, cast) {
   const m = mul === undefined ? 1 : mul;
   const flat = ultFlat(era) * m, pct = ULT_TUNE[era].pct * m;
   let hits = 0;
@@ -2572,18 +2590,18 @@ function ultBlast(x, rad, era, mul, skip) {
     const u = G.units[i];
     if (u.dead || u.side !== 1 || u === skip) continue;
     if (Math.abs(u.x - x) > rad) continue;
-    damageUnit(u, flat + u.maxHp * pct, 0, era);
+    damageUnit(u, flat + u.maxHp * pct, 0, era, cast);
     hits++;
   }
   return hits;
 }
 /* 궁극기 영웅(유니콘·비비탄)의 근접/탄착 스플래시 — 같은 적을 다시 때리지 않게 skip */
-function ultSplashAround(x, rad, dmg, era, side, skip) {
+function ultSplashAround(x, rad, dmg, era, side, skip, cast) {
   for (let i = 0; i < G.units.length; i++) {
     const u = G.units[i];
     if (u.dead || u.side === side || u === skip) continue;
     if (Math.abs(u.x - x) > rad) continue;
-    damageUnit(u, dmg, side, era);
+    damageUnit(u, dmg, side, era, cast);
   }
 }
 /* 적 유닛이 퍼져 있는 x 범위 — 궁극기가 전선 전체를 덮도록 조준에 쓴다 */
@@ -2792,9 +2810,9 @@ const ERAS = [
     baseHp: 1000, income: 2.55, xpNeed: 200,      // v25: 170 → 200 (×1.18) · v16: 60 → 170 · 수입 ×1.5(골드 경제 보정)
     ult: { name: '유모차 돌진', hint: '유모차가 적진을 질주하며 전체 적에게 큰 피해!' },
     units: [
-      { name: '아기', role: 0, cost: 2, hp: 60, dmg: 8, cd: 0.7, range: 26, speed: 19 },
+      { name: '아기', role: 0, cost: 2, hp: 60, dmg: 8, cd: 0.50, range: 26, speed: 28 },   // v39: cd 0.7→0.50 · speed 19→28
       { name: '기저귀 탱커', role: 1, cost: 5, hp: 200, dmg: 13, cd: 1.0, range: 26, speed: 15, dr: 0.50 },
-      { name: '젖병 던지기', role: 2, cost: 4, hp: 35, dmg: 21, cd: 1.0, range: 140, speed: 10.5 },
+      { name: '젖병 던지기', role: 2, cost: 4, hp: 35, dmg: 21, cd: 1.0, range: 168, speed: 10.5 },   // v39: range 140→168 (+20%)
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
       { name: '보행기 땡깡', role: 3, cost: 28, hp: 760, dmg: 46, cd: 1.35, range: 44, speed: 13, dr: 0.56, splash: 26, elite: 1 },
     ],
@@ -2804,9 +2822,9 @@ const ERAS = [
     baseHp: 2800, income: 5.1, xpNeed: 600,      // v25: 500 → 600 (×1.20) · v16: 200 → 500
     ult: { name: '유니콘 무적 킥보드', hint: '8초간 무적 킥보드로 돌격!' },
     units: [
-      { name: '킥보드 돌격', role: 0, cost: 4, hp: 120, dmg: 16, cd: 0.7, range: 28, speed: 61, rush: 1 },
+      { name: '킥보드 돌격', role: 0, cost: 4, hp: 120, dmg: 16, cd: 0.50, range: 28, speed: 72, rush: 1 },   // v39: cd 0.7→0.50 · speed 61→72
       { name: '헬멧 방패 탱커', role: 1, cost: 9, hp: 400, dmg: 26, cd: 1.0, range: 28, speed: 16.5, dr: 0.52 },
-      { name: '돌 던지기', role: 2, cost: 7, hp: 72, dmg: 43, cd: 1.0, range: 147, speed: 10.5 },
+      { name: '돌 던지기', role: 2, cost: 7, hp: 72, dmg: 43, cd: 1.0, range: 230, speed: 10.5 },   // v39: range 147→190→230 (원본 대비 +56.5%)
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
       { name: '태권 흑띠 대장', role: 3, cost: 46, hp: 1500, dmg: 92, cd: 1.35, range: 46, speed: 13, dr: 0.58, splash: 28, elite: 1 },
     ],
@@ -2816,9 +2834,9 @@ const ERAS = [
     baseHp: 7800, income: 10.5, xpNeed: 1300,    // v25: 1080 → 1300 (×1.20) · v16: 480 → 1080
     ult: { name: '비비탄 소총 난사', hint: '6초간 전군이 비비탄 소총으로 전장을 폭풍 연사!' },
     units: [
-      { name: '질풍노도', role: 0, cost: 5, hp: 250, dmg: 33, cd: 0.56, range: 30, speed: 30 },   // v34: cd 0.7→0.56 · speed 21→30
+      { name: '질풍노도', role: 0, cost: 5, hp: 250, dmg: 33, cd: 0.42, range: 30, speed: 38 },   // v34: cd 0.7→0.56 · speed 21→30 · v39: cd 0.56→0.42 · speed 30→38
       { name: '책가방 탱커', role: 1, cost: 16, hp: 820, dmg: 55, cd: 1.0, range: 30, speed: 16.5, dr: 0.54 },
-      { name: '비비탄 소총', role: 2, cost: 13, hp: 150, dmg: 87, cd: 1.0, range: 152, speed: 10.5 },
+      { name: '비비탄 소총', role: 2, cost: 13, hp: 150, dmg: 87, cd: 1.0, range: 182, speed: 10.5 },   // v39: range 152→182 (+19.7%)
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
       { name: '일진 대장', role: 3, cost: 84, hp: 3100, dmg: 195, cd: 1.35, range: 48, speed: 13, dr: 0.60, splash: 30, elite: 1 },
     ],
@@ -2828,9 +2846,9 @@ const ERAS = [
     baseHp: 21000, income: 21, xpNeed: 3700,     // v29: 2450 → 3700 (×1.51) · v25: 2050 → 2450 (×1.20) · v16: 950 → 2050
     ult: { name: '오토바이 질주', hint: '오토바이로 적진을 휩쓸며 종단!' },
     units: [
-      { name: '복싱 파이터', role: 0, cost: 9, hp: 520, dmg: 68, cd: 0.7, range: 32, speed: 21 },
+      { name: '복싱 파이터', role: 0, cost: 9, hp: 520, dmg: 68, cd: 0.50, range: 32, speed: 28 },   // v39: cd 0.7→0.50 · speed 21→28
       { name: '헤비급 복싱 탱커', role: 1, cost: 29, hp: 1700, dmg: 112, cd: 1.0, range: 32, speed: 16.5, dr: 0.56 },
-      { name: '에너지 드링크', role: 2, cost: 22, hp: 300, dmg: 145, cd: 1.0, range: 260, speed: 10.5, splash: 42 },   // v36: range 140→225 · dmg 179→145 · splash 42 (화염병식 광역딜)
+      { name: '에너지 드링크', role: 2, cost: 22, hp: 300, dmg: 145, cd: 1.0, range: 312, speed: 10.5, splash: 42 },   // v36: range 140→225 · dmg 179→145 · splash 42 · v39: range 260→312 (+20%)
       /* v22: 4번 슬롯 — 빅맨(Big Man). 묵직한 한 방형: 아주 느리게 걷고 공속도 느리지만(2.5초)
          체력 12,500·방어 68%로 엄청 탱키하고, 한 방 1,500(일반 유닛 원샷 킬)으로 쓸어버린다 */
       { name: '빅맨', role: 3, cost: 144, hp: 12500, dmg: 1500, cd: 2.5, range: 52, speed: 8, dr: 0.68, splash: 46, elite: 1 },
@@ -2841,9 +2859,9 @@ const ERAS = [
     baseHp: 55000, income: 45, xpNeed: 7800,     // v29: 4300 → 7800 (×1.81) · v25: 3600 → 4300 (×1.19) · v16: 1700 → 3600
     ult: { name: '수류탄 폭격', hint: '적진 전방에 수류탄을 퍼붓는다!' },
     units: [
-      { name: '돌격소총병', role: 0, cost: 16, hp: 1100, dmg: 143, cd: 0.7, range: 34, speed: 21 },
+      { name: '돌격소총병', role: 0, cost: 16, hp: 1100, dmg: 143, cd: 0.50, range: 34, speed: 28 },   // v39: cd 0.7→0.50 · speed 21→28
       { name: '방탄방패 탱커', role: 1, cost: 50, hp: 3400, dmg: 234, cd: 1.0, range: 34, speed: 16.5, dr: 0.58 },
-      { name: '저격수', role: 2, cost: 68, hp: 620, dmg: 368, cd: 0.9, range: 357, speed: 11.5, shield: 1 },   // v34: cost 38→68 · cd 1.0→0.9 · range 220→310 · speed 9.5→11.5 · shield 1회
+      { name: '저격수', role: 2, cost: 68, hp: 620, dmg: 650, cd: 1.50, range: 420, speed: 11.5, shield: 1 },   // v34: cost 68 · shield 1회 · v39: cd 0.9→1.50 (묵직) · dmg 368→650 (+76.6%) · range 357→420
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
       { name: '중장갑 골리앗', role: 3, cost: 256, hp: 12800, dmg: 830, cd: 1.35, range: 52, speed: 13, dr: 0.62, splash: 34, elite: 1 },
     ],
@@ -2853,9 +2871,9 @@ const ERAS = [
     baseHp: 150000, income: 92, xpNeed: 30000,   // v29: 11000 → 30000 (×2.73) · v25: 9200 → 11000 (×1.20) · v23: 117 → 92 · v16: 5200 → 9200
     ult: { name: '드론 공습', hint: '드론 편대가 상공에서 적진을 폭격!' },
     units: [
-      { name: '경량 배틀봇', role: 0, cost: 29, hp: 2200, dmg: 286, cd: 0.7, range: 36, speed: 22 },
+      { name: '경량 배틀봇', role: 0, cost: 29, hp: 2200, dmg: 286, cd: 0.50, range: 36, speed: 29 },   // v39: cd 0.7→0.50 · speed 22→29
       { name: '타이탄봇', role: 1, cost: 88, hp: 7100, dmg: 468, cd: 1.0, range: 36, speed: 16.5, dr: 0.60 },
-      { name: '미사일봇', role: 2, cost: 65, hp: 1300, dmg: 1020, cd: 1.0, range: 295, speed: 10.5 },   // v36: range 158→255 · dmg 754→1020 (+35%)
+      { name: '미사일봇', role: 2, cost: 65, hp: 1300, dmg: 1020, cd: 1.0, range: 354, speed: 10.5 },   // v36: range 158→255 · dmg 754→1020 (+35%) · v39: range 295→354 (+20%)
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
       { name: '오메가 메카', role: 3, cost: 450, hp: 26800, dmg: 1660, cd: 1.35, range: 54, speed: 13, dr: 0.64, splash: 36, elite: 1 },
     ],
@@ -2865,9 +2883,9 @@ const ERAS = [
     baseHp: 400000, income: 135, xpNeed: 0,      // v23: 195 → 135
     ult: { name: '핵 출격', hint: '경고 후 적 기지에 핵미사일 낙하!' },
     units: [
-      { name: '플라즈마 블레이드봇', role: 0, cost: 52, hp: 4500, dmg: 585, cd: 0.7, range: 38, speed: 22 },
+      { name: '플라즈마 블레이드봇', role: 0, cost: 52, hp: 4500, dmg: 585, cd: 0.50, range: 38, speed: 29 },   // v39: cd 0.7→0.50 · speed 22→29
       { name: '이지스 쉴드 메카', role: 1, cost: 155, hp: 14000, dmg: 962, cd: 1.0, range: 38, speed: 16.5, dr: 0.62 },
-      { name: '레이저 캐논봇', role: 2, cost: 145, hp: 2600, dmg: 2100, cd: 1.0, range: 204, speed: 10.5, shield: 1 },   // v34: cost 113→145 · dmg 1508→2100 · shield 1회
+      { name: '레이저 캐논봇', role: 2, cost: 145, hp: 2600, dmg: 2100, cd: 1.0, range: 245, speed: 10.5, shield: 1 },   // v34: cost 113→145 · dmg 1508→2100 · shield 1회 · v39: range 204→245 (+20%)
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
       { name: '성좌 아크엔젤', role: 3, cost: 790, hp: 53000, dmg: 3000, cd: 1.35, range: 56, speed: 13, dr: 0.66, splash: 38, elite: 1 },
     ],
@@ -2985,7 +3003,7 @@ function resetGame(keepMenu) {
     units: [], proj: [], beams: [], nades: [], drones: [], bombs: [], rushers: [],
     booms: [], parts: [], floats: [],
     nuke: null, banner: null,
-    shake: 0, flash: 0, bbUntil: -1, kills: 0, over: null, earn: 0,
+    shake: 0, flash: 0, bbUntil: -1, bbCast: 0, kills: 0, over: null, earn: 0,
     diff: diffKey, eDmgAcc: 0,
     clearTime: 0, lbState: 'idle', lbErr: '',      // v37: 최단 클리어 랭킹보드
   };
@@ -3367,7 +3385,7 @@ function ensureBgmEl(name) {
   a.loop = true;
   a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', '');
   a.setAttribute('data-aud', name);
-  a.src = AU.dir + name + '.mp3?v=38';   // v34: 캐시 버스터
+  a.src = AU.dir + name + '.mp3?v=39';   // v34: 캐시 버스터
   a.addEventListener('error', function () {
     AU.dead[name] = 1;
     if (AU.errors.indexOf(name) < 0) AU.errors.push(name);
@@ -3792,7 +3810,7 @@ function spawnUnit(side, role, hero) {
     dr: (cfg.dr || 0) + (side === 0 && r === 1 ? ALLY_TANK_DR : 0), cd: 0.25,
     atkAnim: 0, hitFlash: 0, slowT: 0, kbT: 0, kbv: 0, kbCd: 0, moving: false, dead: false, numAcc: 0, lastNumT: -9, dmgMul: 1,
     guard: 0.7,                                  // 스폰 직후 0.7초 무적 (기지 앞 재건 여지)
-    shield: (hero ? 0 : (cfg.shield || 0)), shieldFlash: 0,   // v34: 저격수 1회 무적 배리어 — 소환 시 1, 첫 유효 피격에 소모(재충전 없음)
+    shield: (hero ? 0 : (cfg.shield || 0)), shieldFlash: 0, shieldBlockCast: 0,   // v34: 1회 무적 배리어 · v39: shieldBlockCast = 이 배리어가 막은 궁극기 castId
     h: r === 3 ? 44 : (r === 1 ? 30 : 24),
     hero: hero ? hero.hero : null, life: hero ? hero.life : 0,
     invincible: !!(hero && hero.invincible), baseMul: (hero && hero.baseMul) || 1,
@@ -4081,6 +4099,7 @@ function useUltimate() {
   const era = G.p.era;
   G.p.ult = 0;
   G.ultBaseLeft = ULT_BASE_BUDGET;        // v16: 이번 궁극기의 기지 타격 예산
+  const cast = newUltCastId();            // v39: 이 궁극기 발동 1회의 castId — 배리어 1개가 이 캐스팅 전체를 막는다
   const U = ERAS[era].units;
   setBanner(L('ULTIMATE! ', '궁극기! ') + eraUltName(era), eraUltHint(era), '#ffd1ff');
   sfx('ult');
@@ -4089,22 +4108,24 @@ function useUltimate() {
     const ru = poolGet('rusher');
     ru.kind = 'stroller'; ru.x = BASE_PLAYER_X + 6; ru.speed = 330;
     ru.dmg = ultFlat(0); ru.pct = ULT_TUNE[0].pct; ru.rad = ULT_TUNE[0].rad;
-    ru.hitRad = 34; ru.basePct = ULT_TUNE[0].base; ru.hit = {}; ru.t = 0; ru.dead = false;
+    ru.hitRad = 34; ru.basePct = ULT_TUNE[0].base; ru.hit = {}; ru.t = 0; ru.dead = false; ru.cast = cast;
     G.rushers.push(ru);
     G.flash = Math.max(G.flash, 0.25); G.shake = Math.max(G.shake, 8);
     spawnSparks(BASE_PLAYER_X + 14, GY - 26, 16, ['#ffd166', '#ffffff', '#ff9bc7']);
   } else if (era === 1) {
     /* 유니콘 무적 킥보드 — 무적인데다 지나가는 적을 광역으로 날린다.
        v15: 속도 48 → 165 (곧바로 전선으로 치고 나가 남은 시간을 싸우는 데 쓴다) + 돌격형(rush) 통과 */
-    spawnUnit(0, 0, { hero: 'unicorn', era: 1, role: 0, name: HERO_UNICORN.name, hp: 1e9,
+    const hu = spawnUnit(0, 0, { hero: 'unicorn', era: 1, role: 0, name: HERO_UNICORN.name, hp: 1e9,
       dmg: ERAS[1].units[1].hp * 0.30, cd: 0.22, range: 34, speed: 165, rush: 1, invincible: true, life: 8, baseMul: 1.3 });
+    hu.ultCast = cast;
     G.flash = Math.max(G.flash, 0.22); G.shake = Math.max(G.shake, 6);
   } else if (era === 2) {
     /* 비비탄 소총 난사 — 전군 비비탄 + 영웅 2기가 전장 전체(상대 진영까지)로 광역 탄을 뿌린다 (v19 초장거리) */
-    G.bbUntil = T + 6;
+    G.bbUntil = T + 6; G.bbCast = cast;
     for (let i = 0; i < 2; i++) {
-      spawnUnit(0, 2, { hero: 'bb', era: 2, role: 2, name: HERO_BB.name, hp: ERAS[2].units[1].hp * 1.4,
+      const bh = spawnUnit(0, 2, { hero: 'bb', era: 2, role: 2, name: HERO_BB.name, hp: ERAS[2].units[1].hp * 1.4,
         dmg: 1, cd: 0.1, range: BB_ULT_RANGE, speed: 14, life: 6.5, baseMul: 1 });
+      bh.ultCast = cast;
     }
     G.shake = Math.max(G.shake, 5);
   } else if (era === 3) {
@@ -4112,12 +4133,12 @@ function useUltimate() {
     const ru2 = poolGet('rusher');
     ru2.kind = 'moto'; ru2.x = BASE_PLAYER_X + 6; ru2.speed = 460;
     ru2.dmg = ultFlat(3); ru2.pct = ULT_TUNE[3].pct; ru2.rad = ULT_TUNE[3].rad;
-    ru2.hitRad = 40; ru2.basePct = ULT_TUNE[3].base; ru2.hit = {}; ru2.t = 0; ru2.dead = false;
+    ru2.hitRad = 40; ru2.basePct = ULT_TUNE[3].base; ru2.hit = {}; ru2.t = 0; ru2.dead = false; ru2.cast = cast;
     G.rushers.push(ru2);
     G.flash = Math.max(G.flash, 0.25); G.shake = Math.max(G.shake, 9);
   } else if (era === 4) {
     /* 수류탄 폭격 */
-    launchGrenades();
+    launchGrenades(cast);
   } else if (era === 5) {
     /* 드론 공습 — 6기가 전선을 따라 줄지어 내려가며 폭탄을 퍼붓는다 (전장 전체 커버)
        v15: 투하 시작점을 '우리 최전방' 앞으로 잡는다 — 폭탄이 아군 머리 위에 떨어져
@@ -4129,17 +4150,17 @@ function useUltimate() {
     for (let i = 0; i < 6; i++) {
       const dr = poolGet('drone');
       dr.x = BASE_PLAYER_X - 10 - i * 30; dr.y = GY - 152 - (i % 2) * 18;
-      dr.vx = 240; dr.dropFrom = dropX0 + i * dStep; dr.dropCd = 0.05; dr.dropN = 0; dr.dead = false;
+      dr.vx = 240; dr.dropFrom = dropX0 + i * dStep; dr.dropCd = 0.05; dr.dropN = 0; dr.dead = false; dr.cast = cast;
       G.drones.push(dr);
     }
     G.flash = Math.max(G.flash, 0.18);
   } else {
     /* 핵 출격 */
-    G.nuke = { phase: 'warn', t: 0, nextWarn: 0, x: BASE_ENEMY_X - 96, y: -90 };   // v38: 폭심을 기지 안쪽(-96)으로 — 버섯구름 갓이 화면 밖으로 잘리지 않게
+    G.nuke = { phase: 'warn', t: 0, nextWarn: 0, x: BASE_ENEMY_X - 96, y: -90, cast: cast };   // v38: 폭심을 기지 안쪽(-96)으로 — 버섯구름 갓이 화면 밖으로 잘리지 않게 · v39: cast
   }
 }
 
-function launchGrenades() {
+function launchGrenades(cast) {
   /* v14: 10발 랜덤 → 16발 전선 스윕. 적이 퍼진 x 범위를 계산해
      '앞줄부터 적 기지 앞까지' 고르게 덮는다(반경 98). 한 번에 무리가 씻긴다. */
   const TUNE = ULT_TUNE[4];
@@ -4157,7 +4178,7 @@ function launchGrenades() {
     /* 뒤에서 앞으로 차례로 떨어진다 (전선을 앞에서부터 쓸어내리는 손맛) */
     nd.t = -(N - 1 - i) * 0.075; nd.dur = 0.60 + Math.random() * 0.10;
     nd.dmg = dmg; nd.pct = TUNE.pct; nd.rad = TUNE.rad; nd.basePct = TUNE.base;
-    nd.spin = Math.random() * 6; nd.done = false;
+    nd.spin = Math.random() * 6; nd.done = false; nd.cast = cast || 0;   // v39: 이 수류탄 16발은 한 궁극기(castId)
     G.nades.push(nd);
   }
   G.flash = Math.max(G.flash, 0.3); G.shake = Math.max(G.shake, 8);
@@ -4177,14 +4198,23 @@ function fmtNum(n) {
    ERAS[4].units[2].shield = 1 → spawnUnit 이 저격수에게만 u.shield = 1 부여.
    · 소모: 첫 유효 피격(dmg > 0) 1회를 HP 피해 없이 막고 shield = 0 → 다시 차지되지 않는다(소환 1회당 딱 1회).
    · 연출: 보유 중 drawUnit 이 시안/골드 펄스 링 · 소모 순간 🛡️ 팝업 + 파편 + 확장 링(shieldFlash) + 'block' 효과음.
+   · v39 궁극기: 궁극기 발동 1회마다 고유 castId 를 부여해 ultCast 로 넘긴다.
+       배리어 유닛이 그 궁극기 피해에 처음 닿으면 shield 1→0 + shieldBlockCast = castId 로 소모되고,
+       같은 castId 의 남은 피해(적 궁극기 8발 · 수류탄 16발 · 드론 폭격 · 비비탄 연사 · 유니콘 8초)는 전부 0.
+       → 배리어 1개 = 궁극기 1회 통째로 방어. 일반 공격(ultCast 없음)·다음 궁극기(새 castId)는 정상 피해.
    · 모든 유닛 피해(일반 공격·투사체·포격·궁극기·핵)가 damageUnit() 을 지나므로 여기 한 곳에서 전부 막힌다. */
 const SHIELD_FLASH_DUR = 0.45;   // 배리어 소모 순간 확장 링이 사라지기까지(초)
-function damageUnit(u, dmg, fromSide, fromEra) {
+let ULT_CAST_SEQ = 0;            // v39: 궁극기 캐스팅 식별자 — 발동 1회마다 증가(같은 발동의 다단 피해가 같은 값)
+function newUltCastId() { return ++ULT_CAST_SEQ; }
+function damageUnit(u, dmg, fromSide, fromEra, ultCast) {
   if (!u || u.dead || u.invincible || u.guard > 0) return;
   if (fromEra !== undefined && fromEra !== null) dmg *= eraEdge(fromEra, u.era);
-  /* v34: 저격수 1회 무적 배리어 — 첫 유효 피해를 HP 피해 없이 막고 소모 */
+  /* v39: 이미 이 궁극기(같은 castId)를 배리어로 막았으면 남은 피해도 0 */
+  if (ultCast && u.shieldBlockCast === ultCast) return;
+  /* v34: 저격수 1회 무적 배리어 — 첫 유효 피해를 HP 피해 없이 막고 소모 (궁극기면 그 캐스팅 전체를 막는다) */
   if (u.shield > 0 && dmg > 0) {
     u.shield = 0;
+    if (ultCast) u.shieldBlockCast = ultCast;
     u.shieldFlash = SHIELD_FLASH_DUR;
     addFloat(u.x, GY - u.h - 12, '🛡️', '#7af7ff', 15);
     spawnSparks(u.x, GY - u.h * 0.55, 14, ['#7af7ff', '#fff3b0', '#ffffff']);
@@ -4318,14 +4348,16 @@ const FOE_CAN_SPLASH = 0.30;
    이동속도·공격속도가 함께 떨어지고, 뒤로 살짝 밀린다(넉백).
    눈에 보이게: 머리 위 ❄ 확대 + 바닥에 회전하는 서리 링 + 하늘색 빙결 틴트.
    v17 밸런스: 3.2초 · 이동 ×0.50 · 공격 간격 ×1.40 (공속 약 29% 감소).
+   v39 (규희님: "제일 저렴한 유닛들 공격속도랑 이동속도 빠르게 하고 슬로우 좀더 길게 묻혀줘. 그냥 돌진하면 바로 원콤이라."):
+     4.5초 · 이동 ×0.42 (58% 감소) · 공격 간격 ×1.55 (공속 약 35% 감소) — 1선에서 적을 더 오래 붙잡는다.
    → 싼 유닛 도배만으로는 정예를 못 뚫고, 탱커(2번)+정예(4번) 조합이 살아남는 선.
-   · 정예(role 3)는 덩치값으로 슬로우를 절반만 받는다 (1.6초 · ×0.75 · ×1.20) */
-const SLOW_DUR = 3.2;      // 지속 시간(초) — 명중할 때마다 갱신
-const SLOW_SPD = 0.50;     // 이동속도 배율 (50% 감소)
-const SLOW_CDMUL = 1.40;   // 공격 간격 배율 (공속 약 29% 감소)
-const ELITE_SLOW_DUR = 0.5;    // v17: 정예(role 3) 지속 절반 = 1.6초
-const ELITE_SLOW_SPD = 0.75;   // v17: 정예 이동 배율
-const ELITE_SLOW_CDMUL = 1.20; // v17: 정예 공격 간격 배율
+   · 정예(role 3)는 덩치값으로 슬로우를 절반만 받는다 (2.48초 · ×0.70 · ×1.30) */
+const SLOW_DUR = 4.5;      // v39: 3.2 → 4.5 (지속 시간(초) — 명중할 때마다 갱신)
+const SLOW_SPD = 0.42;     // v39: 0.50 → 0.42 (이동속도 배율 · 58% 감소)
+const SLOW_CDMUL = 1.55;   // v39: 1.40 → 1.55 (공격 간격 배율 · 공속 약 35% 감소)
+const ELITE_SLOW_DUR = 0.55;   // v39: 0.5 → 0.55 (정예 지속 절반 = 2.475초)
+const ELITE_SLOW_SPD = 0.70;   // v39: 0.75 → 0.70 (정예 이동 배율)
+const ELITE_SLOW_CDMUL = 1.30; // v39: 1.20 → 1.30 (정예 공격 간격 배율)
 function slowSpdMul(u) { return u.role === 3 ? ELITE_SLOW_SPD : SLOW_SPD; }
 function slowCdMul(u) { return u.role === 3 ? ELITE_SLOW_CDMUL : SLOW_CDMUL; }
 const KB_SPEED = 22;       // 한 대 맞을 때 밀리는 속도(월드/초)
@@ -4455,7 +4487,7 @@ function stepUnit(u, dt) {
              v19: 초장거리 난사 — 탄속을 크게 올려 전장을 가로질러 적 진영까지 빠르게 날아간다.
              9번째 인자 1 = 궁극기 비비탄(기지 피해는 8% 예산 안에서만 들어간다) */
           const SB = u.hero === 'bb' ? BB_HERO_SPEED : BB_ALLY_SPEED;
-          fireProjectile(u, 'pellet', tg, dmg, (SB[0] + Math.random() * (SB[1] - SB[0])) * FIELD_K, 0, u.era, u.hero === 'bb' ? 62 : 0, 1);
+          fireProjectile(u, 'pellet', tg, dmg, (SB[0] + Math.random() * (SB[1] - SB[0])) * FIELD_K, 0, u.era, u.hero === 'bb' ? 62 : 0, 1, u.hero === 'bb' ? (u.ultCast || 0) : (G.bbCast || 0));   // v39: 궁극기 castId
           sfxThrottle('bb', 0.05);
         } else if (hitscan) {
           doHitscan(u, target, dmg, hitscan);
@@ -4465,7 +4497,7 @@ function stepUnit(u, dt) {
           sfxThrottle('shot', 0.08);
         } else {
           if (target) {
-            damageUnit(target, dmg, u.side, u.era);
+            damageUnit(target, dmg, u.side, u.era, u.hero === 'unicorn' ? (u.ultCast || 0) : 0);   // v39: 유니콘 킥보드 궁극기 castId
             spawnHit(target.x, GY - target.h, 0.9);
             /* v15: 가장 싼 기본 유닛(role 0)의 명중 → 짧은 슬로우 디버프 / v16: 넉백까지 */
             if (u.role === 0) { applySlow(target); applyKnock(target, u.side); }
@@ -4479,7 +4511,7 @@ function stepUnit(u, dt) {
               sfxThrottle('boom', 0.14);
             }
             /* v14: 유니콘 킥보드는 부딪친 적 주변까지 날린다 */
-            if (u.hero === 'unicorn') ultSplashAround(target.x, ULT_TUNE[1].rad, dmg * 0.8, u.era, u.side, target);
+            if (u.hero === 'unicorn') ultSplashAround(target.x, ULT_TUNE[1].rad, dmg * 0.8, u.era, u.side, target, u.ultCast || 0);   // v39: 같은 castId
           } else {
             /* v22: 궁극기 영웅(유니콘)의 기지 타격도 궁극기 1회 8% 예산(ultBaseHit) 안에서만 — 무적 영웅이 기지를 통째로 녹이던 문제 차단 */
             if (u.hero === 'unicorn' && u.side === 0) ultBaseHit(1, (dmg * u.baseMul) / Math.max(1, G.e.maxHp));
@@ -4590,7 +4622,7 @@ function separateUnits() {
   }
 }
 
-function fireProjectile(u, kind, target, dmg, spd, phase, era, splash, ultFlag) {
+function fireProjectile(u, kind, target, dmg, spd, phase, era, splash, ultFlag, ultCast) {
   const dir = u.side === 0 ? 1 : -1;
   let x = u.x + dir * 12;
   let y = GY - (u.role === 2 ? 28 : 26);
@@ -4603,7 +4635,7 @@ function fireProjectile(u, kind, target, dmg, spd, phase, era, splash, ultFlag) 
   else { tx = target.x; ty = GY - target.h; }
   const p = poolGet('proj');
   p.side = u.side; p.kind = kind; p.x = x; p.y = y; p.tx = tx; p.ty = ty; p.target = target;
-  p.dmg = dmg; p.speed = spd; p.era = era; p.t = 0; p.dir = dir; p.hit = false; p.splash = splash || 0; p.ult = ultFlag ? 1 : 0;
+  p.dmg = dmg; p.speed = spd; p.era = era; p.t = 0; p.dir = dir; p.hit = false; p.splash = splash || 0; p.ult = ultFlag ? 1 : 0; p.ultCast = ultCast || 0;   // v39: 궁극기 castId(풀 재사용 대비 항상 덮어씀)
   /* v36: 에너지 드링크 'can' 은 살짝 포물선(arc 30) · 미사일봇은 연기 꼬리(trailT) */
   p.arc = (kind === 'can') ? 30 : 0; p.travel = 0; p.ay = 0; p.trailT = 0;
   G.proj.push(p);
@@ -4650,7 +4682,7 @@ function stepProjectiles(dt) {
         else damageBase(p.target.side, p.dmg, 'unit');
         spawnHit(tx, ty, 0.6);
       } else if (!p.target.dead) {
-        damageUnit(p.target, p.dmg, p.side, p.era);
+        damageUnit(p.target, p.dmg, p.side, p.era, p.ultCast || 0);   // v39: 궁극기 비비탄이면 castId
         spawnHit(tx, ty, 0.7);
       }
       /* v8: 터렛 포탄은 착탄 반경 안의 적을 함께 때린다 (건물 화력의 존재감) */
@@ -4661,7 +4693,7 @@ function stepProjectiles(dt) {
           const e = SORTED[k];
           if (e.x > hiX) break;
           if (e.dead || e.side === p.side || e === p.target) continue;
-          damageUnit(e, sd, p.side, p.era);
+          damageUnit(e, sd, p.side, p.era, p.ultCast || 0);   // v39: 궁극기 비비탄 광역도 같은 castId
         }
         if (p.kind === 'missile' || p.kind === 'ball') { const bs = poolGet('boom'); bs.kind = 'boom'; bs.x = tx; bs.y = ty; bs.r = rad; bs.t = 0; bs.dur = 0.24; G.booms.push(bs); }
         if (p.kind === 'can') {
@@ -4792,7 +4824,7 @@ function stepOneTurret(isFoe, slot, lv, dt) {
       const sp = poolGet('proj');
       sp.side = ownSide; sp.kind = 'shell'; sp.x = mx; sp.y = my; sp.tx = foeBx; sp.ty = aimY;
       sp.target = { base: true, side: 1 - ownSide };
-      sp.dmg = bdmg; sp.speed = 300 * FIELD_K; sp.era = era; sp.t = 0; sp.dir = isFoe ? -1 : 1; sp.hit = false; sp.splash = 0;
+      sp.dmg = bdmg; sp.speed = 300 * FIELD_K; sp.era = era; sp.t = 0; sp.dir = isFoe ? -1 : 1; sp.hit = false; sp.splash = 0; sp.ultCast = 0;
       G.proj.push(sp);
     }
     const bs = poolGet('boom');
@@ -4815,7 +4847,7 @@ function stepOneTurret(isFoe, slot, lv, dt) {
   } else {
     const pp = poolGet('proj');
     pp.side = ownSide; pp.kind = kind; pp.x = mx; pp.y = my; pp.tx = target.x; pp.ty = aimY; pp.target = target;
-    pp.dmg = dmg; pp.speed = 280 * FIELD_K; pp.era = era; pp.t = 0; pp.dir = isFoe ? -1 : 1; pp.hit = false;
+    pp.dmg = dmg; pp.speed = 280 * FIELD_K; pp.era = era; pp.t = 0; pp.dir = isFoe ? -1 : 1; pp.hit = false; pp.ultCast = 0;
     pp.splash = isFoe ? 9 * (LB ? (LB.tSplash || 1) : 1) : (12 + lv * 1.6);       // 우리 터렛은 광역, 적 터렛은 소광역(v15 후반 확대)
     G.proj.push(pp);
   }
@@ -4834,7 +4866,7 @@ function foeStrike() {
     nd.foe = true; nd.sx = BASE_ENEMY_X - 6; nd.sy = GY - 58;
     nd.tx = BASE_PLAYER_X + 10 + k * 26; nd.ty = GY - 4;
     nd.t = -k * 0.22; nd.dur = 0.72 + k * 0.08; nd.dmg = dmg; nd.rad = 40;
-    nd.basePct = (D.strikePct || 0.03) * (LB ? (LB.strikePct || 1) : 1); nd.spin = 0; nd.done = false;
+    nd.basePct = (D.strikePct || 0.03) * (LB ? (LB.strikePct || 1) : 1); nd.spin = 0; nd.done = false; nd.cast = 0;   // v39: 포격은 궁극기 아님(1발 단위 방어)
     G.nades.push(nd);
   }
   setBanner(L('ENEMY BOMBARDMENT!', '적 포격!'), L('Tower armor reduces the damage — upgrade the tower', '타워·강화로 막아라'), '#ff9b8a');
@@ -4861,6 +4893,7 @@ function mySpan() {
 function foeUltimate() {
   const e = G.e, D = diff(), LB = lateForEnemy(D);
   if (!LB || !(LB.ultN > 0)) return;
+  const cast = newUltCastId();   // v39: 적 궁극기 1회 발동의 castId — 8발 전부 같은 값(배리어 1개가 이 8발을 통째로 막는다)
   const span = mySpan();
   const N = LB.ultN | 0;
   const x0 = Math.max(BASE_PLAYER_X + 8, span.lo - 24);
@@ -4877,7 +4910,7 @@ function foeUltimate() {
     nd.t = -(N - 1 - i) * 0.06; nd.dur = 0.62 + Math.random() * 0.10;
     nd.dmg = flat; nd.pct = pct; nd.rad = rad;
     nd.basePct = (LB.ultBasePct || 0.04) / N;
-    nd.spin = Math.random() * 6; nd.done = false;
+    nd.spin = Math.random() * 6; nd.done = false; nd.cast = cast;
     G.nades.push(nd);
   }
   setBanner(L('ENEMY ULTIMATE!', '적 궁극기!'), L('Enemy bombardment incoming — hold the line!', '적 포격이 쏟아진다 — 전선을 지켜라!'), '#ff9b8a');
@@ -5065,7 +5098,7 @@ function stepRushers(dt) {
       const u = G.units[j];
       if (u.side === 1 && !u.dead && !r.hit[j] && Math.abs(u.x - r.x) < hr) {
         r.hit[j] = true;
-        damageUnit(u, r.dmg + u.maxHp * pct, 0, G.p.era);
+        damageUnit(u, r.dmg + u.maxHp * pct, 0, G.p.era, r.cast || 0);   // v39: 돌진도 궁극기 castId
         spawnHit(u.x, GY - 24, 1.2);
       }
     }
@@ -5077,7 +5110,7 @@ function stepRushers(dt) {
       G.shake = Math.max(G.shake, 12);
       sfx('boom');
       /* v14: 기지 앞 폭발이 적 후발대까지 한 번 더 쓸어낸다 */
-      ultBlast(BASE_ENEMY_X - 20, rad * 1.5, G.p.era, 0.8);
+      ultBlast(BASE_ENEMY_X - 20, rad * 1.5, G.p.era, 0.8, undefined, r.cast || 0);   // v39: 기지 앞 폭발도 같은 castId
       ultBaseHit(1, r.basePct);
     }
   }
@@ -5106,7 +5139,7 @@ function stepNades(dt) {
       for (let j = 0; j < G.units.length; j++) {
         const u = G.units[j];
         if (u.dead || u.side === mySide) continue;
-        if (Math.abs(u.x - n.tx) <= n.rad) damageUnit(u, n.dmg + u.maxHp * npct, mySide, foeShell ? G.e.era : 4);
+        if (Math.abs(u.x - n.tx) <= n.rad) damageUnit(u, n.dmg + u.maxHp * npct, mySide, foeShell ? G.e.era : 4, n.cast || 0);   // v39: 수류탄/적 궁극기 castId
       }
       if (foeShell) {
         damageBase(0, G.p.maxHp * n.basePct);
@@ -5130,7 +5163,7 @@ function stepDrones(dt) {
       d.dropCd = 0.28; d.dropN++;
       const bmb = poolGet('bomb');
       bmb.x = d.x; bmb.y = d.y + 6; bmb.vy = 30;
-      bmb.dmg = flat; bmb.pct = TUNE.pct; bmb.rad = TUNE.rad; bmb.basePct = TUNE.base;
+      bmb.dmg = flat; bmb.pct = TUNE.pct; bmb.rad = TUNE.rad; bmb.basePct = TUNE.base; bmb.cast = d.cast || 0;
       bmb.dead = false;
       G.bombs.push(bmb);
     }
@@ -5154,7 +5187,7 @@ function stepBombs(dt) {
       sfxThrottle('boom', 0.06);
       for (let j = 0; j < G.units.length; j++) {
         const u = G.units[j];
-        if (u.side === 1 && !u.dead && Math.abs(u.x - b.x) <= b.rad) damageUnit(u, b.dmg + u.maxHp * (b.pct || 0), 0, 5);
+        if (u.side === 1 && !u.dead && Math.abs(u.x - b.x) <= b.rad) damageUnit(u, b.dmg + u.maxHp * (b.pct || 0), 0, 5, b.cast || 0);   // v39: 드론 폭격 castId
       }
       if (Math.abs(b.x - BASE_ENEMY_X) < 42) ultBaseHit(1, b.basePct);
     }
@@ -5180,7 +5213,7 @@ function stepNuke(dt) {
     if (p >= 1) {
       for (let i = 0; i < G.units.length; i++) {
         const u = G.units[i];
-        if (u.side === 1 && !u.dead) damageUnit(u, 1e9, 0);
+        if (u.side === 1 && !u.dead) damageUnit(u, 1e9, 0, undefined, n.cast || 0);   // v39: 핵폭탄 castId
       }
       ultBaseHit(1, ULT_TUNE[6].base);            // v16: 기지 피해는 '궁극기 1회 = 최대 8%' 예산 안에서만
       /* v15: 핵 연출 — 백색 섬광(유지) → 확산 돔 → 다층 버섯구름 + 방사형 충격파 링 + 잔해/연기 */
@@ -9619,7 +9652,7 @@ function loadPngSprites() {
   for (let i = 0; i < PNG_N; i++) {
     (function (idx) {
       const inl = PNG_INLINE[PNG_SPR.files[idx]];
-      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=38');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
+      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=39');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
       let tries = 0;
       const grab = function () {
         try {
@@ -9654,7 +9687,7 @@ const RUSH_SPR = { stroller: null, moto: null };
         const im = new Image();
         im.onload = function () { RUSH_SPR[kind] = im; };
         im.onerror = function () { RUSH_SPR[kind] = null; };
-        im.src = 'sprites/v23/' + file + '.png?v=38';
+        im.src = 'sprites/v23/' + file + '.png?v=39';
       } catch (e) { RUSH_SPR[kind] = null; }
     })(list[i][0], list[i][1]);
   }
@@ -10344,6 +10377,7 @@ function guideBuildBody() {
     + '<ul class="glist">'
     + '<li>' + (ko ? '<b>탱커(2번)</b>가 맨 앞줄에서 버티고, <b>원거리(3번)</b>는 그 뒤에서 사격합니다. 근접(1번)은 가장 싸게 물량을 채웁니다.' : '<b>Tanks (slot 2)</b> hold the front while <b>Ranged (slot 3)</b> fire from behind. Melee (slot 1) fills the line cheapest.') + '</li>'
     + '<li>' + (ko ? '<b>정예(4번)</b>는 가격이 3배·쿨다운 4초지만 광역 강타에 슬로우도 절반만 받습니다. 돈을 모아 뽑으면 웨이브를 뒤집습니다.' : '<b>Elite (slot 4)</b> costs 3× with a 4s cooldown, but delivers a splash slam and takes half slow — one elite flips a wave.') + '</li>'
+    + '<li>' + (ko ? '<b>배리어</b> — 저격수(5단계)·레이저 캐논봇(7단계)은 1회 방어 배리어를 달고 나옵니다. 일반 공격은 물론 <b>궁극기 공격도 통째로 1회 막아냅니다.</b>' : '<b>Barrier</b> — Sniper (Ch.5) and Laser Cannon Bot (Ch.7) spawn with a barrier that blocks one hit — and <b>one whole ultimate attack</b>.') + '</li>'
     + '<li>' + (ko ? '소환 대기열(최대 5칸)을 활용해 도약 직전·궁극기 타이밍에 유닛을 몰아 내보내세요.' : 'Use the queue (5 slots) to flood units right before an evolve or ultimate.') + '</li>'
     + '</ul></div></section>'
     + '<section class="gsec"><div class="gsec-h"><span class="gico">🧬</span><h3>' + lbEsc(L('7 Chapters of a Life', '인생 7단계 흐름')) + '</h3><span class="gen">ERAS</span></div>'
@@ -12156,6 +12190,92 @@ window.__lwShieldTest = function () {
     return { name: u.cfg.name, era: era + 1, role: role, side: side, shield0: s0, h1: h1, h2: h2, after2s: after };
   };
   const out = { allySniper: run(4, 2, 0), foeSniper: run(4, 2, 1), allyLaser: run(6, 2, 0), foeLaser: run(6, 2, 1), allyRifle: run(4, 0, 0), allyTank: run(4, 1, 0), allyElite: run(4, 3, 0), allyLaserTank: run(6, 1, 0), allyLaserMelee: run(6, 0, 0) };
+  window.__lwSimHold = false;
+  return out;
+};
+/* v39 검증용: 배리어 = 궁극기 1회 캐스팅 단위 방어 — 아군·적군 공용 실측
+   ① 핵폭탄(1방) ② 수류탄 16발(+새 castId 2차) ③ 드론 폭격 ④ 비비탄 연사 ⑤ 유모차 돌진 ⑥ 유니콘 킥보드 ⑦ 적 궁극기 8발(+2차) ⑧ 일반 공격/궁극기 교차 */
+window.__lwShieldUltTest = function () {
+  if (!G) return null;
+  window.__lwSimHold = true;
+  const reset = function (playEra, foeEra) {
+    window.__lwCheat({ era: playEra, enemyEra: foeEra, money: 9999999, turret: 0 });
+    G.units.length = 0; G.proj.length = 0; G.parts.length = 0; G.floats.length = 0;
+    G.beams.length = 0; G.booms.length = 0; G.rushers.length = 0; G.nades.length = 0;
+    G.drones.length = 0; G.bombs.length = 0; G.nuke = null; G.bbUntil = 0; G.bbCast = 0;
+    G.p.maxHp = G.p.hp = 1e9; G.e.maxHp = G.e.hp = 1e9;
+    G.e.money = 0; G.e.xp = 0; G.e.spawnTimer = 1e9; G.e.waveTimer = 1e9; G.e.strikeTimer = 1e9;
+    G.e.turret = 0; G.p.turret = 0; G.p.tFloors = 0; G.p.tLv = [0, 0, 0, 0]; G.e.ult = 0;
+  };
+  const put = function (side, role, x) { const u = spawnUnit(side, role); u.guard = 0; u.cd = 1e9; u.x = x; return u; };
+  const run = function (secs) { const dt = 1 / 60; for (let t = 0; t < secs; t += dt) step(dt); };
+  const snap = function (u) { return { name: u.cfg.name, dead: !!u.dead, hp: Math.round(u.hp), maxHp: Math.round(u.maxHp), shield: u.shield || 0, blockCast: u.shieldBlockCast || 0, hpPct: Math.round(u.hp / Math.max(1, u.maxHp) * 100) }; };
+  const out = {};
+  /* ① 7단계 핵폭탄(1방 광역) vs 적 저격수·레이저 캐논봇 */
+  reset(6, 6);
+  const t1 = put(1, 2, 700), t2 = put(1, 2, 650);
+  const bN = { t1: snap(t1), t2: snap(t2) };
+  const seq0 = ULT_CAST_SEQ;
+  G.p.ult = 100; useUltimate(); const nkCast = G.nuke ? G.nuke.cast : 0;
+  run(4.2);
+  out.nuke = { before: bN, after: { t1: snap(t1), t2: snap(t2) }, cast: nkCast, fresh: nkCast > seq0 };
+  /* ② 5단계 수류탄 16발 vs 적 저격수 — 1차 궁극기 생존 → 새 castId 2차엔 피해 */
+  reset(4, 4);
+  const s1 = put(1, 2, 420);
+  const bG = snap(s1);
+  G.p.ult = 100; useUltimate(); run(3.0);
+  const g1 = snap(s1);
+  G.p.ult = 100; useUltimate(); run(3.0);
+  out.grenade = { before: bG, after1: g1, after2: snap(s1) };
+  /* ③ 6단계 드론 폭격 vs 적 저격수 */
+  reset(5, 4);
+  const s2 = put(1, 2, 400);
+  const bD = snap(s2);
+  G.p.ult = 100; useUltimate(); run(5.0);
+  out.drone = { before: bD, after: snap(s2) };
+  /* ④ 3단계 비비탄 난사 vs 적 저격수 */
+  reset(2, 4);
+  const s3 = put(1, 2, 400);
+  const bB = snap(s3);
+  G.p.ult = 100; useUltimate(); run(7.5);
+  out.bibi = { before: bB, after: snap(s3) };
+  /* ⑤ 1단계 유모차 돌진 vs 적 저격수 — 관통 + 기지 앞 폭발 같은 castId */
+  reset(0, 4);
+  const s4 = put(1, 2, 360);
+  const bR = snap(s4);
+  G.p.ult = 100; useUltimate(); run(3.0);
+  out.rusher = { before: bR, after: snap(s4) };
+  /* ⑥ 2단계 유니콘 무적 킥보드(8초 연타) vs 적 저격수 */
+  reset(1, 4);
+  const s5 = put(1, 2, 360);
+  const bU = snap(s5);
+  G.p.ult = 100; useUltimate(); run(8.6);
+  out.unicorn = { before: bU, after: snap(s5) };
+  /* ⑦ 적 궁극기 8발 포격 vs 아군 저격수 4기 — 1차 생존 → 2차 사망 */
+  reset(4, 4);
+  const mine = [put(0, 2, 300), put(0, 2, 340), put(0, 2, 380), put(0, 2, 420)];
+  const bF = mine.map(snap);
+  foeUltimate(); run(3.0);
+  const f1 = mine.map(snap);
+  foeUltimate(); run(3.0);
+  out.foeUlt = { before: bF, after1: f1, after2: mine.map(snap) };
+  /* ⑧ 교차: 일반 공격 먼저 → 배리어 소모 → 궁극기 정상 피해 / 궁극기 1회 막음 → 같은 castId 0 · 새 castId 정상 · 일반 정상 */
+  reset(4, 4);
+  const n1 = put(1, 2, 420);
+  damageUnit(n1, 50, 0, 4);
+  const n1a = snap(n1);
+  damageUnit(n1, 100, 0, 4, newUltCastId());
+  const n1b = snap(n1);
+  const n2 = put(1, 2, 420);
+  damageUnit(n2, 100, 0, 4, newUltCastId());
+  const n2a = snap(n2);
+  damageUnit(n2, 100, 0, 4, ULT_CAST_SEQ);
+  const n2b = snap(n2);
+  damageUnit(n2, 100, 0, 4, newUltCastId());
+  const n2c = snap(n2);
+  damageUnit(n2, 100, 0, 4);
+  const n2d = snap(n2);
+  out.mixed = { normalFirst: [n1a, n1b], ultSeq: [n2a, n2b, n2c, n2d] };
   window.__lwSimHold = false;
   return out;
 };
