@@ -1,5 +1,17 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v45 (2026-12-20)
+<!-- Korean YACHA: Life War · v46 (2026-12-20)
+     · v46 (규희님 새벽 플레이 피드백 대개편):
+       ① 비비탄 소총 난사 데미지 소폭 상향 — 궁극기 6초 연사 배율 전군 0.11→0.13 (+18%) · 영웅 비비탄 0.22→0.26 (+18%) (탄착 스플래시도 같은 배율로 상승)
+       ② 미사일봇 데미지 상향 — 6단계 원거리 dmg 1020→1500 (+47%) : 슬로우·광역 같은 특수 효과 없이 순수 화력만 내는 유닛이라 가격($65)·생산 시간 대비 확실한 딜러로
+       ③ 좌측 아래 반투명 타임어택 타이머 — drawHUD 가 경과 시간 T 를 '00:00' 배지로 왼쪽 아래에 반투명 표시 (BOTTOM_INSET 으로 하단 바·가로 화면과 겹침 0) · QA 훅 __lwHudLayout.timer
+       ④ 인생 도약 필요 경험치(xpNeed) 상향 — 2단계 600→720 · 4단계 3700→8200 · 5단계 7800→15000 · 6단계 30000→56000 (뒤로 갈수록 커지고 5·6·7단계 체류가 길어짐) · 단계별 패시브 XP 배율 XP_PASSIVE_ERA [1, 1, 0.75, 0.85, 0.72, 0.64] · QA 훅 __lwXpInfo
+       ⑤ 적 웨이브 숨고르기 + 적 기지 HP 50% 이하 '최후의 저항' 페이즈 —
+          · FOE_BREATH: 2웨이브마다 긴 휴지기(×1.8) → 아군이 물량을 모아 적 기지를 두드릴 틈 · HUD '적 숨고르기'
+          · GUARD: 적 기지 HP 50% 이하에서 1회 발동 — 냉기 보호막(최대 HP 의 난이도별 % · 실드가 먼저 흡수) + 긴급 수비대(무료 결사대) + 한파 슬로우 파동(적 기지 앞 아군 이동 ×0.62 · 공속 간격 ×1.22) · 보호막을 깨면 한파 해제 · 적 도약(진화) 시 초기화 · 실드 시각(돔·파동·HUD 실드 바) · QA 훅 __lwGuardInfo · __lwGuardTest
+       ⑥ 공략 모달에 탭 [전투 공략 | 캐릭터 도감] — 캐릭터 도감: 28유닛 실제 스프라이트 + 스탯·특징·운용 공략 + 1인칭 웃긴 자기소개 서사, 4개국어(ko/en/zh/ja) · 단계 필터 칩 · 기존 전투 공략 탭 PC 1280×800 스크롤 0 유지
+       ⑦ 광고 부활 훅 — reviveWithAd(): 보상형 광고 시청 후 아군 기지 HP 100% · 궁극기 100% 충전, 판당 1회 제한(G.reviveUsed), 기본 비활성(무료 부활 금지), 패배 모달의 숨김 버튼 #ovReviveBtn + 재생성 훅 applyRevive() · QA 훅 __lwReviveInfo · __lwReviveTest
+       ⑧ 버전: data-ver="v46" · 스프라이트/BGM/보이스 ?v=46
+     · v45 (2026-12-20)
      · v45 (규희님 지시: 모바일 짧은 뷰포트 체력바 위치 수정 + 노말 적 압박 완화 + 후반 터렛 딜 하향·저렙 유닛 3방 버팀 + 1번 저렙 유닛 슬로우 유틸 + 7단계 기지 체력 상향):
        ① 모바일(아이폰 인앱 브라우저 등 짧은 뷰포트) 진영 체력바 위치 수정 — IS_LAND 판정을 CSS 레이아웃(@media min-aspect-ratio 5/4)과 같은 viewport 미디어쿼리로 일치시켜
           상단바 높이(HUD_TOP)가 체력바를 캔버스 한가운데로 밀어내던 버그 제거 · 모바일 시대 라벨(1단계 · 유아기)을 체력바 아래 숫자 줄에 맞춰 겹침 제거 · QA 훅 __lwHudLayout
@@ -409,7 +421,7 @@
      · 시뮬: 1-D x정렬 전투 판정, 제로-GC 객체 풀, 제자리 압축
      · 물량: 진영당 30기 (양 진영 60기 교전)
      · 밸런스: 초반은 '터렛(건물) 먼저' — 터렛 광역 화력으로 버티고 진화 -->
-<html lang="en" data-wide data-ver="v45">
+<html lang="en" data-wide data-ver="v46">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -2033,7 +2045,7 @@ input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%;
   .guideHead{ padding-bottom:7px; }
   .guideHead b{ font-size:16px; }
   .guideHead .sub{ font-size:9.5px; }
-  .guideBody{ gap:10px; padding-top:8px; }
+  .guideBody{ gap:7px; padding-top:4px; padding-bottom:0; }
   .gsec-b{ padding-left:0; }
   .rankFoot{ margin-top:6px; padding:7px 8px 6px; font-size:10px; }
   .rankFoot .lf-list{ gap:1px; }
@@ -2051,27 +2063,28 @@ input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%;
   .guideHead .sub{ font-size: 10px; }
   /* 2컬럼: 1행 [기본 조작 | 세대 진화] · 2행 [터렛 | 7단계 흐름] · 3행 [유닛 4종 & 정예 — 전체 폭 2단 구성] */
   .guideBody{ display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); align-items: start;
-    gap: 6px 10px; padding: 6px 2px 2px; overflow-y: auto; }
-  .gsec{ gap: 5px; padding: 8px 12px 7px; border-radius: 14px; background: rgba(255,238,205,.035); border: 1px solid rgba(235,201,133,.16); }
+    gap: 6px 10px; padding: 4px 2px 0; overflow-y: auto; }
+  .gsec{ gap: 4px; padding: 5px 12px 4px; border-radius: 14px; background: rgba(255,238,205,.035); border: 1px solid rgba(235,201,133,.16); }
   .gsec:nth-child(1){ grid-column: 1; grid-row: 1; }
   .gsec:nth-child(2){ grid-column: 2; grid-row: 1; }
   .gsec:nth-child(3){ grid-column: 1; grid-row: 2; }
-  .gsec:nth-child(5){ grid-column: 2; grid-row: 2; align-self: start; padding-bottom: 10px; }
+  .gsec:nth-child(5){ grid-column: 2; grid-row: 2; align-self: start; padding-bottom: 7px; }
   .gsec:nth-child(4){ grid-column: 1 / -1; grid-row: 3; }
-  .gsec-b{ padding-left: 0; gap: 5px; }
-  .gsec-h h3{ font-size: 14.5px; }
+   .gsec-b{ padding-left: 0; gap: 4px; }
+   .gsec-h h3{ font-size: 14px; }
   .grow{ gap: 8px; }
   .grow .gt{ font-size: 12.3px; }
-  .grow .gd{ font-size: 10.9px; line-height: 1.28; }
-  .glist li{ font-size: 11.2px; line-height: 1.34; }
+   .grow .gd{ font-size: 10.9px; line-height: 1.25; }
+  .glist{ gap: 4px; }
+.glist li{ font-size: 11px; line-height: 1.32; }
   .gsec:nth-child(1) .gkey{ min-width: 46px; padding: 6px 5px; font-size: 11.5px; }
   .gsec:nth-child(1) .gkey.ghost{ min-width: 62px; }
-  .gsec:nth-child(1) .gsec-b{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; row-gap: 5px; }
-  .gsec:nth-child(2) .gcallout{ padding: 8px 10px; font-size: 12.5px; }
+  .gsec:nth-child(1) .gsec-b{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; row-gap: 4px; }
+  .gsec:nth-child(2) .gcallout{ padding: 6px 10px; font-size: 12px; }
   /* 유닛 카드 — 왼쪽 미니 이미지 2×2 · 오른쪽 팁 목록 */
   .gsec:nth-child(4) .gsec-b{ display: grid; grid-template-columns: 372px minmax(0, 1fr); column-gap: 14px; align-items: start; }
   .gsec:nth-child(4) .gunits{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .gunit{ padding: 5px 5px 4px; flex-direction: row; text-align: left; gap: 6px; align-items: center; }
+  .gunit{ padding: 4px 5px 3px; flex-direction: row; text-align: left; gap: 6px; align-items: center; }
   .gunit canvas.gprev{ width: 34px; height: 38px; flex: none; }
   .gunit{ min-width: 0; }
   .gunit .gn{ font-size: 11px; white-space: normal; word-break: keep-all; line-height: 1.2; }   /* v42: 日本語 긴 유닛명이 카드 밖으로 넘치지 않게 줄바꿈 허용 */
@@ -2189,6 +2202,14 @@ input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%;
   font-family: var(--f-ui); font-weight: 700; font-size: 13px;
 }
 #ovHomeBtn:active{ transform: translateY(1px); }
+/* v46: 광고 부활 버튼 (SDK 연결 전에는 hidden) */
+#ovReviveBtn{
+  width: 100%; height: 40px; margin-top: 8px; border-radius: 12px; cursor: pointer;
+  border: 1px solid rgba(143,216,255,.55); color: #D9F4FF; font-family: var(--f-ui); font-weight: 800; font-size: 13px;
+  background: linear-gradient(180deg, rgba(60,140,190,.55), rgba(24,64,96,.72));
+}
+#ovReviveBtn:active{ transform: translateY(1px); }
+#ovReviveBtn.hidden{ display: none !important; }
 
 @media (max-width: 640px){
   #rankModal{ padding: 14px 10px; }
@@ -2220,6 +2241,58 @@ input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%;
   .rankPanel .rankFoot{ margin-top: 6px; padding-top: 6px; font-size: 10px; }
   .rankTape{ top: -8px; height: 16px; width: 52px; }
   #ovHomeBtn{ height: 30px; margin-top: 5px; font-size: 12px; }
+}
+
+/* ===================== v46: 공략 모달 탭 + 캐릭터 도감 ===================== */
+.guideTabs{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:7px 2px 0; flex:none; }
+.gTab{ height:34px; border-radius:10px; font-size:13px; cursor:pointer; font-family:var(--f-ui); font-weight:800; font-size:14px; letter-spacing:-.01em;
+  border:1px solid rgba(235,201,133,.22); background:rgba(255,238,205,.04); color:#B8A688; }
+.gTab.on{ border-color:#E7C983; color:#2A1A08; background:linear-gradient(180deg,#F6DFA8,#D9B268); box-shadow:0 2px 0 rgba(0,0,0,.35); }
+.gTab:active{ transform:translateY(1px); }
+.guideBody.codex{ display:block; padding:10px 2px 4px; }
+.codexWrap{ display:flex; flex-direction:column; gap:12px; }
+.codexTop{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.codexCount{ font-family:var(--f-cond); font-weight:700; font-size:12px; letter-spacing:.12em; color:#C9A45B; }
+.codexFilters{ display:flex; flex-wrap:wrap; gap:5px; justify-content:flex-end; }
+.cFilter{ padding:5px 10px; border-radius:999px; cursor:pointer; font-family:var(--f-ui); font-weight:700; font-size:11.5px; color:#E0CCAB;
+  border:1px solid rgba(235,201,133,.24); background:rgba(255,238,205,.04); }
+.cFilter.on{ background:linear-gradient(180deg,#F6DFA8,#D9B268); color:#2A1A08; border-color:#E7C983; }
+.cEra{ display:flex; flex-direction:column; gap:7px; }
+.cEraHead{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.cEraTag{ display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; font-family:var(--f-ui); font-weight:800; font-size:11.5px; color:#1E1308; background:var(--c,#E7C983); border:1px solid rgba(0,0,0,.28); }
+.cEraTag i{ width:6px; height:6px; border-radius:50%; background:#1E1308; opacity:.55; }
+.cEraHead b{ font-family:var(--f-ui); font-weight:800; font-size:15px; color:#F4E6CD; }
+.cEraUlt{ margin-left:auto; font-family:var(--f-ui); font-weight:600; font-size:11px; color:#C9B27E; }
+.cEraFlavor{ margin:0; font-family:var(--f-ui); font-weight:500; font-size:12px; color:#9C8A72; line-height:1.45; }
+.cGrid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.cCard{ display:flex; flex-direction:column; gap:6px; padding:9px 10px 9px; border-radius:14px; min-width:0;
+  background:rgba(255,238,205,.04); border:1px solid rgba(235,201,133,.16); }
+.cCard.elite{ border-color:rgba(243,213,143,.42); background:rgba(235,201,133,.075); }
+.cTop{ display:flex; gap:9px; align-items:flex-start; min-width:0; }
+.cSprite{ flex:none; width:66px; height:76px; border-radius:10px; display:flex; align-items:flex-end; justify-content:center; overflow:hidden;
+  background:radial-gradient(70% 70% at 50% 42%, rgba(235,201,133,.16), rgba(235,201,133,.02)); border:1px solid rgba(235,201,133,.16); }
+.cSprite img{ width:62px; height:72px; object-fit:contain; display:block; -webkit-user-drag:none; user-select:none; }
+.cHead{ min-width:0; flex:1 1 auto; display:flex; flex-direction:column; gap:2px; }
+.cSlot{ font-family:var(--f-ui); font-weight:700; font-size:10px; color:#C9A45B; letter-spacing:.02em; }
+.cName{ margin:0; font-family:var(--f-ui); font-weight:800; font-size:15px; color:#F6EAD4; line-height:1.18; word-break:keep-all; }
+.cTag{ font-family:var(--f-ui); font-weight:600; font-size:11px; color:#D9BE8E; line-height:1.3; }
+.cStats{ display:flex; flex-wrap:wrap; gap:3px 4px; margin-top:3px; }
+.cStat{ display:inline-flex; align-items:baseline; gap:3px; padding:1.5px 6px; border-radius:7px; background:rgba(8,6,4,.42); border:1px solid rgba(235,201,133,.14); white-space:nowrap; }
+.cStat i{ font-style:normal; font-family:var(--f-ui); font-weight:600; font-size:9.5px; color:#A8936E; }
+.cStat b{ font-family:var(--f-cond); font-weight:700; font-size:11.5px; color:#F1E4CD; }
+.cLine{ display:flex; gap:6px; align-items:flex-start; font-family:var(--f-ui); font-size:11.5px; line-height:1.42; color:#C6B394; }
+.cLine b{ flex:none; padding:1px 6px; border-radius:6px; font-weight:800; font-size:10px; color:#1E1308; background:linear-gradient(180deg,#F6DFA8,#D9B268); margin-top:1px; }
+.cLine.tip b{ background:linear-gradient(180deg,#A8E0F6,#6BB8D9); }
+.cLine span{ min-width:0; word-break:keep-all; overflow-wrap:anywhere; }
+.cIntro{ margin:0; padding:7px 9px 7px 11px; border-radius:10px; border-left:3px solid rgba(235,201,133,.45); background:rgba(8,6,4,.34);
+  font-family:var(--f-ui); font-weight:500; font-size:11.5px; color:#D9C8AA; line-height:1.5; word-break:keep-all; overflow-wrap:anywhere; }
+.cIntroLbl{ display:block; font-style:normal; font-family:var(--f-num); font-weight:700; font-size:9.5px; letter-spacing:.16em; color:#A8936E; margin-bottom:2px; }
+@media (max-width:560px){
+  .gTab{ height:34px; font-size:13px; }
+  .cGrid{ grid-template-columns:1fr; }
+  .cEraUlt{ margin-left:0; width:100%; }
+  .cSprite{ width:56px; height:66px; }
+  .cSprite img{ width:52px; height:62px; }
 }
 </style>
 </head>
@@ -2291,6 +2364,8 @@ input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%;
           </div>
         </div>
         <button id="ovRankBtn" type="button">Leaderboard</button>
+        <!-- v46: 광고 시청 부활 버튼 — 기본 hidden. CrazyGames 보상형 광고 SDK 가 연결되면 fillOverlay 가 풀어 주고 reviveWithAd() 를 부른다 (무료 부활 금지) -->
+        <button id="ovReviveBtn" type="button" class="hidden">📺 Watch ad &amp; revive · Base 100% + Ultimate 100%</button>
         <button id="ovHomeBtn" type="button">Back to Title</button>
       </div>
     </div>
@@ -2656,6 +2731,11 @@ input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%;
         <div><b id="guideTitle">공략 및 조작법</b><span class="sub" id="guideSub">FIELD GUIDE</span></div>
         <button id="guideClose" type="button" aria-label="Close">✕</button>
       </div>
+      <!-- v46: 공략 모달 탭 — 전투 공략 / 캐릭터 도감(스프라이트+스탯·특징·공략+1인칭 자기소개) -->
+      <div class="guideTabs" id="guideTabs" role="tablist">
+        <button class="gTab on" id="gTabGuide" data-tab="guide" type="button" role="tab" aria-selected="true">전투 공략</button>
+        <button class="gTab" id="gTabCodex" data-tab="codex" type="button" role="tab" aria-selected="false">캐릭터 도감</button>
+      </div>
       <div class="guideBody" id="guideBody"></div>
     </div>
   </div>
@@ -2733,7 +2813,21 @@ const CG = (function(){
     loadingStop:   function(){ ev('game', 'loadingStop'); },
     gameplayStart: function(){ ev('game', 'gameplayStart'); },
     gameplayStop:  function(){ ev('game', 'gameplayStop'); },
-    happytime:     function(){ ev('game', 'happytime'); }
+    happytime:     function(){ ev('game', 'happytime'); },
+    /* v46: 보상형 광고 — CrazyGames SDK v3 의 ad.requestAd('rewarded') 를 감싼다.
+       SDK 가 없으면(오프라인·미니앱·미연결) false 를 돌려주고 아무 것도 하지 않는다 (무료 부활 금지) */
+    hasRewardedAd: function(){ try { return !!(active && sdk && sdk.ad && typeof sdk.ad.requestAd === 'function'); } catch (e) { return false; } },
+    rewardedAd: function(onReward, onFail){
+      if (!active || !sdk || !sdk.ad || typeof sdk.ad.requestAd !== 'function') { if (onFail) onFail('unavailable'); return false; }
+      try {
+        sdk.ad.requestAd('rewarded', {
+          adFinished: function(){ log.push('ad.rewarded.finished'); if (onReward) onReward(); },
+          adError:    function(err){ log.push('ad.rewarded.error'); if (onFail) onFail(err || 'error'); },
+          adStarted:  function(){ log.push('ad.rewarded.started'); }
+        });
+        return true;
+      } catch (e) { if (onFail) onFail('error'); return false; }
+    }
   };
 })();
 
@@ -2849,10 +2943,10 @@ const T_ZH = {
   "Basic Controls": "基础操作",
   "Chapter Up & Full Heal": "阶段进化 & 回复",
   "⚡ The moment you evolve, your base and every living ally unit heal to 100% HP!": "⚡ 进化的瞬间，我方基地和所有存活单位体力回复100%！",
-  "Chapter 7 ATK Booster also restores your base and units to full HP.": "第7阶段点击攻击强化时，基地与单位也会回满体力。",
+  "Ch.7 ATK Booster also heals to full · Chapter Up XP 4→5 8,200 / 5→6 15,000 / 6→7 56,000 (longer each chapter) · watch the translucent timer at bottom-left.": "第7阶段攻击强化也会回满血 · 晋级XP 4→5阶段 8,200 / 5→6 15,000 / 6→7 56,000（越往后越长）· 用左下角半透明计时器查看用时。",
   "<b>Evolve when your base is low</b> to survive one more push.": "<b>在基地体力见底时进化</b>，可以再撑过一波攻势。",
   "Fallen units do not return — summon before you evolve.": "阵亡单位不会复活 — 进化前先多召唤一些单位。",
-  "The enemy heals its base when it evolves too — watch its timing and mass firepower.": "敌方进化时也会回复基地 — 注意敌方进化时机，集中火力。",
+  "The enemy heals its base when it evolves too — and takes a <b>breather</b> (longer rest) every 2 waves: mass units in that gap. At <b>50% base HP</b> it triggers a one-time <b>Last Stand</b> — frost shield + emergency guards + slow aura; <b>break the shield first</b> to lift the frost.": "敌方进化时也会回复基地，并且<b>每2波会喘息</b>（更长休整）——趁这空档集结兵力攻击敌方基地。敌方基地HP降到<b>50%以下</b>时会触发一次<b>背水一战</b>（寒冰护盾 + 紧急守备队 + 减速光环），请<b>先打破护盾</b>。",
   "Turret Build & Upgrade": "炮塔建造 & 强化",
   "<b>Up to 4 floors on your base.</b> [Build] adds an empty floor; [Turret Up] buys and upgrades that floor from Lv.1→8. Every floor fires on its own.": "<b>基地炮塔最多4层。</b>[建造1层]可添加空地，[炮塔强化]把该层武器从 Lv.1→8 逐级购买·强化。每层独立开火。",
   "Turret range reaches about half the field at Lv.5 and <b>the enemy base at Lv.8 max.</b> <b>Lv.1 Fire Arrow</b> leaves a <b>2-second burning patch</b> (0.25s ticks; <b>overlap stacks damage</b>; enemy Lv.1 same).": "炮塔射程在 Lv.5 约为战场一半，<b>Lv.8 满级可打到敌方基地。</b> <b>Lv.1火焰箭</b>会在落点留下<b>持续2秒的火焰</b>（每0.25秒范围伤害 · <b>重叠时伤害叠加</b> · 敌方Lv.1相同）。",
@@ -2863,7 +2957,7 @@ const T_ZH = {
   "<b>Tank knockback immunity</b> — every tank (slot 2, all 7 chapters) ignores knockback from any hit: normal attacks, elite slams, charges and blasts.": "<b>坦克免疫击退</b> — 第1~7阶段所有坦克(2号位)不会被普通攻击、精英重击、冲锋、爆炸等任何攻击击退。",
   "<b>Elite (slot 4)</b> costs 3× with a 4s cooldown, but delivers a splash slam, takes half slow, and resists knockback by chapter — the Ch.7 Archangel cannot be pushed back.": "<b>精英(4号)</b>价格3倍、冷却4秒，但拥有范围重击且减速效果减半。阶段越高击退抗性越强 — 第7阶段星座大天使不会被击退。",
   "<b>Barrier</b> — Sniper (Ch.5) and Laser Cannon Bot (Ch.7) spawn with a barrier that blocks one hit — and <b>one whole ultimate attack</b>.": "<b>护盾</b> — 狙击手(第5阶段)与激光炮机器人(第7阶段)自带1次防御护盾，不仅能挡普通攻击，还能<b>整段挡下1次终极技能。</b>",
-  "<b>Longer ranged reach</b> — Bottle, Rock, Pellet, Energy Drink, Missile Bot and Laser Cannon Bot all fire from further back (the Sniper keeps the longest reach).": "<b>远程射程强化</b> — 奶瓶、石头、BB弹、能量饮料、导弹机器人、激光炮机器人都能在更远处射击（狙击手保持最远射程）。",
+  "<b>Longer ranged reach</b> — Bottle, Rock, Pellet, Energy Drink, Missile Bot and Laser Cannon Bot all fire from further back (the Sniper keeps the longest reach). <b>BB Barrage +18%</b>, <b>Missile Bot 1,500 per hit</b>.": "<b>远程射程强化</b> — 奶瓶、石头、BB弹、能量饮料、导弹机器人、激光炮机器人都能在更远处射击（狙击手保持最远射程）。<b>BB步枪乱射 +18%</b> · <b>导弹机器人一击1500</b>。",
   "Use the queue (5 slots) to flood units right before an evolve or ultimate.": "活用召唤队列(最多5格)，在进化或终极技能之前一口气放出大量单位。",
   "7 Chapters of a Life": "人生7阶段流程",
   "How to Play": "玩法说明",
@@ -2926,6 +3020,12 @@ const T_ZH = {
   "RNG": "射程",
   "SPD": "攻速",
   "<div class=\"lf-h\">HOW IT WORKS</div><ul class=\"lf-list\"><li>Top 20 fastest clear times for each difficulty (Easy · Normal · Hard).</li><li>Finish a run and register your nickname on the victory screen — once per run.</li><li>Nicknames: <b>Korean, English, numbers, common symbols and spaces</b>, 2–16 characters (trimmed). Angle brackets and quotes are blocked.</li><li>Sorted by clear time; ties go to the record set first.</li></ul>": "<div class=\"lf-h\">规则说明</div><ul class=\"lf-list\"><li>显示各难度（简单 · 普通 · 困难）的最快通关时间 <b>TOP 20</b>。</li><li>在胜利界面登记昵称后，纪录就会上榜 — 每局仅限 1 次。</li><li>昵称可使用<b>韩文·英文·数字·一般符号·空格</b>，2~16字（自动整理首尾空格 · &lt;&gt; 与引号无法输入）。</li><li>按通关时间由短到长排序，成绩相同时先达成的纪录在前。</li></ul>",
+  "Enemy breather  ": "敌方休整  ",
+  "⚠ ENEMY LAST STAND — SHIELD UP!": "⚠ 敌方背水一战 — 护盾展开！",
+  "Frost shield · emergency guard · slow aura — break the shield first!": "寒冰护盾 · 紧急守备队 · 减速光环 — 先打破护盾！",
+  "SHIELD!": "护盾！",
+  "🛡 ENEMY SHIELD BROKEN!": "🛡 敌方护盾破碎！",
+  "Frost aura lifted — finish the base!": "寒冰光环消散 — 了结基地吧！",
   "/s": "/秒"
 };
 /* v41: English 원문 → 日本語 */
@@ -3031,10 +3131,10 @@ const T_JA = {
   "Basic Controls": "基本操作",
   "Chapter Up & Full Heal": "世代進化 & 回復",
   "⚡ The moment you evolve, your base and every living ally unit heal to 100% HP!": "⚡ 進化した瞬間、味方拠点と生存中の全ユニットのHPが100%回復！",
-  "Chapter 7 ATK Booster also restores your base and units to full HP.": "第7章の攻撃強化を押した時も拠点とユニットが全回復。",
+  "Ch.7 ATK Booster also heals to full · Chapter Up XP 4→5 8,200 / 5→6 15,000 / 6→7 56,000 (longer each chapter) · watch the translucent timer at bottom-left.": "第7章の攻撃強化でも全回復 · 進化XP 4→5段階 8,200 / 5→6 15,000 / 6→7 56,000（後半ほど長い）· 左下の半透明タイマーで経過時間を確認。",
   "<b>Evolve when your base is low</b> to survive one more push.": "<b>拠点HPが低い時に進化</b>すれば、もう一押し耐えられる。",
   "Fallen units do not return — summon before you evolve.": "倒れたユニットは戻らない — 進化の直前に召喚しておこう。",
-  "The enemy heals its base when it evolves too — watch its timing and mass firepower.": "敵も世代が上がると拠点が回復する — 敵の進化タイミングを見て火力を集めよう。",
+  "The enemy heals its base when it evolves too — and takes a <b>breather</b> (longer rest) every 2 waves: mass units in that gap. At <b>50% base HP</b> it triggers a one-time <b>Last Stand</b> — frost shield + emergency guards + slow aura; <b>break the shield first</b> to lift the frost.": "敵も世代が上がると拠点が回復し、<b>2ウェーブごとに休息</b>（長めの休止）で一息つく——その隙に数を集めて敵基地を攻めろ。敵基地HPが<b>50%以下</b>になると1回<b>最後の抵抗</b>（冷気シールド＋緊急守備隊＋スロウのオーラ）が発動、<b>まずシールドを壊せ</b>。",
   "Turret Build & Upgrade": "タレット建設 & 強化",
   "<b>Up to 4 floors on your base.</b> [Build] adds an empty floor; [Turret Up] buys and upgrades that floor from Lv.1→8. Every floor fires on its own.": "<b>拠点のタワーは最大4層。</b>[1F建設]で空き地を増やし、[タレット強化]でその層の武器を Lv.1→8 まで購入・強化。層ごとに独立して射撃。",
   "Turret range reaches about half the field at Lv.5 and <b>the enemy base at Lv.8 max.</b> <b>Lv.1 Fire Arrow</b> leaves a <b>2-second burning patch</b> (0.25s ticks; <b>overlap stacks damage</b>; enemy Lv.1 same).": "タレット射程は Lv.5 で戦場の約半分、<b>Lv.8 最大で敵基地に届く。</b> <b>Lv.1火矢</b>は着弾点に<b>2秒間燃える炎</b>を残す（0.25秒ごとに範囲ダメージ・<b>重なるとダメージ重複</b>・敵Lv.1も同じ）。",
@@ -3045,7 +3145,7 @@ const T_JA = {
   "<b>Tank knockback immunity</b> — every tank (slot 2, all 7 chapters) ignores knockback from any hit: normal attacks, elite slams, charges and blasts.": "<b>タンクのノックバック無効</b> — 全7世代のタンク(2番)は通常攻撃・エリート強打・突進・爆発など、どんな被弾でも下がらない。",
   "<b>Elite (slot 4)</b> costs 3× with a 4s cooldown, but delivers a splash slam, takes half slow, and resists knockback by chapter — the Ch.7 Archangel cannot be pushed back.": "<b>エリート(4番)</b>は価格3倍・クールダウン4秒だが範囲強打でスローも半分。世代が高いほどノックバックに強く、第7章アークエンジェルは押されない。",
   "<b>Barrier</b> — Sniper (Ch.5) and Laser Cannon Bot (Ch.7) spawn with a barrier that blocks one hit — and <b>one whole ultimate attack</b>.": "<b>バリア</b> — スナイパー(第5章)とレーザーキャノンボット(第7章)は1回防御バリアを持ち、通常攻撃はもちろん<b>アルティメット攻撃も丸ごと1回防ぐ。</b>",
-  "<b>Longer ranged reach</b> — Bottle, Rock, Pellet, Energy Drink, Missile Bot and Laser Cannon Bot all fire from further back (the Sniper keeps the longest reach).": "<b>遠距離の射程強化</b> — 哺乳瓶・石・BB弾・エナジードリンク・ミサイルボット・レーザーキャノンボットがより遠くから射撃（スナイパーは最長射程を維持）。",
+  "<b>Longer ranged reach</b> — Bottle, Rock, Pellet, Energy Drink, Missile Bot and Laser Cannon Bot all fire from further back (the Sniper keeps the longest reach). <b>BB Barrage +18%</b>, <b>Missile Bot 1,500 per hit</b>.": "<b>遠距離の射程強化</b> — 哺乳瓶・石・BB弾・エナジードリンク・ミサイルボット・レーザーキャノンボットがより遠くから射撃（スナイパーは最長射程を維持）。<b>BB弾乱射 +18%</b> · <b>ミサイルボット一撃1500</b>。",
   "Use the queue (5 slots) to flood units right before an evolve or ultimate.": "召喚待機列(最大5枠)を活用し、進化やアルティメットの直前にユニットを一気に送り出そう。",
   "7 Chapters of a Life": "人生7世代の流れ",
   "How to Play": "遊び方",
@@ -3108,6 +3208,12 @@ const T_JA = {
   "RNG": "射程",
   "SPD": "速度",
   "<div class=\"lf-h\">HOW IT WORKS</div><ul class=\"lf-list\"><li>Top 20 fastest clear times for each difficulty (Easy · Normal · Hard).</li><li>Finish a run and register your nickname on the victory screen — once per run.</li><li>Nicknames: <b>Korean, English, numbers, common symbols and spaces</b>, 2–16 characters (trimmed). Angle brackets and quotes are blocked.</li><li>Sorted by clear time; ties go to the record set first.</li></ul>": "<div class=\"lf-h\">記録ルール</div><ul class=\"lf-list\"><li>各難易度（イージー · ノーマル · ハード）の最速クリアタイム <b>TOP 20</b> を表示します。</li><li>勝利画面でニックネームを登録すると記録が載ります — 1プレイにつき1回。</li><li>ニックネームは<b>韓国語・英語・数字・一般記号・スペース</b>が使用可能、2〜16文字（前後の空白は自動整理 · &lt;&gt; と引用符は入力できません）。</li><li>クリアタイムが短い順、同じ場合は先に達成した記録が上です。</li></ul>",
+  "Enemy breather  ": "敵の休息  ",
+  "⚠ ENEMY LAST STAND — SHIELD UP!": "⚠ 敵の最後の抵抗 — シールド展開！",
+  "Frost shield · emergency guard · slow aura — break the shield first!": "冷気シールド · 緊急守備隊 · スロウのオーラ — まずシールドを壊せ！",
+  "SHIELD!": "シールド！",
+  "🛡 ENEMY SHIELD BROKEN!": "🛡 敵シールド破壊！",
+  "Frost aura lifted — finish the base!": "冷気のオーラが消えた — 基地を仕留めろ！",
   "/s": "回/s"
 };
 function L(en, ko){
@@ -3216,6 +3322,8 @@ const ERA_SCALE = [1, 2.05, 4.1, 8.2, 16.0, 31.0, 60.0];   // v45: 후반 터렛
 /* v16: 단계 체류시간을 늘리면서 '처치 XP'도 조금 올려 잡몹 사냥으로도 XP가 차게 맞춘다(×1.35) */
 const KILL_XP   = [ [4,5,4,13], [9,15,11,39], [10,15,12,39], [38,61,49,158], [68,113,90,294], [124,208,166,540], [150,250,200,650] ];   /* v42: 3단계(청소년기) 처치 XP 절반 — 규희님 '3단계가 너무 빨리 지나간다' */ // [근접, 탱커, 원거리, 정예] 처치 XP
 let XP_PASSIVE = 0.010;             // 초당 패시브 XP = 다음 시대 필요 XP × 이 값
+/* v46: 단계별 패시브 XP 배율 — 뒤 단계(4·5·6단계)일수록 XP 바가 천천히 차도록 낮춘다 (3단계 0.75 는 v42 값 유지) */
+const XP_PASSIVE_ERA = [1, 1, 0.75, 0.85, 0.72, 0.64];
 let ENEMY_XP_PASSIVE = 0.0045;      // 적 패시브 XP 기본 배율 (× 난이도 xpMul)
 let ENEMY_KILL_XP = 0.42;           // 적이 아군을 잡아 얻는 XP 배율 (적 시대 폭주 방지)
 const ULT_PASSIVE = 1.7;            // v22: 초당 궁극기 게이지 3.0 → 1.7 (단독 59초에 100% — 궁극기 남발 방지)
@@ -3302,6 +3410,7 @@ const DIFFS = {
     turretLvP: [0, 1, 0, 1, 1, 1, 2],
     prodMul: 0.80,   /* v43: 유닛 생산 쿨다운 ×0.80 (20% 단축 → [0.68, 1.16, 1.00, 2.24]초) */
     eBase0Mul: 2.00,   /* v44: 1단계 적 기지 체력 ×2.00 (1346 → 2692) — 초반 51초 러시 차단 */
+    guardShield: 0.10, guardFree: 2,   /* v46: 적 기지 50% 이하 최후의 저항 — 보호막 10% · 긴급 수비 2기 (이지는 가볍게) */
   },
   normal: {
     key: 'normal', name: '노말', en: 'NORMAL', color: '#ffe08a',
@@ -3315,6 +3424,7 @@ const DIFFS = {
     turretLvP: [0, 1, 2, 2, 4, 5, 6],     // v15: 플레이어 시대 기준 적 터렛 레벨(적이 시대에서 뒤처져도 저격수 때부터 강화)
     prodMul: 0.85,   /* v43: 유닛 생산 쿨다운 ×0.85 (15% 단축 → [0.72, 1.23, 1.06, 2.38]초) */
     eBase0Mul: 1.30,   /* v44: 1단계 적 기지 체력 ×1.30 (2808 → 3650) — 초반 51초 러시 차단 */
+    guardShield: 0.16, guardFree: 3,   /* v46: 적 기지 50% 이하 최후의 저항 — 보호막 16% · 긴급 수비 3기 */
     late: { from: 4, hp: 1.62, dmg: 1.46, spawn: 0.52, waveAdd: 5, waveGap: 0.59, tempo: 1.40, income: 1.86, capAdd: 4,   // v45: hp 1.82→1.62 · dmg 1.63→1.46 (노말 후반 압박 완화) · v31: hp 1.76→1.82 · dmg 1.58→1.63 · waveAdd 4→5 · waveGap 0.62→0.59 · income 1.82→1.86 · v27: waveAdd 2→4 · v25: hp 1.62→1.76 · dmg 1.45→1.58 · income 1.70→1.82
             strikeDmg: 1.60, strikeGap: 0.49, strikePct: 0.85, strikeAdd: 1,   // v31: 0.94→0.85 · v29: 1.10 → 0.94 · v27: 노말 후반 포격 소폭 강화
             tDmg: 1.10, tCd: 0.95, tRng: 1.16, tSplash: 1.60,   /* v45: tDmg 1.30→1.10 · tCd 0.85→0.95 (후반 적 터렛 완화) */
@@ -3331,7 +3441,7 @@ const DIFFS = {
     /* v42 하드 정밀 조정: uHp 2.5→2.25 · uDmg 2.2→2.0 · late.hp 1.62→1.42 · late.dmg 1.52→1.32 — 공략 공식(guide 봇)으로 하드 6/16 아슬아슬 클리어, 스팸은 하드 0/12 */
     /* v43: 생산 쿨다운 5% 단축(prodMul 0.95)으로 쉬워진 하드를 보정 — uHp 2.1→2.15 · uDmg 1.85→1.9 (+2.4%/+2.7%).
        실측(__lwBalance 1500초): guide 하드 31/60 승(51.7% · 최소 기력 0~21%) · 스팸(cheap) 하드 0/48 · smart 하드 26/36(72.2%) */
-    rubber: 1.0, catchup: 0.50, uHp: 2.15, uDmg: 1.9, over: 3, needMul: 1.08,   // v43: uHp 2.1→2.15 · uDmg 1.85→1.9                     // v38: 넓어진 전장+원거리 +15%로 하드 적 유닛 배율을 v36 수준(2.5/2.2)으로 환원 (스마트 봇 50% — v37 28~50% 유지) · v37: uHp 2.5→2.8 · uDmg 2.3→2.5 · catchup 0.45→0.50 · needMul 1.05→1.08
+    rubber: 1.0, catchup: 0.50, uHp: 2.05, uDmg: 1.80, over: 3, needMul: 1.08,   // v46: 5단계(era 4) 체류가 길어진 만큼 하드 보정 — uHp 2.15→2.05 · uDmg 1.9→1.80 (guide 하드 8/16 = 50%) · v43: uHp 2.1→2.15 · uDmg 1.85→1.9                     // v38: 넓어진 전장+원거리 +15%로 하드 적 유닛 배율을 v36 수준(2.5/2.2)으로 환원 (스마트 봇 50% — v37 28~50% 유지) · v37: uHp 2.5→2.8 · uDmg 2.3→2.5 · catchup 0.45→0.50 · needMul 1.05→1.08
     counterCd: 14, counterFree: 3, eliteBurst: 3, lsHp: 0.63, lsXp: 0.38, evoHp: 0.64, evoT: 105,  // v37: 반격 16→14 · 벼랑끝 0.60→0.63 / 0.40→0.38 · 도약 압박 0.62→0.64 / 115→105
     strikeGap: 25, strikeN: 3, strikePct: 0.028, eBaseMul: 4.5,   // v37: 27→25 · 0.0245→0.028 · 적 기지 3.75→4.5
     /* v37: 5시대부터 적 터렛 5/6/6 (v36 과 동일) · 출격 편성은 FOE_COMP_ERA.hard 세대별 표로 */
@@ -3339,7 +3449,8 @@ const DIFFS = {
     turretLvP: [0, 2, 2, 3, 5, 6, 6],   /* v43: 1단계 적 터렛 1→0 */
     prodMul: 0.95,   /* v43: 유닛 생산 쿨다운 ×0.95 (5% 단축 → [0.81, 1.38, 1.19, 2.66]초) */
     eBase0Mul: 1.20,   /* v44: 1단계 적 기지 체력 ×1.20 (5265 → 6318) — 초반 51초 러시 차단 */
-    late: { from: 4, hp: 1.12, dmg: 1.06, /* v44: 1.29→1.12 · 1.21→1.06 (탱커·원거리 가격 교환으로 약해진 공략 봇 보정 — guide 하드 승률 40%→~57%·아슬아슬 유지, 스팸 하드 0%) */ spawn: 0.70, waveAdd: 5, waveGap: 0.70, tempo: 1.22, income: 1.64, capAdd: 0,   // v37: hp 1.54→1.62 · dmg 1.45→1.52 · spawn 0.72→0.70 · waveAdd 4→5 · waveGap 0.74→0.70 · tempo 1.18→1.22 · income 1.56→1.64
+    guardShield: 0.20, guardFree: 4,   /* v46: 적 기지 50% 이하 최후의 저항 — 보호막 20% · 긴급 수비 4기 (하드는 아슬아슬) */
+    late: { from: 4, hp: 0.95, dmg: 0.92, /* v46: 1.12→0.95 · 1.06→0.92 (xpNeed 상향으로 길어진 5단계 공방을 버티게 하드 보정 — guide 하드 ~50% 아슬아슬) · v44: 1.29→1.12 · 1.21→1.06 */ spawn: 0.70, waveAdd: 5, waveGap: 0.70, tempo: 1.22, income: 1.64, capAdd: 0,   // v37: hp 1.54→1.62 · dmg 1.45→1.52 · spawn 0.72→0.70 · waveAdd 4→5 · waveGap 0.74→0.70 · tempo 1.18→1.22 · income 1.56→1.64
             strikeDmg: 1.42, strikeGap: 0.60, strikePct: 1.28, strikeAdd: 0,   // v37: 1.37→1.42 · 0.62→0.60 · 1.20→1.28
             tDmg: 1.00, tCd: 0.95, tRng: 1.15, tSplash: 1.58,   /* v45: tDmg 1.14→1.00 · tCd 0.90→0.95 (후반 적 터렛 완화) */               // v37: 1.10→1.14 · 0.92→0.90 · 1.14→1.15 · 1.55→1.58
             ultPeriod: 28, ultN: 8, ultDmg: 1.92, ultPct: 0.252, ultRad: 79, ultBasePct: 0.037 },   // v37: 30→28 · 1.85→1.92 · 0.245→0.252 · 78→79 · 0.035→0.037
@@ -3442,6 +3553,18 @@ const FIREPOOL = {
   maxM: 14,        // 모바일 동시 장판 상한
 };
 const RUSH_EVO_HP = 0.65;   // v44: 적 1단계 기지가 이 비율 이하로 깎이면 즉시 2단계 긴급 도약
+/* ---- v46: 적 웨이브 숨고르기 + 적 기지 HP 50% 이하 '최후의 저항' 페이즈 ---- */
+const FOE_BREATH = { every: 2, mul: 1.8 };   // 2웨이브마다 긴 휴지기(×1.8) — 아군이 물량을 모아 적 기지를 칠 틈
+const GUARD = {
+  hp: 0.50,        // 발동 조건: 적 기지 HP 50% 이하
+  shieldPct: 0.16, // 보호막 = 적 기지 최대 HP 의 16% (난이도별 DIFFS[k].guardShield 가 있으면 그 값)
+  free: 3,         // 긴급 수비 무료 결사대 (난이도별 DIFFS[k].guardFree)
+  pulse: 2.4,      // 한파 슬로우 파동 간격(초)
+  slowDur: 2.9,    // 파동에 묶인 아군 슬로우 지속(초)
+  slowSpd: 0.62,   // 한파 슬로우 이동속도 배율
+  slowCd: 1.22,    // 한파 슬로우 공격 간격 배율
+  aura: 150,       // 적 기지 앞 이 거리(월드 × FIELD_K) 안의 아군이 한파 대상
+};
 const TURRET_ERA = [1, 2.0, 3.6, 7, 11.5, 17, 25];  // v22 유지: 시대배 가격 배율 — 후반 풀업은 사실상 장기 목표
 const ENEMY_SPAWN_DELAY = [0.85, 0.72, 0.62, 0.52, 0.46, 0.42, 0.46]; // (구 v21 연속 스폰 간격 — v22 웨이브 스폰에서는 미사용)
 /* v22: 적 AI 웨이브 — [묶음 출격 → 휴지기] 반복.
@@ -3509,7 +3632,7 @@ const ERAS = [
   },
   {
     tag: '2단계', name: '아동기', alias: '어린이',
-    baseHp: 2800, income: 5.1, xpNeed: 600,      // v25: 500 → 600 (×1.20) · v16: 200 → 500
+    baseHp: 2800, income: 5.1, xpNeed: 720,      // v46: 600 → 720 (+20%) · v25: 500 → 600 (×1.20) · v16: 200 → 500
     ult: { name: '유니콘 무적 킥보드', hint: '8초간 무적 킥보드로 돌격!' },
     units: [
       { name: '킥보드 돌격', role: 0, cost: 4, hp: 132, dmg: 15, cd: 0.50, range: 28, speed: 72, rush: 1, dr: 0.10 },   // v45: 공격 16→15 · 체력 120→132 · 방어 0.10 · v39: cd 0.7→0.50 · speed 61→72
@@ -3533,7 +3656,7 @@ const ERAS = [
   },
   {
     tag: '4단계', name: '청년기', alias: '성인',
-    baseHp: 21000, income: 21, xpNeed: 3700,     // v29: 2450 → 3700 (×1.51) · v25: 2050 → 2450 (×1.20) · v16: 950 → 2050
+    baseHp: 21000, income: 21, xpNeed: 8200,     // v46: 3700 → 8200 (×2.22 — 뒤로 갈수록 필요 경험치가 커지도록 3단계 7800 보다 위로) · v29: 2450 → 3700 (×1.51) · v25: 2050 → 2450 (×1.20) · v16: 950 → 2050
     ult: { name: '오토바이 질주', hint: '오토바이로 적진을 휩쓸며 종단!' },
     units: [
       { name: '복싱 파이터', role: 0, cost: 9, hp: 572, dmg: 62, cd: 0.50, range: 32, speed: 28, dr: 0.10 },   // v45: 공격 68→62 · 체력 520→572 · 방어 0.10 · v39: cd 0.7→0.50 · speed 21→28
@@ -3546,7 +3669,7 @@ const ERAS = [
   },
   {
     tag: '5단계', name: '전성기', alias: '군인',
-    baseHp: 55000, income: 45, xpNeed: 7800,     // v29: 4300 → 7800 (×1.81) · v25: 3600 → 4300 (×1.19) · v16: 1700 → 3600
+    baseHp: 55000, income: 45, xpNeed: 15000,    // v46: 7800 → 15000 (×1.92 — 5단계 체류 연장) · v29: 4300 → 7800 (×1.81) · v25: 3600 → 4300 (×1.19) · v16: 1700 → 3600
     ult: { name: '수류탄 폭격', hint: '적진 전방에 수류탄을 퍼붓는다!' },
     units: [
       { name: '돌격소총병', role: 0, cost: 16, hp: 1210, dmg: 130, cd: 0.50, range: 34, speed: 28, dr: 0.10 },   // v45: 공격 143→130 · 체력 1100→1210 · 방어 0.10 · v39: cd 0.7→0.50 · speed 21→28
@@ -3558,12 +3681,12 @@ const ERAS = [
   },
   {
     tag: '6단계', name: '미래기', alias: '로봇',
-    baseHp: 150000, income: 92, xpNeed: 30000,   // v29: 11000 → 30000 (×2.73) · v25: 9200 → 11000 (×1.20) · v23: 117 → 92 · v16: 5200 → 9200
+    baseHp: 150000, income: 92, xpNeed: 56000,   // v46: 30000 → 56000 (×1.87 — 6단계 체류 연장) · v29: 11000 → 30000 (×2.73) · v25: 9200 → 11000 (×1.20) · v23: 117 → 92 · v16: 5200 → 9200
     ult: { name: '드론 공습', hint: '드론 편대가 상공에서 적진을 폭격!' },
     units: [
       { name: '경량 배틀봇', role: 0, cost: 29, hp: 2420, dmg: 260, cd: 0.50, range: 36, speed: 29, dr: 0.10 },   // v45: 공격 286→260 · 체력 2200→2420 · 방어 0.10 · v39: cd 0.7→0.50 · speed 22→29
       { name: '타이탄봇', role: 1, cost: 64, hp: 7100, dmg: 468, cd: 1.0, range: 36, speed: 16.5, dr: 0.60 },   // v44: cost 88→64 (가격 오름차순 — 탱커 $64 < 원거리 $65)
-      { name: '미사일봇', role: 2, cost: 65, hp: 1300, dmg: 1020, cd: 1.0, range: 430, speed: 10.5 },   // v44: 원거리 가격은 v43 65 유지 · v41: range 354→430 (+21.5%) · v36: 158→255 · dmg 754→1020 · v39: 295→354
+      { name: '미사일봇', role: 2, cost: 65, hp: 1300, dmg: 1500, cd: 1.0, range: 430, speed: 10.5 },   // v46: dmg 1020→1500 (+47%) — 특수 효과 없이 순수 화력 딜러 · v44: 원거리 가격은 v43 65 유지 · v41: range 354→430 (+21.5%) · v36: 158→255 · dmg 754→1020 · v39: 295→354
       /* v17: 4번 슬롯 — 초고가 정예(보스급). 돈 모아 한 기 뽑으면 전선을 뒤집는다 */
       { name: '오메가 메카', role: 3, cost: 450, hp: 26800, dmg: 1660, cd: 1.35, range: 54, speed: 13, dr: 0.64, splash: 36, elite: 1 },
     ],
@@ -3587,6 +3710,8 @@ const HERO_UNICORN = { hero: 'unicorn', era: 1, role: 0, name: '유니콘 킥보
 /* v19: 3단계 궁극기 '비비탄 소총 난사' 초장거리화 — 사거리를 전장 전체로 늘려 아군 기지에서 쏴도 적 기지 앞까지 닿는다 */
 let BB_ULT_RANGE    = W + 20;      // 전장 전체(+여유) — resize 에서 W 와 함께 갱신 (아군 기지에서 적 기지까지 한 번에 커버)
 const BB_HERO_SPEED = [640, 760];  // 영웅 비비탄 탄속 (v18 250~320 → v19 640~760)
+const BB_ULT_ALLY_MUL = 0.13;   // v46: 궁극기 '비비탄 소총 난사' 전군 탄 피해 = 비비탄 소총 데미지 × 이 배율 (0.11→0.13, +18%)
+const BB_ULT_HERO_MUL = 0.26;   // v46: 영웅 비비탄 소총수 탄 피해 = 비비탄 소총 데미지 × 이 배율 (0.22→0.26, +18% · 탄착 스플래시도 같은 배율)
 const BB_ALLY_SPEED = [500, 620];  // 궁극기 중 아군 전군 비비탄 탄속
 const HERO_BB      = { hero: 'bb',      era: 2, role: 2, name: '비비탄 소총수',   hp: 600, dmg: 1,  cd: 0.1,  range: BB_ULT_RANGE, speed: 14, life: 6.5, baseMul: 1 };
 
@@ -3727,6 +3852,9 @@ function newSide(isFoe) {
     wvPhase: null, wvT: 0, wvLeft: 0, wvNo: 0, wvSpawned: 0,   // v22: 적 웨이브 상태(출격 march ↔ 휴지 rest)
     eliteCd: 0, eliteT: 0,                       // (구) v17 정예 쿨다운 / 적 AI 정예 타이머
     queue: [],                                   // v19: 전쟁시대식 생산 대기열 [{role, t, cost}] — 최대 5칸
+    /* v46: 기지 보호막 · 최후의 저항 · 웨이브 숨고르기 */
+    shield: 0, shieldMax: 0, shieldFlash: 0, shieldAcc: 0, shieldT: 0,
+    guard: 0, guardT: 0, guardPulseT: 0, wvBreath: 0, breathNo: 0,
   };
 }
 
@@ -3749,6 +3877,8 @@ function resetGame(keepMenu) {
     shake: 0, flash: 0, bbUntil: -1, bbCast: 0, kills: 0, over: null, earn: 0,
     diff: diffKey, eDmgAcc: 0,
     clearTime: 0, lbState: 'idle', lbErr: '',      // v37: 최단 클리어 랭킹보드
+    eShieldDmg: 0, eShieldHits: 0, guardPulses: 0, shieldBreaks: 0,   // v46 QA: 적 보호막이 흡수한 피해 · 한파 파동 횟수 · 보호막 파괴 횟수
+    reviveUsed: false, reviveCount: 0,             // v46: 광고 부활(reviveWithAd) — 판당 1회 제한
   };
   if (typeof LB !== 'undefined') LB.myRow = null;
   T = 0; speed = 1; last = (typeof performance !== 'undefined' ? performance.now() : 0);
@@ -3977,7 +4107,7 @@ function auFail(key) {
 /* v41: zh/ja 보이스는 파일 대신 페이지에 심은 data URI(VO_INLINE)에서 읽는다 — 없으면 기존 audio/ 파일 */
 function auSoundSrc(key) {
   try { if (typeof VO_INLINE !== 'undefined' && VO_INLINE[key]) return VO_INLINE[key]; } catch (e) {}
-  return AU.dir + key + '.mp3?v=45';   /* v45: 캐시 버스터 */
+  return AU.dir + key + '.mp3?v=46';   /* v46: 캐시 버스터 */
 }
 function auFetchBuf(url, cb) {
   try {
@@ -4148,7 +4278,7 @@ function ensureBgmEl(name) {
   a.loop = true;
   a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', '');
   a.setAttribute('data-aud', name);
-  a.src = AU.dir + name + '.mp3?v=45';   // v45: 캐시 버스터
+  a.src = AU.dir + name + '.mp3?v=46';   // v46: 캐시 버스터
   a.addEventListener('error', function () {
     AU.dead[name] = 1;
     if (AU.errors.indexOf(name) < 0) AU.errors.push(name);
@@ -4779,6 +4909,7 @@ function evolveEnemy(reason) {
   e.maxHp = baseHpOf(true, e.era); e.hp = e.maxHp;
   e.turret = enemyTurretLv();
   e.eraT = 0;                                      // v27: 시대 체류 시간 초기화
+  e.guard = 0; e.shield = 0; e.shieldMax = 0; e.guardT = 0; e.guardPulseT = 0; e.shieldAcc = 0;   // v46: 새 시대로 도약하면 최후의 저항 보호막·한파 초기화
   /* v37d: 적 세대 진화 경보 멘트 — 세대명 + 적 진영 회복 · 더 강한 유닛 출격 안내 */
   setBanner(L('⚠️ ENEMY ERA UP!', '⚠️ 상대 세대 진화!'),
     eraFull(e.era) + L(' · Enemy base healed · stronger units incoming', ' · 적 진영 회복 · 더 강한 유닛 출격') + (reason === 'LAST' ? L(' · last stand', ' · 벼랑끝 도약') : (reason === 'RUSH' ? L(' · early rush defense', ' · 초반 러시 긴급 도약') : '')), '#ff7b7b');
@@ -5053,6 +5184,19 @@ function damageBase(side, dmg, src) {
       if (G.e && G.e.wvPhase === 'rest') { G.eBaseUnitRestHits = (G.eBaseUnitRestHits || 0) + 1; G.eBaseUnitRestDmg = (G.eBaseUnitRestDmg || 0) + dmg; }
     }
   }
+  /* v46: 적 기지 최후의 저항 보호막 — 보호막이 먼저 피해를 흡수하고, 다 깎이면 남은 피해만 기지 HP 로 */
+  if (side === 1 && s.shield > 0) {
+    const ab = Math.min(s.shield, dmg);
+    s.shield -= ab; dmg -= ab;
+    G.eShieldDmg = (G.eShieldDmg || 0) + ab; G.eShieldHits = (G.eShieldHits || 0) + 1;
+    s.shieldAcc = (s.shieldAcc || 0) + ab;
+    if (!s.shieldT || T - s.shieldT > 0.25) {
+      addFloat(BASE_ENEMY_X - 26, GY - 150, '🛡 -' + fmtNum(s.shieldAcc), '#8fd8ff', 13);
+      s.shieldAcc = 0; s.shieldT = T;
+    }
+    if (s.shield <= 0.0001) { s.shield = 0; breakEnemyShield(); }
+    if (dmg <= 0.0001) return;
+  }
   // v6: 우리 기지는 터렛 단계 + 7시대 공격력 강화로 받는 피해가 줄어든다 (합산 상한 60%)
   if (side === 0) {
     G.pBaseUnitDmg = (G.pBaseUnitDmg || 0) + (src === 'unit' ? dmg : 0);   // v27 QA: 내 기지가 적 유닛에게 맞은 피해
@@ -5091,6 +5235,48 @@ function endGame(result) {
   updateDiffUI();
 }
 
+/* =====================================================================
+   v46: 광고 시청 부활 훅 — reviveWithAd()
+   ---------------------------------------------------------------------
+   · 기본 비활성: 지금은 무료 부활을 켜서 밸런스를 망치지 않는다.
+     CrazyGames 보상형 광고 SDK(window.CrazyGames.SDK.ad.requestAd)가 실제로 연결되면
+     CG.hasRewardedAd() 가 true 가 되고, 그때부터 패배 모달의 #ovReviveBtn 이 나타나 reviveWithAd() 를 부른다.
+   · 부활 효과: 아군 기지 HP 100% + 궁극기 게이지 100% 즉시 충전 · 판당 1회 제한(G.reviveUsed).
+   · 광고 '끝까지 시청'(adFinished) 콜백에서 applyRevive() 가 실행된다.
+   ===================================================================== */
+const AD_REVIVE = { enabled: false, auto: true, grantBaseHp: 1.0, grantUlt: 100 };
+function adReviveAvailable() {
+  return !!(AD_REVIVE.enabled || (AD_REVIVE.auto && CG.hasRewardedAd()));
+}
+/* 광고 시청 완료(또는 보상 지급) 시 실제 부활 적용 — 아군 기지 HP 100% + 궁극기 100% 충전, 판당 1회 */
+function applyRevive() {
+  if (!G || state !== 'over' || G.over !== 'lost') return false;
+  if (G.reviveUsed) return false;                 // 판당 1회 제한
+  G.reviveUsed = true;
+  G.reviveCount = (G.reviveCount || 0) + 1;
+  G.p.hp = Math.round(G.p.maxHp * AD_REVIVE.grantBaseHp);   // 아군 기지 HP 100%
+  G.p.ult = AD_REVIVE.grantUlt;                             // 궁극기 게이지 100% 충전
+  G.over = null; G.flash = 0.5; G.shake = 10;
+  state = 'playing';
+  if (UI && UI.overlay) { UI.overlay.classList.add('hidden'); UI.overlay.classList.remove('lose'); }
+  last = (typeof performance !== 'undefined' ? performance.now() : 0);
+  CG.gameplayStart();
+  auBgmKick();
+  setBanner(L('💖 REVIVED!', '💖 부활!'), L('Base HP 100% · Ultimate 100% — back in the fight!', '기지 체력 100% · 궁극기 100% — 다시 싸우자!'), '#ffd1e8');
+  sfx('evolve');
+  spawnSparks(BASE_PLAYER_X + 10, GY - 46, IS_MOBILE ? 10 : 24, ['#ffd1e8', '#7af7ff', '#ffffff', '#ffd166']);
+  lastUI = {}; syncUI();
+  return true;
+}
+/* 보상형 광고를 보고 부활 — 광고 SDK 연결 전(무료 부활 금지)에는 절대 발동하지 않는다 */
+function reviveWithAd() {
+  if (!G || state !== 'over' || G.over !== 'lost') return false;
+  if (G.reviveUsed) return false;                 // 판당 1회 제한
+  if (!adReviveAvailable()) return false;         // 광고 SDK 미연결 → 아무 것도 하지 않음
+  return CG.rewardedAd(function () { applyRevive(); }, function () { /* 광고 실패·중단 → 부활 없음 */ });
+}
+window.reviveWithAd = reviveWithAd;               // 광고 SDK 콜백·콘솔에서 바로 부를 수 있는 전역 훅
+
 function fillOverlay(result) {
   if (!UI) return;
   const won = result === 'won';
@@ -5104,6 +5290,12 @@ function fillOverlay(result) {
     + '<div>' + L('Tower', '타워') + '<b>' + (G.p.tFloors | 0) + L('F', '층') + ' · Lv.' + pTurretBest() + '</b></div>'
     + '<div>' + L('Kills', '처치') + '<b>' + G.kills + '</b></div>'
     + '<div>' + L('Time', '시간') + '<b>' + mins + ':' + (secs < 10 ? '0' : '') + secs + '</b></div>';
+  /* v46: 패배 모달의 광고 부활 버튼 — 보상형 광고 SDK 가 연결돼 있고 이번 판에 아직 부활하지 않았을 때만 보인다 */
+  if (UI.ovReviveBtn) {
+    const canRev = (result === 'lost') && !G.reviveUsed && adReviveAvailable();
+    UI.ovReviveBtn.classList.toggle('hidden', !canRev);
+    setText(UI.ovReviveBtn, L('📺 Watch ad & revive · Base 100% + Ultimate 100%', '📺 광고 보고 부활 · 기지 100% + 궁극기 100%'));
+  }
   updateDiffUI();
   lbRenderSubmit();
 }
@@ -5181,6 +5373,7 @@ function stepUnit(u, dt) {
     if (u.shieldFlash > 0) u.shieldFlash = Math.max(0, u.shieldFlash - dt);   // v34: 배리어 소모 확장 링 잔여 시간
     if (u.hitFlash > 0) u.hitFlash -= dt;
     if (u.slowT > 0) u.slowT -= dt;                // v15: 슬로우 잔여 시간
+    if (u.guardSlowT > 0) u.guardSlowT -= dt;      // v46: 적 기지 최후의 저항 한파 슬로우 잔여 시간
     if (u.kbCd > 0) u.kbCd -= dt;                 // v16: 넉백 면역 잔여 시간
     if (u.kbT > 0 && !isKnockbackImmune(u)) {      // v16: 피격 넉백 — 짧게 뒤로 밀리는 슬라이드 (v40: 탱커는 면역)
       u.kbT -= dt;
@@ -5198,9 +5391,9 @@ function stepUnit(u, dt) {
 
     /* v19: 비비탄 소총 난사 — 사거리를 전장 전체로. 아군 기지 쪽에 서 있어도 상대 진영(적 기지 앞)까지 탄이 닿는다 */
     if (u.side === 0 && T < G.bbUntil && u.hero !== 'bb') {
-      bbMode = true; range = BB_ULT_RANGE; dmg = ERAS[2].units[2].dmg * 0.11; cdMax = 0.11; projKind = 'pellet';
+      bbMode = true; range = BB_ULT_RANGE; dmg = ERAS[2].units[2].dmg * BB_ULT_ALLY_MUL; cdMax = 0.11; projKind = 'pellet';   // v46: 궁극기 비비탄 난사 데미지 0.11→0.13 (+18%)
     } else if (u.hero === 'bb') {
-      bbMode = true; range = BB_ULT_RANGE; dmg = ERAS[2].units[2].dmg * 0.22; cdMax = 0.1; projKind = 'pellet';
+      bbMode = true; range = BB_ULT_RANGE; dmg = ERAS[2].units[2].dmg * BB_ULT_HERO_MUL; cdMax = 0.1; projKind = 'pellet';   // v46: 영웅 비비탄 0.22→0.26 (+18%) · 탄착 스플래시(×4)도 같은 배율
     } else if (u.hero === 'unicorn') {
       /* 근접 영웅 */
     } else if (u.role === 2) {
@@ -5221,6 +5414,7 @@ function stepUnit(u, dt) {
     } else if (u.dmgMul) dmg *= u.dmgMul;
     /* v15: 슬로우에 걸린 유닛은 공격 간격이 조금 길어진다 (이동속도는 이동할 때 배율 적용) */
     if (u.slowT > 0) cdMax *= slowCdMul(u);
+    else if (u.guardSlowT > 0) cdMax *= GUARD.slowCd;   // v46: 한파 슬로우 — 기존 슬로우와 겹치면 더 강한 쪽만
 
     const front = u.x;      // v12: 몸통 중심으로 거리 판정 (예전 ±6 오프셋은 근접 12만큼 '허공 사거리'를 만들었다)
     /* v12: 전선에서 겹쳐 싸우는 2~4번째 줄만 여유 사거리를 받는다.
@@ -5311,7 +5505,7 @@ function stepUnit(u, dt) {
         }
       }
     } else {
-      const nx = u.x + dir * cfg.speed * FIELD_K * (u.slowT > 0 ? slowSpdMul(u) : 1) * dt;   // v38: 넓어진 전장을 같은 시간에 건너도록 이동속도도 전장 배율만큼
+      const nx = u.x + dir * cfg.speed * FIELD_K * (u.slowT > 0 ? slowSpdMul(u) : (u.guardSlowT > 0 ? GUARD.slowSpd : 1)) * dt;   // v46: 한파 슬로우 포함 · v38: 넓어진 전장을 같은 시간에 건너도록 이동속도도 전장 배율만큼
       /* v8 버그수정: 근접 유닛이 적 기지를 지나쳐 x=W-30 에 멈춰 서서
          기지를 영원히 때리지 못하던 문제 — 기지 앞에서 멈춘다. */
       const lo = u.side === 0 ? BASE_PLAYER_X - 2 : BASE_PLAYER_X + 6;
@@ -5726,7 +5920,7 @@ function foeStrike() {
     const nd = poolGet('nade');
     nd.foe = true; nd.sx = BASE_ENEMY_X - 6; nd.sy = GY - 58;
     nd.tx = BASE_PLAYER_X + 10 + k * 26; nd.ty = GY - 4;
-    nd.t = -k * 0.22; nd.dur = 0.72 + k * 0.08; nd.dmg = dmg; nd.rad = 40;
+    nd.t = -k * 0.22; nd.dur = 0.72 + k * 0.08; nd.dmg = dmg; nd.rad = 40; nd.pct = 0;   // v46 버그수정: 풀에 남은 적 궁극기 수류탄의 pct(최대체력 비례 피해)가 일반 포격에 묻어오던 누수 차단
     nd.basePct = (D.strikePct || 0.03) * (LB ? (LB.strikePct || 1) : 1); nd.spin = 0; nd.done = false; nd.cast = 0;   // v39: 포격은 궁극기 아님(1발 단위 방어)
     G.nades.push(nd);
   }
@@ -5779,6 +5973,68 @@ function foeUltimate() {
   sfx('warning');
 }
 
+/* ---- v46: 적 기지 최후의 저항 페이즈 -------------------------------------------
+   적 기지 HP 가 50% 이하로 떨어지는 순간 1회 발동:
+     ① 냉기 보호막 (난이도별 최대 HP 의 10/16/20% — 보호막이 먼저 피해를 흡수)
+     ② 긴급 수비대 (무료 결사대 2/3/4기 + 대공세 웨이브)
+     ③ 한파 슬로우 파동 — 보호막이 버티는 동안 2.4초마다 적 기지 앞(aura)의 아군을 2.9초 둔화 (이동 ×0.62 · 공격 간격 ×1.22)
+   보호막을 다 깎으면 한파가 걷히고(breakEnemyShield) 기지 HP 로 피해가 들어간다.
+   적이 세대 도약(evolveEnemy)하면 보호막·한파는 초기화된다. */
+function startEnemyGuard() {
+  const e = G.e, D = diff();
+  if (!e || e.guard) return;
+  e.guard = 1;
+  const pct = (D && D.guardShield !== undefined) ? D.guardShield : GUARD.shieldPct;
+  const fr = (D && D.guardFree !== undefined) ? D.guardFree : GUARD.free;
+  e.shieldMax = Math.max(1, Math.round(e.maxHp * pct));
+  e.shield = e.shieldMax;
+  e.guardT = 0; e.guardPulseT = GUARD.pulse * 0.45; e.shieldAcc = 0;
+  e.cwT = (D.counterCd || 26);                     // 같은 순간의 반격 웨이브와 겹치지 않게 한 박자 뒤로
+  e.wvBig = true;
+  e.wvFree = Math.max(e.wvFree | 0, fr);           // 긴급 수비대 — 돈 없이 나가는 결사대
+  if (e.wvPhase === 'rest') e.wvT = Math.min(e.wvT, 0.35);
+  setBanner(L('⚠ ENEMY LAST STAND — SHIELD UP!', '⚠ 적 최후의 저항 — 보호막 전개!'),
+    L('Frost shield · emergency guard · slow aura — break the shield first!', '냉기 보호막 · 긴급 수비대 · 한파 슬로우 — 보호막부터 깨라!'), '#8fd8ff');
+  G.shake = Math.max(G.shake, 5); G.flash = Math.max(G.flash, 0.18);
+  sfx('warning');
+  spawnSparks(BASE_ENEMY_X - 20, GY - 70, IS_MOBILE ? 10 : 22, ['#7af7ff', '#d6f6ff', '#ffffff', '#ffd166']);
+  addFloat(BASE_ENEMY_X - 30, GY - 132, L('SHIELD!', '보호막!'), '#8fd8ff', 16);
+  if (WAVE_TRACE.length < 600) WAVE_TRACE.push([Math.round(T), 'GUARD', e.era + 1, Math.round(e.hp / e.maxHp * 100), Math.round(e.money)]);
+}
+function stepEnemyGuard(dt) {
+  const e = G.e;
+  if (!e || !(e.shield > 0)) return;
+  e.guardT = (e.guardT || 0) + dt;
+  e.guardPulseT -= dt;
+  if (e.guardPulseT > 0) return;
+  e.guardPulseT = GUARD.pulse;
+  const span = GUARD.aura * FIELD_K;
+  const x0 = BASE_ENEMY_X - span;
+  let n = 0;
+  for (let i = 0; i < G.units.length; i++) {
+    const u = G.units[i];
+    if (u.dead || u.side !== 0) continue;
+    if (u.x < x0) continue;
+    u.guardSlowT = GUARD.slowDur;
+    n++;
+  }
+  G.guardPulses = (G.guardPulses || 0) + 1;
+  if (G.booms.length < (IS_MOBILE ? 12 : 48)) { const wv = poolGet('boom'); wv.kind = 'frostwave'; wv.x = BASE_ENEMY_X - 8; wv.y = GY - 4; wv.r = span; wv.t = 0; wv.dur = 0.55; G.booms.push(wv); }
+  if (n > 0) { spawnSparks(x0, GY - 20, IS_MOBILE ? 3 : 8, ['#bfeaff', '#ffffff', '#7af7ff']); sfxThrottle('block', 0.3); }
+}
+function breakEnemyShield() {
+  const e = G.e;
+  if (!e) return;
+  e.shield = 0; e.guardPulseT = 0; e.shieldAcc = 0;
+  setBanner(L('🛡 ENEMY SHIELD BROKEN!', '🛡 적 보호막 파괴!'), L('Frost aura lifted — finish the base!', '한파가 걷혔습니다 — 적 기지를 끝장내라!'), '#8fd8ff');
+  G.flash = Math.max(G.flash, 0.2); G.shake = Math.max(G.shake, 5);
+  sfx('boom');
+  spawnSparks(BASE_ENEMY_X - 20, GY - 64, IS_MOBILE ? 10 : 26, ['#8fd8ff', '#ffffff', '#d6f6ff', '#7af7ff']);
+  if (G.booms.length < (IS_MOBILE ? 12 : 48)) { const fb = poolGet('boom'); fb.kind = 'shieldbreak'; fb.x = BASE_ENEMY_X - 14; fb.y = GY - 58; fb.r = 86; fb.t = 0; fb.dur = 0.5; G.booms.push(fb); }
+  G.shieldBreaks = (G.shieldBreaks || 0) + 1;
+  if (WAVE_TRACE.length < 600) WAVE_TRACE.push([Math.round(T), 'SHIELDBREAK', e.era + 1, Math.round(e.hp / e.maxHp * 100), Math.round(e.money)]);
+}
+
 function stepAI(dt) {
   const e = G.e, D = diff();
   const LB = lateForEnemy(D);                 // v15: 5시대부터 적 후반 강화 배율
@@ -5811,6 +6067,9 @@ function stepAI(dt) {
     sfx('warning');
     evolveEnemy('RUSH');
   }
+  /* v46: 적 기지 최후의 저항 — 기지 HP 50% 이하로 떨어지면 1회 발동 (보호막 + 긴급 수비대 + 한파 슬로우) */
+  if (!e.guard && e.era >= 1 && e.hp / e.maxHp <= GUARD.hp) startEnemyGuard();
+  if (e.guard && e.shield > 0) stepEnemyGuard(dt);
   /* v7: 적도 진화 골드를 낸다. 사입을 뚝 끊지 않고, XP 진행도에 따라 '진화 예비비'를 남기는 식으로 모은다 */
   const reserve = e.era >= 6 ? 0 : eraReserve(e.xp / ERAS[e.era].xpNeed, eraUpCost(e.era, true));
   /* v27: 반격 웨이브 — 적 기지가 반피 이하로 떨어지면 결사대 포함 버스트로 되민다 */
@@ -5860,13 +6119,18 @@ function stepAI(dt) {
   const over = D.over || 0;
   const restTbl = FOE_WAVE.rest[D.key] || FOE_WAVE.rest.normal;
   const restNow = function () {
-    return restTbl[Math.min(6, e.era)] * (LB ? (LB.waveGap || 1) : 1) * (0.9 + Math.random() * 0.2);
+    let r = restTbl[Math.min(6, e.era)] * (LB ? (LB.waveGap || 1) : 1) * (0.9 + Math.random() * 0.2);
+    /* v46: 숨고르기 — 웨이브 번호가 FOE_BREATH.every 의 배수면 긴 휴지기로 쉬어 간다 (아군이 물량을 모아 적 기지를 칠 틈) */
+    if (e.wvNo > 0 && (e.wvNo % FOE_BREATH.every) === 0) { r *= FOE_BREATH.mul; e.wvBreath = 1; e.breathNo = e.wvNo; e.breathN = (e.breathN || 0) + 1; }
+    else e.wvBreath = 0;
+    return r;
   };
   if (!e.wvPhase) { e.wvPhase = 'rest'; e.wvT = FOE_WAVE.first[FOE_WAVE.diffIdx[D.key]] || 4.5; e.wvNo = 0; e.wvLeft = 0; e.wvSpawned = 0; }
   if (e.wvPhase === 'rest') {
     e.wvT -= dt;
     if (e.wvT > 0) return;
     /* --- 웨이브 시작: 지금까지 모은 골드로 이번 묶음을 산다 (도약 예비비는 건드리지 않는다) --- */
+    e.wvBreath = 0;   // v46: 숨고르기 끝 — 새 웨이브 출격
     const comp = foeCompAt(D, e.era);              // v37d: 세대별 편성 (고세대일수록 정예·고가 비중↑)
     const avgCost = Math.max(1, comp[0] * U0[0].cost + comp[1] * U0[1].cost + comp[2] * U0[2].cost + (comp[3] || 0) * U0[3].cost);
     const affordN = Math.floor(Math.max(0, e.money - reserve) / avgCost);
@@ -6233,7 +6497,7 @@ function step(dt) {
   if (pngKeepP !== p.era || pngKeepE !== e.era) pngRefreshKeep();
   p.money += ERAS[p.era].income * P_ASSIST_MUL * dt; if (G.earn !== undefined) G.earn += ERAS[p.era].income * P_ASSIST_MUL * dt;   // v27: 자동 수입 ×0.72 · v24 QA: 총 획득 골드 추적
   stepQueue(dt);                                 // v19: 생산 대기열 진행(출격)
-  if (p.era < 6) p.xp += eraNeed(p.era) * XP_PASSIVE * (p.era === 2 ? 0.75 : 1) * dt;   // v25: 상한 캡 제거 — 넘어도 계속 누적 · v42: 3단계(청소년기) 패시브 XP ×0.75 — 체류를 넉넉하게
+  if (p.era < 6) p.xp += eraNeed(p.era) * XP_PASSIVE * (XP_PASSIVE_ERA[p.era] === undefined ? 1 : XP_PASSIVE_ERA[p.era]) * dt;   // v25: 상한 캡 제거 — 넘어도 계속 누적 · v42: 3단계 패시브 XP ×0.75 · v46: XP_PASSIVE_ERA 단계별 배율
   p.ult = Math.min(100, p.ult + ULT_PASSIVE * dt);
   /* v8: 다음 시대 스프라이트를 미리 구워 진화 순간의 멈칫을 없앤다 */
   if (p.era < 6 && !G.preBaked && p.xp > eraNeed(p.era) * 0.45) { G.preBaked = p.era + 1; prebakeEra(p.era + 1); }
@@ -8166,7 +8430,8 @@ function drawUnit(c, u) {
   // v6: 스프라이트 모드에서는 그림자를 스프라이트에 미리 구워 blit 을 반으로 줄인다
   const sprMode = QS();
   if (!sprMode) c.drawImage(shadowSprite(), u.x - 15, GY + yo - 9, 30, 9);  // 벡터 모드 폴백 (그림자 바닥 = 지면)
-  if (u.slowT > 0) drawFrostRing(c, u);          // v16: 얼어붙은 유닛 발밑의 서리 링
+  const frosted = u.slowT > 0 || u.guardSlowT > 0;   // v46: 적 보호막 한파 슬로우도 같은 서리 연출
+  if (frosted) drawFrostRing(c, u);              // v16: 얼어붙은 유닛 발밑의 서리 링
   const phase = T * 11 + u.x * 0.15;
   const walk = u.moving ? Math.sin(phase) : 0;
   const atk = u.atkAnim;
@@ -8279,8 +8544,8 @@ function drawUnit(c, u) {
     if (lg.length < 30) lg.push(u.hero || ((u.side ? 'E' : 'P') + (u.era + 1) + '/r' + u.role) + '@' + Math.round(T));
   }
 
-  // v16: 슬로우 디버프 — 둥근 캡슐 모양의 하늘색 빙결 틴트
-  if (u.slowT > 0) {
+  // v16: 슬로우 디버프 — 둥근 캡슐 모양의 하늘색 빙결 틴트 (v46: 한파 슬로우 포함)
+  if (frosted) {
     let bx, by, bw, bh2;
     if (spr && (spr.bmp || spr.src) && spr.w) { bx = u.x + spr.l; by = GY + yo + spr.t; bw = spr.w; bh2 = spr.h; }
     else { const uh1 = UNIT_H[u.era][u.role] || 40; bx = u.x - 12; by = GY + yo - uh1; bw = 24; bh2 = uh1; }
@@ -8309,7 +8574,7 @@ function drawUnit(c, u) {
     c.fillRect(u.x - 13, GY + yo - uh, 26, uh);
     c.globalAlpha = 1;
   }
-  if (u.slowT > 0) {
+  if (frosted) {
     /* v16: 슬로우 중 표시 — 머리 위 눈결정(❄)을 크게, 둥실거리게 */
     const bh = u.invincible ? 82 : ((UNIT_H[u.era][u.role] || 40) + (u.hp < u.maxHp ? 11 : 0));
     const fy = GY + yo - bh - 11 + Math.sin(T * 5.5 + u.x * 0.2) * 1.3;
@@ -10032,6 +10297,36 @@ function drawBooms(c) {
       c.restore();
       continue;
     }
+    if (b.kind === 'frostwave') {
+      /* v46: 적 보호막 한파 파동 — 적 기지에서 왼쪽으로 퍼지는 냉기 링 */
+      const k2 = 1 - Math.pow(1 - p, 2), a2 = Math.max(0, 1 - p);
+      const r2 = b.r * (0.18 + k2 * 0.86);
+      c.save();
+      c.strokeStyle = 'rgba(143,216,255,' + (a2 * 0.8).toFixed(2) + ')'; c.lineWidth = Math.max(1.2, 3.2 * a2);
+      c.beginPath(); c.ellipse(b.x - r2 * 0.5, b.y, r2 * 0.5, r2 * 0.28, 0, 0, 6.2832); c.stroke();
+      c.strokeStyle = 'rgba(214,246,255,' + (a2 * 0.55).toFixed(2) + ')'; c.lineWidth = 1.2;
+      c.beginPath(); c.ellipse(b.x - r2 * 0.35, b.y - 6, r2 * 0.36, r2 * 0.2, 0, 0, 6.2832); c.stroke();
+      c.restore();
+      continue;
+    }
+    if (b.kind === 'shieldbreak') {
+      /* v46: 적 보호막 파괴 — 시안 파편 링 */
+      const k2 = 1 - Math.pow(1 - p, 2), a2 = Math.max(0, 1 - p);
+      const r2 = b.r * (0.5 + k2 * 0.5);
+      c.save();
+      c.globalAlpha = a2;
+      c.strokeStyle = 'rgba(143,216,255,0.95)'; c.lineWidth = Math.max(1.2, 4 - p * 3);
+      c.beginPath(); c.ellipse(b.x, b.y, r2, r2 * 0.92, 0, 0, 6.2832); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 1.4;
+      c.beginPath(); c.ellipse(b.x, b.y, r2 * 0.7, r2 * 0.64, 0, 0, 6.2832); c.stroke();
+      for (let i = 0; i < 7; i++) {
+        const an = i * 0.8976 + 0.35, d1 = r2 * (0.75 + 0.25 * p);
+        c.fillStyle = i % 2 ? '#8fd8ff' : '#ffffff';
+        c.beginPath(); c.arc(b.x + Math.cos(an) * d1, b.y + Math.sin(an) * d1 * 0.9, 2.2 * a2 + 0.6, 0, 6.2832); c.fill();
+      }
+      c.restore();
+      continue;
+    }
     if (b.kind === 'fireout') {
       /* v44: 2초 후 장판 소멸 — 남아 있던 불기가 바깥으로 퍼지며 옅은 회색 잔향과 함께 사라진다 */
       const a2 = Math.max(0, 1 - p);
@@ -10211,7 +10506,41 @@ function textSprite(str, size, weight, color) {
 }
 let _hudKey = '', _hudL = '', _hudR = '', _hudC = '';
 /* v45: QA 실측용 — drawHUD 가 마지막으로 그린 체력바·라벨 좌표(화면 픽셀). 매 프레임 객체를 새로 만들지 않는다. */
-const HUD_LAST = { land: false, hudTop: 0, w: 0, h: 0, pad: 0, bw: 0, bh: 0, y: 0, bandTop: 0, bandBot: 0, ty: 0, eraX0: 0, eraX1: 0, eraTop: 0, eraBot: 0, wy: 0, wvX0: 0, wvX1: 0, wvTop: 0, wvBot: 0 };
+const HUD_LAST = { land: false, hudTop: 0, w: 0, h: 0, pad: 0, bw: 0, bh: 0, y: 0, bandTop: 0, bandBot: 0, ty: 0, eraX0: 0, eraX1: 0, eraTop: 0, eraBot: 0, wy: 0, wvX0: 0, wvX1: 0, wvTop: 0, wvBot: 0,
+  /* v46: 좌하단 타임어택 타이머 · 적 보호막 표시 · 숨고르기 */
+  timerX0: 0, timerX1: 0, timerY0: 0, timerY1: 0, timerText: '', timerBottom: 0, timerW: 0, timerH: 0,
+  shieldX0: 0, shieldX1: 0, shieldY0: 0, shieldY1: 0, shieldK: 0, breath: 0 };
+/* ---- v46: 적 기지 최후의 저항 냉기 보호막 돔 (월드 좌표) ---- */
+function drawBaseShield(c) {
+  const e = G.e;
+  if (!e || !(e.shield > 0)) return;
+  const k = Math.max(0, Math.min(1, e.shield / Math.max(1, e.shieldMax)));
+  const cx = BASE_ENEMY_X - 14, cy = GY - 68, rx = 84, ry = 70;
+  const t = T, pulse = 0.5 + 0.5 * Math.sin(t * 4.2);
+  c.save();
+  const g = c.createRadialGradient(cx + 16, cy - 16, 6, cx, cy, rx * 1.05);
+  g.addColorStop(0, 'rgba(200,248,255,' + (0.20 + 0.08 * pulse).toFixed(3) + ')');
+  g.addColorStop(0.60, 'rgba(90,200,255,' + (0.13 + 0.05 * pulse).toFixed(3) + ')');
+  g.addColorStop(1, 'rgba(70,160,255,0.02)');
+  c.fillStyle = g;
+  c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, 6.2832); c.fill();
+  c.lineWidth = 2.4; c.strokeStyle = 'rgba(143,216,255,' + (0.62 + 0.30 * pulse).toFixed(3) + ')';
+  c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, 6.2832); c.stroke();
+  c.lineWidth = 1.2; c.strokeStyle = 'rgba(214,246,255,' + (0.30 + 0.22 * pulse).toFixed(3) + ')';
+  c.setLineDash([12, 9]); c.lineDashOffset = -t * 26;
+  c.beginPath(); c.ellipse(cx, cy, rx * 0.88, ry * 0.88, 0, 0, 6.2832); c.stroke();
+  c.setLineDash([]);
+  if (k < 0.45) {
+    c.globalAlpha = ((0.45 - k) / 0.45) * 0.6;
+    c.strokeStyle = '#d6f6ff'; c.lineWidth = 1.2;
+    c.beginPath(); c.moveTo(cx - rx * 0.45, cy - ry * 0.4); c.lineTo(cx - rx * 0.1, cy - ry * 0.12); c.lineTo(cx - rx * 0.28, cy + ry * 0.2); c.lineTo(cx + rx * 0.12, cy + ry * 0.44); c.stroke();
+    c.globalAlpha = 1;
+  }
+  const bw = 64, bh = 5, bx = cx - bw / 2, by = cy - ry - 12;
+  c.fillStyle = 'rgba(4,10,18,0.72)'; c.fillRect(bx - 1.5, by - 1.5, bw + 3, bh + 3);
+  c.fillStyle = 'rgba(143,216,255,0.95)'; c.fillRect(bx, by, Math.max(2, bw * k), bh);
+  c.restore();
+}
 function drawHUD(c) {
   /* v35: 기지 체력 바·숫자를 더 큼지막하고 선명하게 (Barlow Condensed 숫자 + Pretendard 한글) */
   const pad = IS_LAND ? 20 : 10;
@@ -10225,14 +10554,29 @@ function drawHUD(c) {
   }
   drawBar(c, pad, y, bw, bh, G.p.hp / G.p.maxHp, '#34d399', '#0b3b2c', 5 + G.p.era);
   drawBar(c, cssW - pad - bw, y, bw, bh, G.e.hp / G.e.maxHp, '#f87171', '#4a1616', 5 + G.e.era);
+  /* v46: 적 기지 최후의 저항 보호막 — 적 HP 바에 시안 테두리 + 위쪽 얇은 보호막 게이지 */
+  if (G.e.shield > 0) {
+    const sk = Math.max(0, Math.min(1, G.e.shield / Math.max(1, G.e.shieldMax)));
+    const ex = cssW - pad - bw, pulseS = 0.5 + 0.5 * Math.sin(T * 6);
+    c.save();
+    c.strokeStyle = 'rgba(143,216,255,' + (0.72 + 0.24 * pulseS).toFixed(3) + ')'; c.lineWidth = 2;
+    c.beginPath(); RRect(c, ex - 3, y - 3, bw + 6, bh + 6, 6); c.stroke();
+    c.fillStyle = 'rgba(143,216,255,0.95)';
+    rr(c, ex, y - 3.5, Math.max(3, bw * sk), 2.4, 1.2);
+    c.restore();
+    HUD_LAST.shieldX0 = ex; HUD_LAST.shieldX1 = ex + bw; HUD_LAST.shieldY0 = y - 4; HUD_LAST.shieldY1 = y + bh + 3; HUD_LAST.shieldK = Math.round(sk * 1000) / 1000;
+  } else { HUD_LAST.shieldX0 = 0; HUD_LAST.shieldX1 = 0; HUD_LAST.shieldY0 = 0; HUD_LAST.shieldY1 = 0; HUD_LAST.shieldK = 0; }
   setFont(c, (IS_LAND ? '700 ' + Math.round(Math.max(15, Math.min(18, cssW * 0.0138))) : '700 13') + 'px "Barlow Condensed", Pretendard, "Apple SD Gothic Neo", "Noto Sans CJK KR", sans-serif'); c.textBaseline = 'top';
   c.fillStyle = 'rgba(240,246,255,0.97)';
   /* v14: 체력 숫자 문자열은 값이 바뀔 때만 만든다 (매 프레임 fmtNum·문자열 연결 제거) */
-  const hk = (G.p.hp | 0) + '|' + G.p.maxHp + '|' + (G.e.hp | 0) + '|' + G.e.maxHp + '|' + G.e.era + '|' + (mob ? 1 : 0) + '|' + LANG;
+  const eSh = G.e.shield > 0 ? Math.round(G.e.shield) : 0;
+  const hk = (G.p.hp | 0) + '|' + G.p.maxHp + '|' + (G.e.hp | 0) + '|' + G.e.maxHp + '|' + G.e.era + '|' + (mob ? 1 : 0) + '|' + LANG + '|' + eSh;
   if (hk !== _hudKey) {
     _hudKey = hk;
     _hudL = mob ? fmtNum(G.p.hp) + ' / ' + fmtNum(G.p.maxHp) : L('My Base  ', '내 기지  ') + fmtNum(G.p.hp) + ' / ' + fmtNum(G.p.maxHp);
-    _hudR = mob ? fmtNum(G.e.hp) + ' / ' + fmtNum(G.e.maxHp) : L('Enemy Base  ', '적 기지  ') + fmtNum(G.e.hp) + ' / ' + fmtNum(G.e.maxHp);
+    _hudR = eSh > 0
+      ? ('🛡 ' + fmtNum(G.e.shield) + (mob ? ' ' : ' · ') + (mob ? '' : L('Enemy Base  ', '적 기지  ')) + fmtNum(G.e.hp) + ' / ' + fmtNum(G.e.maxHp))
+      : (mob ? fmtNum(G.e.hp) + ' / ' + fmtNum(G.e.maxHp) : L('Enemy Base  ', '적 기지  ') + fmtNum(G.e.hp) + ' / ' + fmtNum(G.e.maxHp));
     _hudC = mob ? eraFull(G.e.era) : L('Enemy: ', '적 : ') + eraFull(G.e.era);
   }
   const ltxt = _hudL, rtxt = _hudR, ctxt = _hudC;
@@ -10271,10 +10615,12 @@ function drawHUD(c) {
   /* v22: 적 웨이브 상태 — 출격 중이면 '적 웨이브 N기', 휴지기면 '다음 웨이브 X.X초' (오른쪽 기지 바 아래) */
   if (G.e && G.e.wvPhase) {
     let wvTxt;
+    HUD_LAST.breath = G.e.wvBreath ? 1 : 0;
     if (G.e.wvPhase === 'march') wvTxt = L('Enemy wave  ', '적 웨이브  ') + Math.max(0, G.e.wvLeft) + L('', '기');
+    else if (G.e.wvBreath) wvTxt = L('Enemy breather  ', '적 숨고르기  ') + Math.max(0, G.e.wvT).toFixed(1) + L('s', '초');   // v46: 숨고르기 표시
     else wvTxt = L('Next wave  ', '다음 웨이브  ') + Math.max(0, G.e.wvT).toFixed(1) + L('s', '초');
     const wy = y + bh + (mob ? 21 : 26);
-    const wcol = G.e.wvPhase === 'march' ? 'rgba(255,178,160,0.98)' : 'rgba(255,224,150,0.95)';
+    const wcol = G.e.wvPhase === 'march' ? 'rgba(255,178,160,0.98)' : (G.e.wvBreath ? 'rgba(150,225,255,0.95)' : 'rgba(255,224,150,0.95)');
     HUD_LAST.wy = wy; HUD_LAST.wvX0 = 0; HUD_LAST.wvX1 = 0; HUD_LAST.wvTop = 0; HUD_LAST.wvBot = 0;
     if (mob) {
       const ws = textSprite(wvTxt, 12.5, '700', wcol);
@@ -10289,6 +10635,29 @@ function drawHUD(c) {
       c.strokeText(wvTxt, cssW - pad - 3, wy);
       c.fillStyle = wcol; c.fillText(wvTxt, cssW - pad - 3, wy);
     }
+  }
+  /* v46: 좌측 아래 반투명 타임어택 타이머 — 경과 시간 T 를 '00:00' 배지로 실시간 표시.
+     게임 화면·버튼·유닛을 가리지 않게 은은한 반투명 배지(알파)로, 하단 바(BOTTOM_INSET) 위에 띄운다. */
+  {
+    const tt = Math.max(0, Math.floor(T));
+    const mm = Math.floor(tt / 60), ss = tt % 60;
+    const tstr = (mm < 100 ? (mm < 10 ? '0' : '') : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
+    const tSize = IS_LAND ? 17 : 13.5;
+    setFont(c, '700 ' + tSize + 'px "Barlow Condensed", "Bodoni Moda", Georgia, serif');
+    const tw = c.measureText(tstr).width;
+    const pw = Math.ceil(tw) + (IS_LAND ? 22 : 16), ph = IS_LAND ? 25 : 20;
+    const tx0 = pad, ty0 = Math.round(cssH - BOTTOM_INSET - 8 - ph);
+    c.save();
+    c.fillStyle = 'rgba(8,6,4,0.34)';
+    rr(c, tx0, ty0, pw, ph, ph * 0.5);
+    c.strokeStyle = 'rgba(255,226,170,0.30)'; c.lineWidth = 1;
+    rrS(c, tx0 + 0.5, ty0 + 0.5, pw - 1, ph - 1, ph * 0.5 - 0.5);
+    c.fillStyle = 'rgba(255,240,214,0.82)';
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(tstr, tx0 + pw / 2, ty0 + ph / 2 + (IS_LAND ? 1 : 0.5));
+    c.restore();
+    HUD_LAST.timerX0 = tx0; HUD_LAST.timerX1 = tx0 + pw; HUD_LAST.timerY0 = ty0; HUD_LAST.timerY1 = ty0 + ph; HUD_LAST.timerText = tstr;
+    HUD_LAST.timerBottom = BOTTOM_INSET; HUD_LAST.timerW = pw; HUD_LAST.timerH = ph;
   }
 }
 /* v24: 배너 글줄 나눔 — 좁은 화면(모바일)에서 긴 제목·부제가 화면 밖으로 잘리지 않게 줄바꿈 */
@@ -10411,7 +10780,7 @@ function drawPausedOverlay(c) {
    11. 렌더 · 프레임 루프
    ===================================================================== */
 let cv = null, ctx = null, bgCv = null, bgctx = null, dpr = 1, cssW = 0, cssH = 0, scale = 1, worldH = 0, GY = 320, offX = 0;
-let IS_LAND = false, HUD_TOP = 0;
+let IS_LAND = false, HUD_TOP = 0, BOTTOM_INSET = 0;
 
 /* ---------- 기기 판별 · 품질 티어 ----------
    v5: 모바일(아이폰 실기)은 처음부터(Tier 0) 스프라이트 캐시 + DPR 1.2 이하로 돌린다.
@@ -10514,6 +10883,12 @@ function resize() {
   if (IS_LAND) {
     const tb = $id('topbar');
     if (tb) HUD_TOP = Math.min(110, Math.round(tb.getBoundingClientRect().height));
+  }
+  /* v46: 좌하단 타이머를 하단 바 위에 띄우기 위한 아래쪽 안전 여백 — 가로 배치에서는 하단 바가 캔버스 위에 겹친다 */
+  BOTTOM_INSET = 0;
+  if (IS_LAND) {
+    const bb = $id('bottombar');
+    if (bb) BOTTOM_INSET = Math.min(170, Math.round(bb.getBoundingClientRect().height));
   }
   if (typeof fitCtrlHint === 'function') fitCtrlHint();
 }
@@ -10898,7 +11273,7 @@ function loadPngSprites() {
   for (let i = 0; i < PNG_N; i++) {
     (function (idx) {
       const inl = PNG_INLINE[PNG_SPR.files[idx]];
-      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=45');   // v45: 캐시 버스터 (v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단)
+      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=46');   // v46: 캐시 버스터 (v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단)
       let tries = 0;
       const grab = function () {
         try {
@@ -10936,7 +11311,7 @@ const RUSH_SPR = { stroller: null, moto: null };
         const im = new Image();
         im.onload = function () { RUSH_SPR[kind] = im; };
         im.onerror = function () { RUSH_SPR[kind] = null; };
-        im.src = 'sprites/v23/' + file + '.png?v=45';
+        im.src = 'sprites/v23/' + file + '.png?v=46';
       } catch (e) { RUSH_SPR[kind] = null; }
     })(list[i][0], list[i][1]);
   }
@@ -11239,6 +11614,7 @@ function render() {
   drawBaseDamage(ctx, true);
   drawTurret(ctx, false);
   drawTurret(ctx, true);
+  drawBaseShield(ctx);          // v46: 적 기지 최후의 저항 냉기 보호막 돔
   /* v38: 에너지 드링크 잔류 웅덩이 — 유닛 '뒤'(바닥)에 먼저 그린다 */
   /* v44: Lv.1 불화살 장판도 바닥층 먼저, 불꽃 혀는 유닛 위(drawBooms)에서 그린다 */
   for (let bi = 0; bi < G.booms.length; bi++) { const bk = G.booms[bi].kind; if (bk === 'drinkpool') drawDrinkPool(ctx, G.booms[bi]); else if (bk === 'firepool') drawFirePool(ctx, G.booms[bi]); }
@@ -11559,6 +11935,11 @@ function lbClose() {
 /* =====================================================================
    11.6 v38: 공략 및 조작법 모달 (기본 조작 · 세대 진화/회복 · 터렛 · 유닛/정예)
    ===================================================================== */
+
+/* ===================== v46: 캐릭터 도감 데이터 (28유닛 × ko/en/zh/ja 자기소개·공략) ===================== */
+const CODEX = {"ui": {"ko": {"tabGuide": "전투 공략", "tabCodex": "캐릭터 도감", "titleGuide": "공략 및 조작법", "titleCodex": "캐릭터 도감", "subGuide": "FIELD GUIDE", "subCodex": "CHARACTER CODEX", "all": "전체", "ult": "궁극기", "feature": "특징", "tip": "공략", "intro": "자기소개", "count": "유닛 {n}종 · 7단계", "eraFmt": "{tag}", "slots": ["1번 슬롯 · 근접", "2번 슬롯 · 탱커", "3번 슬롯 · 원거리", "4번 슬롯 · 정예"], "feature0": "최저가 근접 — 명중 시 슬로우(이동 ×0.42 · 공격 간격 ×1.55 · 4.5초) + 넉백 · 방어 dr {dr}%", "feature1": "탱커 — 넉백 완전 면역 · 높은 방어(dr {dr}%) · 맨 앞줄에서 아군을 지킨다", "feature2": "원거리 — 사거리 {range}에서 탱커 뒤 지원 사격", "feature3": "정예 — 광역 강타(반경 {splash} · 55%) · 슬로우 절반 · 넉백 저항 {kb} · 가격 3배", "x_can": "+ 착탄 반경 42 광역 폭발(0.55×) · 잔류 웅덩이", "x_sniper": "+ 1회 무적 배리어(궁극기 1회 통째 방어) · 최장 사거리 · 묵직한 한 발", "x_missile": "+ 순수 화력 딜러(특수 효과 없음) · 어깨 포드에서 로켓 발사 · 한 방 1500", "x_laser": "+ 1회 무적 배리어(궁극기 1회 통째 방어) · 레이저 즉발 · 한 방 2100", "jot": "·"}, "en": {"tabGuide": "Battle Guide", "tabCodex": "Character Codex", "titleGuide": "How to Play", "titleCodex": "Character Codex", "subGuide": "FIELD GUIDE", "subCodex": "CHARACTER CODEX", "all": "All", "ult": "Ultimate", "feature": "Traits", "tip": "Strategy", "intro": "Self-intro", "count": "{n} units · 7 chapters", "eraFmt": "{tag}", "slots": ["Slot 1 · Melee", "Slot 2 · Tank", "Slot 3 · Ranged", "Slot 4 · Elite"], "feature0": "Cheapest melee — hits slow (move ×0.42 · interval ×1.55 · 4.5s) + knockback · DR {dr}%", "feature1": "Tank — full knockback immunity · high defense (DR {dr}%) · shields allies at the front", "feature2": "Ranged — fires from range {range} behind the tanks", "feature3": "Elite — splash slam (radius {splash} · 55%) · half slow · knockback resist {kb} · 3× cost", "x_can": "+ splash blast radius 42 (0.55×) · lingering pool", "x_sniper": "+ one-hit barrier (blocks a whole ultimate once) · longest range · heavy shot", "x_missile": "+ pure damage dealer (no special effects) · rockets from shoulder pods · 1,500 per hit", "x_laser": "+ one-hit barrier (blocks a whole ultimate once) · instant laser · 2,100 per hit", "jot": "·"}, "zh": {"tabGuide": "战斗攻略", "tabCodex": "角色图鉴", "titleGuide": "玩法说明", "titleCodex": "角色图鉴", "subGuide": "FIELD GUIDE", "subCodex": "CHARACTER CODEX", "all": "全部", "ult": "终极技能", "feature": "特征", "tip": "攻略", "intro": "自我介绍", "count": "共 {n} 种单位 · 7个阶段", "eraFmt": "{tag}", "slots": ["1号位 · 近战", "2号位 · 坦克", "3号位 · 远程", "4号位 · 精英"], "feature0": "最低价近战 — 命中减速(移动×0.42 · 攻击间隔×1.55 · 4.5秒) + 击退 · 防御 dr {dr}%", "feature1": "坦克 — 完全免疫击退 · 高防御(dr {dr}%) · 前排守护队友", "feature2": "远程 — 射程 {range}，在坦克身后支援射击", "feature3": "精英 — 范围重击(半径{splash} · 55%) · 减速减半 · 击退抗性 {kb} · 价格3倍", "x_can": "+ 落点半径42范围爆炸(0.55×) · 残留能量池", "x_sniper": "+ 1次无敌护盾(可整体挡下一次终极技能) · 最长射程 · 重炮一击", "x_missile": "+ 纯火力输出(无特殊效果) · 肩部发射舱发射火箭 · 一击1500", "x_laser": "+ 1次无敌护盾(可整体挡下一次终极技能) · 激光瞬发 · 一击2100", "jot": "·"}, "ja": {"tabGuide": "戦闘攻略", "tabCodex": "キャラクター図鑑", "titleGuide": "遊び方", "titleCodex": "キャラクター図鑑", "subGuide": "FIELD GUIDE", "subCodex": "CHARACTER CODEX", "all": "全部", "ult": "アルティメット", "feature": "特徴", "tip": "攻略", "intro": "自己紹介", "count": "ユニット{n}種 · 7段階", "eraFmt": "{tag}", "slots": ["1番枠 · 近接", "2番枠 · タンク", "3番枠 · 遠距離", "4番枠 · エリート"], "feature0": "最安近接 — 命中でスロウ(移動×0.42 · 攻撃間隔×1.55 · 4.5秒)＋ノックバック · 防御 dr {dr}%", "feature1": "タンク — ノックバック完全無効 · 高防御(dr {dr}%) · 最前線で味方を守る", "feature2": "遠距離 — 射程 {range}、タンクの後ろから支援射撃", "feature3": "エリート — 範囲強打(半径{splash} · 55%) · スロウ半減 · ノックバック耐性 {kb} · 価格3倍", "x_can": "+ 着弾半径42の範囲爆発(0.55×) · 残留プール", "x_sniper": "+ 1回無敵バリア(アルティメット1回を丸ごと防ぐ) · 最長射程 · 重い一撃", "x_missile": "+ 純火力ディーラー(特殊効果なし) · 肩ポッドからロケット発射 · 一撃1500", "x_laser": "+ 1回無敵バリア(アルティメット1回を丸ごと防ぐ) · レーザー即着 · 一撃2100", "jot": "·"}}, "stats": {"ko": {"cost": "가격", "hp": "체력", "dmg": "공격", "cd": "공격 간격", "dps": "DPS", "range": "사거리", "speed": "이동", "dr": "방어", "shield": "배리어", "splash": "광역", "yes": "1회", "sec": "초", "immune": "면역"}, "en": {"cost": "Cost", "hp": "HP", "dmg": "ATK", "cd": "Interval", "dps": "DPS", "range": "Range", "speed": "Speed", "dr": "DEF", "shield": "Barrier", "splash": "Splash", "yes": "1×", "sec": "s", "immune": "immune"}, "zh": {"cost": "价格", "hp": "体力", "dmg": "攻击", "cd": "攻击间隔", "dps": "DPS", "range": "射程", "speed": "移速", "dr": "防御", "shield": "护盾", "splash": "范围", "yes": "1次", "sec": "秒", "immune": "免疫"}, "ja": {"cost": "価格", "hp": "HP", "dmg": "攻撃", "cd": "攻撃間隔", "dps": "DPS", "range": "射程", "speed": "移動", "dr": "防御", "shield": "バリア", "splash": "範囲", "yes": "1回", "sec": "秒", "immune": "無効"}}, "kb": {"ko": ["100%", "80%", "65%", "50%", "35%", "18%", "면역"], "en": ["100%", "80%", "65%", "50%", "35%", "18%", "immune"], "zh": ["100%", "80%", "65%", "50%", "35%", "18%", "免疫"], "ja": ["100%", "80%", "65%", "50%", "35%", "18%", "無効"]}, "flavor": {"ko": ["인생은 기저귀에서 시작된다. 울음소리만으로도 전장이 울린다.", "운동장의 질서는 빠른 놈이 만든다. 킥보드 소리만 들어도 다들 안다.", "사춘기 + 학원 = 폭발. 교복 입은 분노가 비비탄을 쏜다.", "헬스장에서 갈고 닦은 주먹과 신진대사. 전성기의 힘은 잠이 아니라 밥에서 나온다.", "국방의 의무는 끝났지만 전장의 의무는 남았다. 전성기의 주먹은 총보다 빠르다.", "AI가 일자리를 가져간다던데, 로봇은 이제 전선까지 먹는다. 배터리만 충분하다면.", "더 이상 사람이 아니다. 레이저와 성좌, 그리고 핵. 마지막 단계의 공방은 이제 우주가 한다."], "en": ["Life begins in a diaper. Even a cry can shake the whole battlefield.", "Order on the playground belongs to the fastest kid. Everyone knows the sound of a kickboard.", "Puberty + cram school = explosion. Anger in a school uniform fires BBs.", "Gym-forged fists and metabolism. Prime power comes from meals, not sleep.", "Military service is over, but the battlefield calls. In your prime, a fist beats a bullet.", "They said AI would take our jobs — now robots take the front line too. As long as the battery holds.", "No longer human. Lasers, constellations, and nukes. The final battle is fought by the cosmos now."], "zh": ["人生从尿布开始。光是哭声就能震动整个战场。", "操场的秩序由跑得快的家伙制定。一听滑板车的声音，大家都懂。", "青春期＋补习班＝爆炸。穿着校服的怒火正在发射BB弹。", "在健身房锤炼出的拳头和代谢。巅峰期的力量来自饭，不是睡觉。", "兵役服完了，可战场的义务还在。巅峰期的拳头比子弹快。", "都说AI抢了工作，现在连战线也被机器人占了。只要电池够用。", "不再是人。激光、星座，还有核弹。最后阶段的攻防，现在交给宇宙了。"], "ja": ["人生はオムツから始まる。泣き声だけでも戦場が揺れる。", "校庭の秩序は速いやつが作る。キックボードの音を聞けばみんなわかる。", "思春期＋塾＝爆発。制服を着た怒りがBB弾を撃つ。", "ジムで鍛えた拳と代謝。全盛期の力は睡眠ではなく飯から出る。", "兵役は終わったが戦場の義務は残った。全盛期の拳は銃弾より速い。", "AIが仕事を奪うと言ったが、ロボットは今や戦線まで食べる。バッテリーが足りれば。", "もう人間ではない。レーザーと星座、そして核。最終段階の攻防は宇宙が行う。"]}, "units": [[{"ko": {"tag": "기저귀의 전사", "intro": "안녕, 나는 아기. 말은 아직 못 하지만 주먹은 낼 수 있어. 엉금엉금 기어가서 정강이를 때리는 게 내 하루 낙이지. 울면 엄마가 오지만, 전장에서는 내가 이긴다.", "tip": "1단계 최저가($2) 물량 담당. 맞은 적을 슬로우+넉백으로 묶고 탱커 뒤에서 수(手)로 밀어라."}, "en": {"tag": "Diaper Warrior", "intro": "Hi, I'm Baby. I can't talk yet, but I can punch. Crawling over to kick your shins is my daily joy. I cry and mom comes — but on the battlefield, I win.", "tip": "Cheapest swarm unit ($2). Hits slow and knock back — keep baby behind a tank and let the numbers work."}, "zh": {"tag": "尿布战士", "intro": "你好，我是宝宝。还不会说话，但拳头已经会用了。爬过去打小腿是我每天的乐趣。虽然一哭妈妈就来，可在战场上是我赢。", "tip": "1阶段最便宜($2)的人海单位。命中减速+击退，放在坦克后面靠数量取胜。"}, "ja": {"tag": "オムツの戦士", "intro": "こんにちは、赤ちゃんです。まだ喋れないけどパンチはできます。ハイハイで近づいてスネを殴るのが毎日の楽しみ。泣けばママが来るけど、戦場では僕の勝ち。", "tip": "1段階の最安($2)量産型。命中でスロウ＋ノックバック、タンクの後ろから数で押せ。"}}, {"ko": {"tag": "기저귀 요새", "intro": "나는 기저귀 탱커. 이 얇은 팬티 한 장의 무게를 아느냐? 뒤로 밀리면 똥이 새기 때문에 나는 절대 밀리지 않는다. 넉백 면역은 내 결심의 다른 이름이다.", "tip": "넉백 면역 탱커. 항상 맨 앞줄에 세워 원거리 유닛을 지켜라. 원거리 2~3기와 조합이 정석."}, "en": {"tag": "Diaper Fortress", "intro": "I'm the Diaper Tank. Do you know the weight of one thin diaper? I never get pushed back — because if I do, things leak. Knockback immunity is just another word for my determination.", "tip": "Knockback-immune tank. Always put him in front to shield your ranged units — pair with 2–3 ranged."}, "zh": {"tag": "尿布要塞", "intro": "我是尿布坦克。你知道这一片薄尿布的分量吗？一被击退就会漏，所以我绝不后退。免疫击退就是我决心的另一个名字。", "tip": "免疫击退的坦克。永远放在最前排保护远程单位，招牌组合是配2~3个远程。"}, "ja": {"tag": "オムツ要塞", "intro": "僕はオムツタンク。この薄い一枚の重さ、わかる？下がったら漏れるから絶対に下がらない。ノックバック無効は、僕の決意の別名だ。", "tip": "ノックバック無効タンク。常に最前線に置いて遠距離を守れ。遠距離2〜3体との組み合わせが定番。"}}, {"ko": {"tag": "우유는 사랑이다", "intro": "우유는 사랑이다. 나는 그 사랑을 205 거리 밖까지 던진다. 맞으면 아프다. 우유가 아까워서가 아니라 내 팔이 세서다. 아, 마시지 마. 그건 무기야.", "tip": "초반 원거리 화력. 사거리 205를 살려 탱커 뒤에서 안전하게 사격하고, 근접이 닿기 전에 녹여라."}, "en": {"tag": "Milk Is Love", "intro": "Milk is love. I throw that love up to 205 away. It hurts when it lands — not because the milk is precious, but because my arm is strong. Please don't drink it. It's a weapon.", "tip": "Early ranged fire. Stay behind the tank and use the 205 range to whittle enemies down before they close in."}, "zh": {"tag": "牛奶就是爱", "intro": "牛奶就是爱。我把这份爱扔到205的距离外。砸中会很疼——不是牛奶珍贵，是我手臂有劲。啊，别喝，那是武器。", "tip": "前期远程输出。利用205射程躲在坦克身后安全射击，在近战靠近前把他们打化。"}, "ja": {"tag": "ミルクは愛", "intro": "ミルクは愛。その愛を205の距離まで投げる。当たると痛い、ミルクがもったいないからじゃなく腕が強いから。あ、飲まないで。それは武器だから。", "tip": "序盤の遠距離火力。射程205を活かしてタンクの後ろから安全に撃ち、近接が届く前に溶かせ。"}}, {"ko": {"tag": "쾅— 앙앙앙 콤보", "intro": "보행기 탄 아기들은 무섭다. 장애물을 다 박고 다니고, 부딪히면 내가 우는 게 아니라 상대가 운다. 내 시그니처는 쾅— 앙앙앙 콤보. 나와 부딪히면 인생이 흔들린다.", "tip": "1단계 정예. 광역 강타로 잡몹을 쓸어내고, 저축한 돈으로 초반 전선을 뒤집는 한 방으로 써라."}, "en": {"tag": "Crash & Wail Combo", "intro": "Babies in walkers are terrifying. They ram every obstacle, and when they collide, the other guy cries — not me. My signature move is crashing, then wailing. Hit me and your whole life shakes.", "tip": "Ch.1 elite. Sweep crowds with the splash slam — save up and drop it to flip the early battlefield."}, "zh": {"tag": "砰——哇哇哇连招", "intro": "坐着学步车的宝宝很可怕。横冲直撞，撞上了哭的不是我而是对方。我的招牌是砰——哇哇哇连招。撞上我，你的人生都会晃一晃。", "tip": "1阶段精英。用范围重击清理杂兵，攒钱放出一击来扭转前期战局。"}, "ja": {"tag": "ドーン—ギャアア連打", "intro": "歩行器に乗った赤ちゃんは怖い。障害物を片っ端からぶつかり、衝突すると泣くのは相手のほう。得意技はドーン—ギャアア。ぶつかったら人生が揺れる。", "tip": "1段階エリート。範囲強打で雑魚をなぎ払い、貯めたお金で序盤戦線をひっくり返す一撃に使え。"}}], [{"ko": {"tag": "브레이크 없는 등굣길", "intro": "삐에에— 나는 킥보드 돌격. 아침 8시 등굣길에 모두를 밀어내던 그 속도, 이제 적진에서 보여 주지. 브레이크? 그런 건 사치야. 멈추는 순간 내가 진 거야.", "tip": "이동속도 72의 최고 속도 돌격형. 아군을 통과해 적 뒷줄까지 파고들어 슬로우와 넉백을 뿌려라."}, "en": {"tag": "No Brakes, No Mercy", "intro": "Vrrrrr — Kickboard Rush here. That speed I used to shove everyone aside on the 8 a.m. walk to school? I'm bringing it to the enemy line. Brakes? A luxury. The moment I stop, I lose.", "tip": "Fastest chargers (speed 72) — pass through allies, dive behind enemy lines and spray slow + knockback."}, "zh": {"tag": "没有刹车的上学路", "intro": "啾——我是滑板车冲锋。早上8点上学路上把所有人挤开的速度，现在用来冲向敌阵。刹车？那是奢侈。停下的瞬间我就算输了。", "tip": "移速72的全阶段最快突击型。穿过友军钻到敌后，疯狂泼洒减速和击退。"}, "ja": {"tag": "ブレーキなしの登校路", "intro": "ビューン——僕はキックボード突撃。朝8時の登校路でみんなを押しのけたあのスピード、今度は敵陣で見せてやる。ブレーキ？そんなの贅沢。止まった瞬間に負けだ。", "tip": "移動速度72の最速突撃型。味方をすり抜けて敵の後列まで潜り込み、スロウとノックバックを撒け。"}}, {"ko": {"tag": "헬멧은 생명", "intro": "초등학생이 헬멧을 쓰는 이유는 안 쓰면 머리가 깨져서다. 오늘은 방패 대신 멈추지 않는 몸으로 버틴다. 헬멧 값은 부모님이 내지만, 내 체력은 내가 낸다.", "tip": "2단계 탱커. 400 체력·52% 방어로 초반 전선의 기둥. 넉백은 없다고 생각해라(면역)."}, "en": {"tag": "Helmet Saves Lives", "intro": "Elementary kids wear helmets because otherwise their heads crack open. Today I hold the line with an unstoppable body instead of a shield. Mom paid for the helmet — I pay with my HP.", "tip": "Ch.2 tank. 400 HP · 52% defense is the pillar of the early line. Knockback does not exist for him."}, "zh": {"tag": "头盔就是命", "intro": "小学生戴头盔，是因为不戴头会碎。今天我用不会后退的身体代替盾牌。头盔是爸妈买的，血量是我自己付的。", "tip": "2阶段坦克。400体力·52%防御，是前期战线的支柱。击退对他不存在（免疫）。"}, "ja": {"tag": "ヘルメットは命", "intro": "小学生がヘルメットをかぶるのは、かぶらないと頭が割れるからだ。今日は盾の代わりに止まらない体で耐える。ヘルメット代は親が払うが、HPは自分で払う。", "tip": "2段階タンク。HP400・防御52%で序盤戦線の柱。ノックバックは無いものと思え（免疫）。"}}, {"ko": {"tag": "주머니 속 원한", "intro": "한 번 던지면 280 거리. 경고는 안 해도 알아서 맞는다. 주머니엔 돌이 세 개, 그리고 여분의 원한이 있다. 투척 자세가 조금 느려서 아슬아슬하면 그냥 탱커 뒤로 숨어라.", "tip": "사거리 280 원거리. 적이 닿기 전에 미리 던져라. 투척 모션이 있는 만큼 앞줄에 내밀지 말 것."}, "en": {"tag": "Grudge in My Pocket", "intro": "One throw, 280 away. No warning — it just lands. Three rocks in my pocket, plus a spare grudge. The throwing wind-up is a bit slow, so when it gets close, just hide behind the tank.", "tip": "Ranged 280. Start throwing before they reach you. He has a wind-up — keep him off the front line."}, "zh": {"tag": "口袋里的怨念", "intro": "一扔就是280的距离。不用警告也会砸中。口袋里有三块石头，还有一个备用的怨念。投掷动作有点慢，情况不妙就躲到坦克后面。", "tip": "射程280的远程。在敌人靠近前先扔。有投掷前摇，不要把他放在前排。"}, "ja": {"tag": "ポケットの怨念", "intro": "投げれば280の距離。警告しなくても当たる。ポケットに石が3つ、それと予備の怨念。投げるモーションが少し遅いから、危なくなったらタンクの後ろへ隠れろ。", "tip": "射程280の遠距離。敵が届く前に投げ始めろ。投げモーションがあるので前列に出しすぎるな。"}}, {"ko": {"tag": "옆차기 한 방", "intro": "흑띠는 겁나게 생겼다. 나는 실제로 겁난다. 발차기 한 번에 끼얏 소리와 함께 주변이 다 날아간다. 사정거리는 짧지만, 내 사거리에 들어오면 이미 너의 인생은 옆차기다.", "tip": "2단계 정예. 광역 옆차기(반경 28·55%)로 뭉친 적을 한 번에 정리. 정면에서 차면 된다."}, "en": {"tag": "One Side Kick", "intro": "A black belt looks terrifying. I am terrifying. One kick, a 'Kiya!' and everything nearby flies. Short reach — but if you're in my range, your life is already a side kick.", "tip": "Ch.2 elite. The splash side kick (radius 28 · 55%) clears clumped enemies. Just kick straight in."}, "zh": {"tag": "一记侧踢", "intro": "黑带看起来很吓人。我是真的吓人。一声“哈！”踢出去，周围全都飞了。射程虽短，但进了我的范围，你的人生就是一记侧踢。", "tip": "2阶段精英。用范围侧踢(半径28·55%)一击清掉扎堆的敌人。正面踢就行。"}, "ja": {"tag": "一発の横蹴り", "intro": "黒帯は怖そうに見える。実際に怖い。一蹴りで「キヤッ」と叫ぶと周りが全部吹き飛ぶ。射程は短いが、範囲に入ったら君の人生はもう横蹴りだ。", "tip": "2段階エリート。範囲横蹴り(半径28·55%)で群がる敵を一掃。正面から蹴ればいい。"}}], [{"ko": {"tag": "사춘기 폭주족", "intro": "아무것도 하기 싫고 다 짜증나. 근데 때리는 건 재밌어. 0.42초마다 한 대, 0.42초마다 한 대. 맞은 적은 얼어붙는데, 그건 사춘기 때문이 아니라 슬로우 때문이다.", "tip": "공속 0.42초의 초고속 근접. 슬로우와 넉백으로 적을 묶고, 탱커 뒤에서 빠르게 물어내라."}, "en": {"tag": "Angst Sprint", "intro": "I don't want to do anything and everything annoys me. But hitting is fun. One hit every 0.42s, again and again. The enemy freezes — not because of puberty, but because of slow.", "tip": "Ultra-fast melee (0.42s interval). Bind enemies with slow + knockback and chew them from behind the tank."}, "zh": {"tag": "青春期暴走族", "intro": "什么都不想做，什么都烦。但打人很好玩。每0.42秒一拳，每0.42秒一拳。挨打的人会冻住——不是因为青春期，是因为减速。", "tip": "攻速0.42秒的极速近战。用减速和击退缠住敌人，在坦克身后快速撕咬。"}, "ja": {"tag": "思春期暴走族", "intro": "何もしたくないし全部イライラする。でも殴るのは楽しい。0.42秒ごとに一発、0.42秒ごとに一発。殴られた敵は凍る——思春期のせいじゃなくスロウのせいだ。", "tip": "攻撃間隔0.42秒の超高速近接。スロウとノックバックで敵を縛り、タンクの後ろから素早く噛み砕け。"}}, {"ko": {"tag": "문제집의 무게", "intro": "책가방엔 문제집과 내 인생이 들어 있다. 이 무게를 버티고 있으니 적의 공격쯤은 가볍다. 나는 밀리지 않는다. 학원도 못 가게 붙잡는 몸이니까.", "tip": "820 체력·54% 방어 탱커. 넉백 면역으로 전선을 붙잡고 비비탄 소총수의 사거리를 확보해라."}, "en": {"tag": "Weight of Homework", "intro": "My backpack holds workbooks and my whole life. If I can carry that, enemy attacks are light. I do not get pushed back — I am the body that keeps you from going to cram school.", "tip": "820 HP · 54% DR tank. Hold the line with knockback immunity and make room for your BB riflemen."}, "zh": {"tag": "练习册的重量", "intro": "书包里装着练习册和我的人生。这点重量都扛得住，敌人的攻击算什么。我不会被击退——我可是连补习班都能拖住的身体。", "tip": "820体力·54%防御的坦克。靠免疫击退顶住战线，为BB步枪手创造射程。"}, "ja": {"tag": "問題集の重さ", "intro": "カバンには問題集と僕の人生が入っている。この重さに耐えているんだから、敵の攻撃くらい軽い。僕は下がらない。塾にも行かせない体なんだ。", "tip": "HP820・防御54%のタンク。ノックバック無効で戦線を支え、BBライフル兵の射程を稼げ。"}}, {"ko": {"tag": "비비탄 500발의 앙상블", "intro": "비비탄 한 발은 안 아프다. 하지만 나는 225 거리에서 초당 한 발을 쏜다. 아프지 않으면 맞아 보지? 결국 너는 울게 될 거다. 가슴팍엔 비비탄 500발이 앙상블로 박혀 있다.", "tip": "사거리 225 원거리. 궁극기 비비탄 소총 난사의 주인공 — 궁극기 6초 연사로 전장을 쓸어라(+18%)."}, "en": {"tag": "Ensemble of 500 BBs", "intro": "One BB doesn't hurt. But I fire one every second from 225 away. If it doesn't hurt, try taking them all — eventually you'll cry. My chest holds an ensemble of 500 BBs.", "tip": "Ranged 225. Star of the BB Barrage ultimate — its 6-second stream sweeps the field (+18%)."}, "zh": {"tag": "500发BB弹的合奏", "intro": "一发BB弹不疼。但我在225距离每秒一发。不疼的话就多挨几下？最后你还是会哭。我胸口装着500发BB弹的合奏。", "tip": "射程225的远程。终极技能“BB步枪乱射”的主角——用6秒连射清扫战场(+18%)。"}, "ja": {"tag": "BB弾500発のアンサンブル", "intro": "BB弾一発は痛くない。でも僕は射程225から毎秒一発撃つ。痛くないなら受けてみろ、結局お前は泣く。胸にはBB弾500発のアンサンブルが詰まってる。", "tip": "射程225の遠距離。アルティメット「BB弾乱射」の主役——6秒間の連射で戦場を掃除しろ(+18%)。"}}, {"ko": {"tag": "교문 앞 최강", "intro": "교문 앞 일진 대장. 내가 지나가면 다들 고개를 숙인다. 한 대 맞으면 주변 반경 30이 초토화된다. 나는 그저 누가 넘어다보냐고 물었을 뿐인데 다들 쓰러져 있었다.", "tip": "3단계 정예. 강타 반경 30·55% 광역으로 중반 전선을 밀어내는 카드. 반드시 저축해서 한 방에 써라."}, "en": {"tag": "Boss of the School Gate", "intro": "I'm the delinquent boss at the gate. When I walk by, everyone lowers their head. One hit wipes a radius of 30. I only asked who was staring — and everyone was already on the ground.", "tip": "Ch.3 elite. A radius-30 · 55% slam that pushes the mid-game line. Save up and drop him as your finisher."}, "zh": {"tag": "校门口的扛把子", "intro": "校门口的不良头目。我一走过去大家就低头。挨我一拳，周围半径30全成废墟。我只是问了句“看什么看”，结果全倒下了。", "tip": "3阶段精英。半径30·55%范围重击，是中期推线的王牌。一定要攒钱一击定胜负。"}, "ja": {"tag": "校門前の最強", "intro": "校門前の不良の大将。僕が通るとみんな頭を下げる。一発食らえば半径30が焦土になる。誰が見てるんだと聞いただけなのに、みんな倒れていた。", "tip": "3段階エリート。半径30·55%の範囲強打で中盤戦線を押し返すカード。貯めて一発に使え。"}}], [{"ko": {"tag": "인싸 파이터", "intro": "핫도그 먹을 바엔 글러브를 꼈다. 왼손 잽으로 슬로우, 오른손 스트레이트로 넉백. 5대가 넘어가면 상대는 나를 못 이기는 게 아니라 지쳐서 포기한다. 잡는 역할도 하는 인싸 파이터야.", "tip": "4단계 근접. 공속 0.5초·체력 572로 탄탄 — 슬로우+넉백으로 적 탱커의 발목을 잡아라."}, "en": {"tag": "Social Butterfly Fighter", "intro": "Skipped the hot dog, put on the gloves. Left jab for slow, right straight for knockback. After five hits they do not lose to me — they just get tired and give up. I am the fighter who also does crowd control.", "tip": "Ch.4 melee. Solid 0.5s interval and 572 HP — pin enemy tanks down with slow + knockback."}, "zh": {"tag": "社牛拳手", "intro": "与其吃热狗不如戴上手套。左刺拳减速，右直拳击退。挨过五拳，对手不是输给我，而是累了放弃。我是既能打又能缠的社牛拳手。", "tip": "4阶段近战。攻速0.5秒·体力572很扎实——用减速+击退拖住敌方坦克。"}, "ja": {"tag": "陽キャファイター", "intro": "ホットドッグを食うよりグローブをはめた。左ジャブでスロウ、右ストレートでノックバック。5発を超えると相手は僕に負けるんじゃなく疲れて諦める。絡むのも得意な陽キャだ。", "tip": "4段階近接。攻撃間隔0.5秒・HP572で堅い——スロウ＋ノックバックで敵タンクの足を止めろ。"}}, {"ko": {"tag": "체급이 다르면 전장도 다르다", "intro": "체급이 다르면 전장도 다르다. 나는 1700 체력의 헤비급. 적 터렛에 맞아도 끄떡없다. 내 시합은 누가 먼저 밀리느냐가 아니라 누가 먼저 한숨 쉬느냐다.", "tip": "4단계 탱커. 56% 방어+넉백 면역으로 전열 유지. 원거리와 빅맨의 앞을 막아라."}, "en": {"tag": "Different Weight Class", "intro": "Different weight class, different battlefield. I am a 1,700 HP heavyweight — enemy turrets bounce off me. My match is not about who gets pushed back; it is about who sighs first.", "tip": "Ch.4 tank. 56% DR + knockback immunity holds the line — shield your ranged units and Big Man."}, "zh": {"tag": "量级不同，战场也不同", "intro": "量级不同，战场也不同。我是1700体力的重量级。挨敌方炮塔也纹丝不动。我的比赛不是谁先被击退，而是谁先叹气。", "tip": "4阶段坦克。56%防御+免疫击退稳住前线，替远程和大块头顶在前面。"}, "ja": {"tag": "階級が違えば戦場も違う", "intro": "階級が違えば戦場も違う。僕はHP1700のヘビー級。敵タレットに撃たれてもびくともしない。僕の試合は誰が先に下がるかじゃなく、誰が先にため息をつくかだ。", "tip": "4段階タンク。防御56%＋ノックバック無効で前線を維持。遠距離とビッグマンの盾になれ。"}}, {"ko": {"tag": "몸은 못 멸치", "intro": "몸은 못 멸치, 갈증만 난다. 나는 그 갈증을 해소해 줄 에너지 드링크 투척병. 착탄 반경 42에 불꽃과 에너지가 흩날리고 2초간 시안 웅덩이가 남는다. 마시지는 말고 던져라. 맛은 정말 모르겠다.", "tip": "사거리 380·광역 42. 뭉친 적에게 던져 광역(0.55×)으로 쓸어내고 불장판 웅덩이로 길목을 막아라."}, "en": {"tag": "Body of a Twig, Thirst of a Giant", "intro": "Built like a twig, thirsty like a giant. I'm the Energy Drink thrower — blast radius 42, sparks and energy everywhere, and a cyan puddle for 2 seconds. Do not drink it. I honestly have no idea what it tastes like.", "tip": "Range 380 · splash 42. Hit clumps for 0.55× splash and use the lingering pool to choke lanes."}, "zh": {"tag": "身板像竹竿", "intro": "身板像竹竿，渴得要命。我是负责解渴的能量饮料投掷手。落点半径42火花和能量四溅，还会留下2秒的青色水洼。别喝，直接扔。味道我是真不知道。", "tip": "射程380·范围42。砸向扎堆的敌人造成范围伤害(0.55×)，并用残留水洼封路。"}, "ja": {"tag": "体はヒョロ、喉はカラカラ", "intro": "体はヒョロなのに喉はカラカラ。その渇きを晴らすエナジードリンクの投擲兵だ。着弾半径42に火花とエネルギーが散り、2秒間シアンの水たまりが残る。飲むな、投げろ。味は本当に知らない。", "tip": "射程380·範囲42。群がる敵に投げて範囲(0.55×)で削り、残る水たまりで道を塞げ。"}}, {"ko": {"tag": "조용히 해 달라고", "intro": "헬스장 동호회 회장. 12,500 체력에 방어 68%, 한 방 1500으로 일반 유닛은 원샷 킬. 나는 느리다. 하지만 나를 피하지 못한 자들의 계획표가 더 빠르다. 아, 조용히 해 달라고.", "tip": "4단계 정예. 느리지만 한 방 1500 광역(반경 46) — 원샷 킬로 적 무리를 삭제. 반드시 탱커와 함께."}, "en": {"tag": "Please Keep It Down", "intro": "Gym club president. 12,500 HP, 68% defense, and 1,500 damage per swing — one-shots regular units. I am slow. But the schedules of anyone who can't dodge me end faster. Oh — please keep it down.", "tip": "Ch.4 elite. Slow but 1,500 splash (radius 46) one-shots crowds. Always bring a tank with him."}, "zh": {"tag": "请安静一点", "intro": "健身房社团会长。12,500体力、68%防御，一拳1500能秒杀普通单位。我很慢。但躲不开我的人，他们的日程表结束得更快。啊，请安静一点。", "tip": "4阶段精英。虽然慢，但一击1500的范围伤害(半径46)能秒杀一群。一定要配坦克。"}, "ja": {"tag": "静かにしてくれ", "intro": "ジム同好会の会長。HP12,500・防御68%、一撃1500で通常ユニットはワンショット。僕は遅い。でも避けられなかった奴の予定表はもっと速く終わる。あ、静かにしてくれ。", "tip": "4段階エリート。遅いが一撃1500の範囲(半径46)——ワンショットで群れを消す。必ずタンクと一緒に。"}}], [{"ko": {"tag": "전성기의 주먹", "intro": "소총 들고 선두로 돌격. 사거리는 짧지만 주먹은 무섭다. 명중하면 슬로우가 묻어서 적은 나를 피할 수도 없고, 나는 1210 체력이라 쉽게 안 죽는다. 전성기의 주먹은 총보다 빠르다.", "tip": "5단계 근접. 공속 0.5초·체력 1210으로 전선 유지 — 1번으로 물량을 채워 저격수의 시야를 확보하라."}, "en": {"tag": "Prime Fist", "intro": "Rifle up, charging at the front. Short reach, scary punch. Hits apply slow so nobody can run, and with 1,210 HP I do not go down easy. In your prime, your fist is faster than a bullet.", "tip": "Ch.5 melee. 0.5s interval and 1,210 HP hold the line — spam slot 1 to buy space for your snipers."}, "zh": {"tag": "巅峰的拳头", "intro": "端着步枪冲在最前面。射程短，但拳头很吓人。命中附带减速，敌人想跑也跑不掉，1210体力也没那么容易死。巅峰期的拳头比子弹更快。", "tip": "5阶段近战。攻速0.5秒·体力1210稳住战线——用1号位堆数量，为狙击手创造视野。"}, "ja": {"tag": "全盛期の拳", "intro": "小銃を持って先頭を突撃。射程は短いが拳は怖い。命中でスロウが付くから敵は逃げられず、HP1210でそう簡単には死なない。全盛期の拳は銃弾より速い。", "tip": "5段階近接。攻撃間隔0.5秒・HP1210で戦線維持——1番で数を埋めてスナイパーの視界を確保しろ。"}}, {"ko": {"tag": "내 얼굴은 안 보여도", "intro": "방패는 헬멧보다 무겁다. 하지만 이 방패 뒤에는 내 동료가 있다. 3400 체력에 58% 방어, 어떤 충격에도 안 밀린다. 내 얼굴이 안 보여도 괜찮다. 다들 내 방패만 보고 있으니까.", "tip": "5단계 탱커. 58% 방어+면역. 저격수를 반드시 등 뒤에 세워 420 사거리를 살려라."}, "en": {"tag": "You Don t Need to See My Face", "intro": "A shield is heavier than a helmet. But behind this shield are my comrades. 3,400 HP, 58% defense, and no impact moves me. It's fine if you can't see my face — everyone is looking at my shield anyway.", "tip": "Ch.5 tank. 58% DR + immunity. Always park a Sniper behind him to use the 420 range."}, "zh": {"tag": "看不到我的脸也没关系", "intro": "盾牌比头盔重。但这面盾牌后面有我的队友。3400体力、58%防御，什么冲击都推不动我。看不到我的脸也没关系，因为大家都在看我的盾。", "tip": "5阶段坦克。58%防御+免疫。一定要把狙击手放在他背后，发挥420射程。"}, "ja": {"tag": "顔が見えなくても", "intro": "盾はヘルメットより重い。でもこの盾の後ろには仲間がいる。HP3400・防御58%、どんな衝撃でも下がらない。顔が見えなくてもいい、みんな僕の盾を見ているから。", "tip": "5段階タンク。防御58%＋無効。スナイパーを必ず背中側に置いて射程420を活かせ。"}}, {"ko": {"tag": "한 발에 하나", "intro": "숨을 참고 방아쇠를 당긴다. 420 거리 밖에서 한 발 650. 게다가 1회 무적 배리어로 적 궁극기까지 통째로 막는다. 내 모토는 한 발에 하나. 일부러 두 발 쏘는 사람은 없다.", "tip": "420 최장 사거리+1회 배리어. 최후방에 두고 적 궁극기를 배리어로 받아내라. 공속이 느리니(1.5초) 한 발을 아껴라."}, "en": {"tag": "One Shot, One Life", "intro": "Hold your breath and pull the trigger. One shot, 650 damage, from 420 away. Plus a one-time barrier that blocks an entire enemy ultimate. My motto: one shot, one kill. Nobody fires twice on purpose.", "tip": "Longest range 420 + one-hit barrier. Keep him at the very back to eat enemy ultimates — he is slow (1.5s), so make every shot count."}, "zh": {"tag": "一枪一个", "intro": "屏住呼吸扣下扳机。420距离外一发650。而且还有1次无敌护盾，能整体挡下敌方终极技能。我的座右铭是一枪一个，没人会故意打两发。", "tip": "420最长射程+1次护盾。放在最后方用护盾吃下敌方终极技能。攻速慢(1.5秒)，所以每一发都要珍惜。"}, "ja": {"tag": "一発に一人", "intro": "息を止めて引き金を引く。射程420から一発650。さらに1回無敵バリアで敵のアルティメットを丸ごと防ぐ。モットーは一発に一人。わざわざ二発撃つ奴はいない。", "tip": "射程420の最長＋1回バリア。最後方に置いて敵アルティメットをバリアで受けろ。遅い(1.5秒)ので一発を大事にしろ。"}}, {"ko": {"tag": "움직이는 건물", "intro": "철갑을 입고 전장을 걸어간다. 12,800 체력, 한 방 830, 광역 34. 느려도 괜찮다. 내가 도착하면 이미 전선은 정리되어 있다. 다들 나를 움직이는 건물이라고 부른다.", "tip": "5단계 정예. 강타로 적 뭉치를 쓸어내고 62% 방어로 후반 전선에서 버텨라."}, "en": {"tag": "Walking Building", "intro": "Armored head to toe, marching across the field. 12,800 HP, 830 per swing, splash 34. Slow is fine — by the time I arrive, the line is already cleared. Everyone calls me a walking building.", "tip": "Ch.5 elite. Sweep clusters with the slam and hold the late line with 62% DR."}, "zh": {"tag": "会走的建筑", "intro": "穿着铁甲走上战场。12,800体力，一击830，范围34。慢也没关系。等我到了，战线早就清完了。大家都叫我“会走的建筑”。", "tip": "5阶段精英。用重击扫掉敌群，靠62%防御在后期的战线上顶住。"}, "ja": {"tag": "歩く建物", "intro": "鉄鎧をまとって戦場を歩く。HP12,800、一撃830、範囲34。遅くても平気。僕が着く頃には戦線はもう片付いている。みんな僕を歩く建物と呼ぶ。", "tip": "5段階エリート。強打で敵の群れをなぎ払い、防御62%で終盤戦線を耐えろ。"}}], [{"ko": {"tag": "40시간 충전, 40초 싸움", "intro": "40시간 충전해서 40초 싸운다. 경량 배틀봇, 전장의 정찰병. 빠르고 가벼워 슬로우와 넉백을 잘 뿌린다. 충전기가 마려워도 참는 게 내 미덕이다.", "tip": "6단계 근접. 초당 2대의 빠른 슬로우·넉백 — 2420 체력으로 후반 전선에서도 밥값은 한다."}, "en": {"tag": "40-Hour Charge, 40-Second War", "intro": "Forty hours of charging for forty seconds of fighting. Light Battle Bot, scout of the field. Fast and light, it spreads slow and knockback well. Patiently ignoring the urge to plug in is my virtue.", "tip": "Ch.6 melee. Two fast hits per second with slow + knockback — 2,420 HP keeps him useful late."}, "zh": {"tag": "充40小时，打40秒", "intro": "充40小时的电，打40秒的架。轻量战斗机器人，战场的侦察兵。又快又轻，很会撒减速和击退。想找充电器也忍着，这是我的美德。", "tip": "6阶段近战。每秒两拳快速施加减速与击退，2420体力让他在后期也值回票价。"}, "ja": {"tag": "40時間充電、40秒勝負", "intro": "40時間充電して40秒戦う。軽量バトルボット、戦場の斥候だ。速くて軽く、スロウとノックバックをよく撒く。充電器が恋しくても我慢するのが美徳。", "tip": "6段階近接。毎秒2発の速いスロウ＋ノックバック——HP2420で終盤戦線でも働く。"}}, {"ko": {"tag": "명품은 아닌 타이탄", "intro": "타이탄이지만 명품은 아니다. 7100 체력에 60% 방어, 468 공격을 초당 한 번 내리찍는다. 넉백 면역은 기본 탑재, 별도 비용은 없다.", "tip": "6단계 탱커. 60% 방어+면역으로 미사일봇을 지키는 벽. 탱커 2기 확보 후 원거리를 붙여라."}, "en": {"tag": "A Titan, Not a Luxury One", "intro": "I'm a titan, but not a designer one. 7,100 HP, 60% defense, slamming 468 once per second. Knockback immunity comes standard — no extra charge.", "tip": "Ch.6 tank. 60% DR + immunity is the wall in front of your Missile Bots. Get two tanks, then add ranged."}, "zh": {"tag": "不是名牌的泰坦", "intro": "是泰坦，但不是名牌。7100体力、60%防御，每秒砸一次468。免疫击退是标配，不加钱。", "tip": "6阶段坦克。60%防御+免疫，是保护导弹机器人的墙。先备好2个坦克，再补远程。"}, "ja": {"tag": "名品じゃないタイタン", "intro": "タイタンだけど名品じゃない。HP7100・防御60%、468の攻撃を毎秒一回叩きつける。ノックバック無効は標準装備、追加料金なし。", "tip": "6段階タンク。防御60%＋無効でミサイルボットを守る壁。タンク2体を確保してから遠距離を足せ。"}}, {"ko": {"tag": "오직 데미지로 말한다", "intro": "나는 시원시원한 게 좋다. 어깨 포드에서 미사일이 발사되어 430 거리까지 날아가 한 방에 1500. 슬로우? 없어. 광역? 없어. 오직 데미지로 말한다. 이번엔 내가 왜 미사일봇인지 알게 될 거다.", "tip": "430 사거리 순수 화력 딜러 — 한 방 1500. 어깨 포드에서 로켓이 나가니 탱커 뒤에서 계속 쏘게 해라. 특수 효과가 없어 탱커 앞에서는 아껴라."}, "en": {"tag": "I Speak Damage Only", "intro": "I like it straightforward. A missile leaves my shoulder pod, flies 430, and hits for 1,500. Slow? No. Splash? No. I speak damage only. This time you'll see why I'm called Missile Bot.", "tip": "Pure damage dealer at range 430 — 1,500 per shot. Rockets launch from the shoulder pod; keep him behind tanks and firing. No special effects, so don t waste him on tanks."}, "zh": {"tag": "只用伤害说话", "intro": "我喜欢干脆利落。导弹从肩部发射舱射出，飞到430距离外，一发1500。减速？没有。范围？没有。我只用伤害说话。这次你会明白我为什么叫导弹机器人。", "tip": "射程430的纯火力输出——一发1500。火箭从肩部发射舱射出，让他待在坦克后面一直开火。没有特殊效果，别浪费在坦克身上。"}, "ja": {"tag": "ダメージだけで語る", "intro": "僕は単純明快が好きだ。肩のポッドからミサイルが飛び出し、430の距離まで届いて一撃1500。スロウ？ない。範囲？ない。ダメージだけで語る。今回こそ、なぜミサイルボットと呼ばれるかわかるはずだ。", "tip": "射程430の純火力ディーラー——一撃1500。肩のポッドからロケットが出るのでタンクの後ろで撃ち続けさせろ。特殊効果はないのでタンク相手には控えめに。"}}, {"ko": {"tag": "전투가 끝나는 이름", "intro": "오메가급 메카, 26,800 체력. 한 방 1660의 광역 36. 이름에 오메가를 붙인 이유는 내가 지나가면 전투가 끝이기 때문이다. 아마도. 어쨌든 오늘은 끝낼 생각이다.", "tip": "6단계 정예. 64% 방어+광역 36. 후반 진영 싸움에서 엎고 들어가 결판을 내라."}, "en": {"tag": "The Name Means The End", "intro": "Omega Mech, 26,800 HP. 1,660 damage per swing, splash 36. They put Omega in my name because when I pass by, the fight ends. Probably. Either way, I plan to end it today.", "tip": "Ch.6 elite. 64% DR + splash 36. Dive into the late enemy line and settle the match."}, "zh": {"tag": "名字就是结束", "intro": "欧米茄级机甲，26,800体力。一击1660，范围36。名字里带欧米茄，是因为我一走过去战斗就结束了。大概吧。反正今天我是打算结束它的。", "tip": "6阶段精英。64%防御+范围36。在后期阵营战里冲进去一锤定音。"}, "ja": {"tag": "戦いが終わる名前", "intro": "オメガ級メカ、HP26,800。一撃1660、範囲36。名前にオメガを付けたのは、僕が通ると戦いが終わるからだ。たぶん。とにかく今日は終わらせるつもりだ。", "tip": "6段階エリート。防御64%＋範囲36。終盤の敵陣に踏み込んで決着をつけろ。"}}], [{"ko": {"tag": "손질 필요 없는 칼날", "intro": "플라즈마 칼날로 초당 두 번, 535씩 베어낸다. 4950 체력으로 버티고, 맞은 적은 슬로우로 굳는다. 내 칼날에는 손질이 필요 없다. 스스로 타오르니까.", "tip": "7단계 최저가 근접. 공속 0.5초의 빠른 슬로우·넉백 — 초월기 물량을 채우는 주력. 탱커·원거리와 조합."}, "en": {"tag": "A Blade That Sharpens Itself", "intro": "Plasma blade, two cuts per second, 535 each. 4,950 HP to hold on, and enemies freeze with slow. My blade needs no maintenance — it burns on its own.", "tip": "Ch.7 cheapest melee. 0.5s interval with fast slow + knockback — the swarm backbone of the final chapter."}, "zh": {"tag": "不需要保养的刀锋", "intro": "用等离子刀刃每秒挥两下，一下535。4950体力撑得住，挨砍的敌人被减速冻住。我的刀刃不需要保养，它自己会燃烧。", "tip": "7阶段最便宜近战。攻速0.5秒的快速减速+击退——超脱期的量产地基，搭配坦克和远程。"}, "ja": {"tag": "手入れ不要の刃", "intro": "プラズマブレードで毎秒二回、535ずつ斬る。HP4950で耐え、斬られた敵はスロウで固まる。僕の刃に手入れはいらない、自分で燃えているから。", "tip": "7段階の最安近接。攻撃間隔0.5秒の速いスロウ＋ノックバック——超越期の数を埋める主力。タンク・遠距離と組み合わせろ。"}}, {"ko": {"tag": "내 뒤에만 있으라고", "intro": "이지스의 방패는 두껍다. 14,000 체력, 62% 방어, 넉백 면역. 내 방패 뒤에선 아무도 다치지 않는다. 내 뒤에만 있으라고. 그게 전부다.", "tip": "7단계 탱커. 62% 방어+면역. 레이저 캐논봇 앞을 막아 최후의 총력전을 버텨라."}, "en": {"tag": "Just Stay Behind Me", "intro": "The Aegis shield is thick. 14,000 HP, 62% defense, knockback immunity. Nobody gets hurt behind my shield. Just stay behind me. That is all.", "tip": "Ch.7 tank. 62% DR + immunity. Stand in front of the Laser Cannon Bots and hold the final battle."}, "zh": {"tag": "就站在我后面", "intro": "埃癸斯的盾很厚。14,000体力、62%防御、免疫击退。在我的盾后面没人会受伤。就待在我后面，仅此而已。", "tip": "7阶段坦克。62%防御+免疫。挡住激光炮机器人前面，顶住最后的总力战。"}, "ja": {"tag": "僕の後ろにいろ", "intro": "アイギスの盾は厚い。HP14,000・防御62%・ノックバック無効。僕の盾の後ろでは誰も傷つかない。後ろにいろ、それだけだ。", "tip": "7段階タンク。防御62%＋無効。レーザーキャノンボットの前を塞ぎ、最後の総力戦を耐えろ。"}}, {"ko": {"tag": "레이저는 길을 찾는다", "intro": "300 거리에서 레이저가 꽂힌다. 한 발 2100. 게다가 1회 무적 배리어로 적 궁극기를 통째로 막는다. 나는 조준을 안 한다. 레이저는 알아서 길을 찾는다. 그리고 너는 알아서 녹는다.", "tip": "사거리 300·한 방 2100·배리어 1회. 탱커 뒤에서 적 기지를 향해 쏘고 적 궁극기는 배리어로 받아내라."}, "en": {"tag": "The Laser Finds Its Way", "intro": "From 300 away, a laser lands. 2,100 per shot. Plus a one-time barrier that blocks a whole enemy ultimate. I do not aim. The laser finds its own way — and you melt on your own.", "tip": "Range 300 · 2,100 per shot · one-hit barrier. Fire at the enemy base from behind tanks and eat ultimates with the barrier."}, "zh": {"tag": "激光自己会找路", "intro": "300距离外激光扎进来。一发2100。还有1次无敌护盾整体挡下敌方终极技能。我不瞄准，激光自己会找路。而你，自己会融化。", "tip": "射程300·一发2100·1次护盾。在坦克后面向敌方基地开火，用护盾吃下敌方终极技能。"}, "ja": {"tag": "レーザーは道を見つける", "intro": "射程300からレーザーが突き刺さる。一発2100。さらに1回無敵バリアで敵アルティメットを丸ごと防ぐ。僕は狙わない。レーザーが自分で道を見つける。そして君は自分で溶ける。", "tip": "射程300·一撃2100·1回バリア。タンクの後ろから敵基地へ撃ち、敵アルティメットはバリアで受けろ。"}}, {"ko": {"tag": "나는 엔딩 크레딧이다", "intro": "별자리가 내 갑옷이다. 53,000 체력에 3000 광역 38. 넉백은 면역이고 슬로우도 절반만 듣는다. 뭐라고, 내가 마지막 보스라고? 아니다. 나는 엔딩 크레딧이다.", "tip": "7단계 정예. 넉백 면역·광역 38·한 방 3000. 마지막 총력전의 결정타로, 적 기지 보호막을 부수는 데 써라."}, "en": {"tag": "I Am the End Credits", "intro": "The constellations are my armor. 53,000 HP, 3,000 damage, splash 38. Immune to knockback and only half slowed. What, did you call me the final boss? No. I am the end credits.", "tip": "Ch.7 elite. Knockback immune · splash 38 · 3,000 per hit. Your final blow — use it to shatter the enemy shield."}, "zh": {"tag": "我是片尾字幕", "intro": "星座是我的铠甲。53,000体力，3000伤害，范围38。免疫击退，减速也只吃一半。什么，说我是最终BOSS？不是。我是片尾字幕。", "tip": "7阶段精英。免疫击退·范围38·一击3000。作为最后总力战的决胜一击，用来打碎敌方基地护盾。"}, "ja": {"tag": "僕はエンドクレジットだ", "intro": "星座が僕の鎧だ。HP53,000、一撃3000、範囲38。ノックバック無効でスロウも半分しか効かない。なんだ、僕がラスボスだと？違う。僕はエンドクレジットだ。", "tip": "7段階エリート。ノックバック無効·範囲38·一撃3000。最後の総力戦の決め手として、敵基地のシールドを割るのに使え。"}}]]};
+let guideTab = 'guide';   // v46: 공략 모달 탭 — 'guide' 전투 공략 | 'codex' 캐릭터 도감
+let codexEra = -1;        // v46: 도감 단계 필터 (-1 = 전체)
 function drawGuideIcon(cvp, era, role) {
   if (!cvp) return;
   const pc = cvp.getContext('2d');
@@ -11574,8 +11955,96 @@ function drawGuideIcon(cvp, era, role) {
     pc.drawImage(im, (w - gw * k) / 2, h - 1 - gh * k, gw * k, gh * k);
   }
 }
+
+/* ---- v46: 공략 모달 탭(전투 공략 / 캐릭터 도감) + 캐릭터 도감 빌더 ---- */
+function guideTabsSync() {
+  if (!UI) return;
+  const U = CODEX.ui[LANG] || CODEX.ui.en;
+  if (UI.gTabGuide) { setText(UI.gTabGuide, U.tabGuide); UI.gTabGuide.classList.toggle('on', guideTab === 'guide'); UI.gTabGuide.setAttribute('aria-selected', guideTab === 'guide' ? 'true' : 'false'); }
+  if (UI.gTabCodex) { setText(UI.gTabCodex, U.tabCodex); UI.gTabCodex.classList.toggle('on', guideTab === 'codex'); UI.gTabCodex.setAttribute('aria-selected', guideTab === 'codex' ? 'true' : 'false'); }
+  if (UI.guideTitle) setText(UI.guideTitle, guideTab === 'codex' ? U.titleCodex : U.titleGuide);
+  if (UI.guideSub) setText(UI.guideSub, guideTab === 'codex' ? U.subCodex : U.subGuide);
+}
+function codexFeature(era, role) {
+  const U = CODEX.ui[LANG] || CODEX.ui.en;
+  const u = ERAS[era].units[role];
+  const dr = Math.round((u.dr || 0) * 100);
+  if (role === 0) return U.feature0.replace('{dr}', String(dr));
+  if (role === 1) return U.feature1.replace('{dr}', String(dr));
+  if (role === 2) {
+    let s = U.feature2.replace('{range}', String(u.range));
+    if (era === 3) s += ' ' + U.x_can;
+    else if (era === 4) s += ' ' + U.x_sniper;
+    else if (era === 5) s += ' ' + U.x_missile;
+    else if (era === 6) s += ' ' + U.x_laser;
+    return s;
+  }
+  return U.feature3.replace('{splash}', String(u.splash || 30)).replace('{kb}', (CODEX.kb[LANG] || CODEX.kb.en)[era]);
+}
+function codexStatsHtml(era, role) {
+  const u = ERAS[era].units[role];
+  const S = CODEX.stats[LANG] || CODEX.stats.en;
+  const dps = Math.round(u.dmg / u.cd * 10) / 10;
+  const items = [
+    ['cost', '$' + u.cost], ['hp', fmtNum(u.hp)], ['dmg', fmtNum(u.dmg)], ['cd', u.cd + S.sec], ['dps', String(dps)],
+    ['range', String(u.range)], ['speed', String(u.speed)], ['dr', Math.round((u.dr || 0) * 100) + '%'],
+  ];
+  if (u.shield) items.push(['shield', S.yes]);
+  if (u.splash) items.push(['splash', String(u.splash)]);
+  let out = '';
+  for (let i = 0; i < items.length; i++) out += '<span class="cStat"><i>' + lbEsc(S[items[i][0]]) + '</i><b>' + lbEsc(items[i][1]) + '</b></span>';
+  return out;
+}
+function guideBuildCodex() {
+  if (!UI || !UI.guideBody) return;
+  const langKey = CODEX.ui[LANG] ? LANG : 'en';
+  const U = CODEX.ui[langKey];
+  const arr = CODEX.units;
+  let total = 0;
+  for (let e = 0; e < 7; e++) total += arr[e].length;
+  let fil = '<button class="cFilter' + (codexEra === -1 ? ' on' : '') + '" data-era="-1" type="button">' + lbEsc(U.all) + '</button>';
+  for (let e = 0; e < 7; e++) fil += '<button class="cFilter' + (codexEra === e ? ' on' : '') + '" data-era="' + e + '" type="button">' + lbEsc(eraTag(e)) + '</button>';
+  let html = '<div class="codexWrap"><div class="codexTop"><div class="codexCount">' + lbEsc(U.count.replace('{n}', String(total))) + '</div><div class="codexFilters" role="tablist">' + fil + '</div></div>';
+  for (let e = 0; e < 7; e++) {
+    if (codexEra !== -1 && codexEra !== e) continue;
+    const fl = (CODEX.flavor[langKey] || CODEX.flavor.en)[e] || '';
+    html += '<section class="cEra" data-era="' + e + '"><div class="cEraHead"><span class="cEraTag" style="--c:' + ERA_CHIP[e] + '"><i></i>' + lbEsc(eraTag(e)) + '</span><b>' + lbEsc(eraName(e)) + '</b><span class="cEraUlt">' + lbEsc(U.ult) + ' · ' + lbEsc(eraUltName(e)) + '</span></div>'
+      + '<p class="cEraFlavor">' + lbEsc(fl) + '</p><div class="cGrid">';
+    for (let r = 0; r < 4; r++) {
+      const cfg = arr[e][r];
+      const cu = cfg[langKey] || cfg.en;
+      const nm = eraUnitName(e, r);
+      const img = 'sprites/v23/' + PNG_SPR.files[e * 8 + r * 2] + '.png?v=46';
+      html += '<article class="cCard' + (r === 3 ? ' elite' : '') + '" data-era="' + e + '" data-role="' + r + '">'
+        + '<div class="cTop"><div class="cSprite"><img src="' + img + '" alt="' + lbEsc(nm) + '" loading="lazy" draggable="false"></div>'
+        + '<div class="cHead"><div class="cSlot">' + lbEsc(U.slots[r]) + '</div><h4 class="cName">' + lbEsc(nm) + '</h4>'
+        + '<div class="cTag">“' + lbEsc(cu.tag) + '”</div>'
+        + '<div class="cStats">' + codexStatsHtml(e, r) + '</div></div></div>'
+        + '<div class="cLine"><b>' + lbEsc(U.feature) + '</b><span>' + lbEsc(codexFeature(e, r)) + '</span></div>'
+        + '<div class="cLine tip"><b>' + lbEsc(U.tip) + '</b><span>' + lbEsc(cu.tip) + '</span></div>'
+        + '<blockquote class="cIntro"><i class="cIntroLbl">' + lbEsc(U.intro) + '</i>' + lbEsc(cu.intro) + '</blockquote>'
+        + '</article>';
+    }
+    html += '</div></section>';
+  }
+  html += '</div>';
+  UI.guideBody.classList.add('codex');
+  UI.guideBody.innerHTML = html;
+  const fbs = UI.guideBody.querySelectorAll('.cFilter');
+  for (let i = 0; i < fbs.length; i++) fbs[i].addEventListener('click', function () { codexEra = +this.dataset.era; guideBuildCodex(); UI.guideBody.scrollTop = 0; });
+}
+function guideSetTab(tab) {
+  if (tab !== 'guide' && tab !== 'codex') return guideTab;
+  guideTab = tab;
+  if (UI && UI.guideBody) UI.guideBody.scrollTop = 0;
+  guideBuildBody();
+  return guideTab;
+}
 function guideBuildBody() {
   if (!UI || !UI.guideBody) return;
+  guideTabsSync();
+  if (guideTab === 'codex') { guideBuildCodex(); return; }
+  UI.guideBody.classList.remove('codex');
   const ko = LANG === 'ko';
   /* v41: 키보드 단축키 표 — PC 는 키보드만으로 풀 플레이 (입력창에 포커스가 있으면 단축키는 꺼진다) */
   const keyRows = [
@@ -11628,11 +12097,11 @@ function guideBuildBody() {
     + '<section class="gsec"><div class="gsec-h"><span class="gico">⚡</span><h3>' + lbEsc(L('Chapter Up & Full Heal', '세대 진화 & 회복')) + '</h3><span class="gen">EVOLVE</span></div>'
     + '<div class="gsec-b">'
     + '<div class="gcallout">' + lbEsc(L('⚡ The moment you evolve, your base and every living ally unit heal to 100% HP!', '⚡ 도약하는 순간, 우리 기지와 살아있는 아군 유닛의 체력이 100% 회복!'))
-    + '<small>' + lbEsc(L('Chapter 7 ATK Booster also restores your base and units to full HP.', '7단계 공격력 강화를 누를 때도 기지·유닛이 풀피로 회복됩니다.')) + '</small></div>'
+    + '<small>' + lbEsc(L("Ch.7 ATK Booster also heals to full \u00b7 Chapter Up XP 4\u21925 8,200 / 5\u21926 15,000 / 6\u21927 56,000 (longer each chapter) \u00b7 watch the translucent timer at bottom-left.", "7\ub2e8\uacc4 \uacf5\uaca9\ub825 \uac15\ud654\ub3c4 \ud480\ud53c \ud68c\ubcf5 \u00b7 \ub3c4\uc57d XP 4\u21925\ub2e8\uacc4 8,200 / 5\u21926\ub2e8\uacc4 15,000 / 6\u21927\ub2e8\uacc4 56,000 (\ub4a4\ub85c \uac08\uc218\ub85d \uae38\uc5b4\uc9d0) \u00b7 \uc88c\ud558\ub2e8 \ubc18\ud22c\uba85 \ud0c0\uc774\uba38\ub85c \uacbd\uacfc \uc2dc\uac04 \ud655\uc778.")) + '</small></div>'
     + '<ul class="glist">'
     + '<li>' + (L('<b>Evolve when your base is low</b> to survive one more push.', '<b>체력이 바닥일 때 도약</b>하면 무너지기 직전에서 한 번 더 버틸 수 있습니다.')) + '</li>'
     + '<li>' + (L('Fallen units do not return — summon before you evolve.', '이미 쓰러진 유닛은 되살아나지 않으니, 도약 직전에 새 유닛을 몰아 뽑아 두세요.')) + '</li>'
-    + '<li>' + (L('The enemy heals its base when it evolves too — watch its timing and mass firepower.', '적도 세대가 오르면 기지를 회복합니다. 적의 도약 타이밍을 보고 화력을 모으세요.')) + '</li>'
+    + '<li>' + (L("The enemy heals its base when it evolves too \u2014 and takes a <b>breather</b> (longer rest) every 2 waves: mass units in that gap. At <b>50% base HP</b> it triggers a one-time <b>Last Stand</b> \u2014 frost shield + emergency guards + slow aura; <b>break the shield first</b> to lift the frost.", "\uc801\ub3c4 \uc138\ub300\uac00 \uc624\ub974\uba74 \uae30\uc9c0\ub97c \ud68c\ubcf5\ud558\uace0, <b>2\uc6e8\uc774\ube0c\ub9c8\ub2e4 \uc228\uace0\ub974\uae30</b>(\uae34 \ud734\uc9c0\uae30)\ub85c \uc26c\uc5b4 \uac11\ub2c8\ub2e4 \u2014 \uadf8 \ud2c8\uc5d0 \ubb3c\ub7c9\uc744 \ubaa8\uc544 \uc801 \uae30\uc9c0\ub97c \uce58\uc138\uc694. \uc801 \uae30\uc9c0 HP\uac00 <b>50% \uc774\ud558</b>\uac00 \ub418\uba74 1\ud68c <b>\ucd5c\ud6c4\uc758 \uc800\ud56d</b>(\ub0c9\uae30 \ubcf4\ud638\ub9c9 + \uae34\uae09 \uc218\ube44\ub300 + \ud55c\ud30c \uc2ac\ub85c\uc6b0)\uc774 \ubc1c\ub3d9\ud558\ub2c8 <b>\ubcf4\ud638\ub9c9\ubd80\ud130 \uae68\uc138\uc694</b>.")) + '</li>'
     + '</ul></div></section>'
     + '<section class="gsec"><div class="gsec-h"><span class="gico">🏰</span><h3>' + lbEsc(L('Turret Build & Upgrade', '터렛 건설 & 강화')) + '</h3><span class="gen">TOWER</span></div>'
     + '<div class="gsec-b"><ul class="glist">'
@@ -11648,7 +12117,7 @@ function guideBuildBody() {
     + '<li>' + (L('<b>Tank knockback immunity</b> — every tank (slot 2, all 7 chapters) ignores knockback from any hit: normal attacks, elite slams, charges and blasts.', '<b>탱커 넉백 면역</b> — 1~7단계 모든 탱커(2번 슬롯)는 일반 공격·정예 강타·돌진·폭발 등 어떤 피격에도 밀리지 않습니다.')) + '</li>'
     + '<li>' + (L('<b>Elite (slot 4)</b> costs 3× with a 4s cooldown, but delivers a splash slam, takes half slow, and resists knockback by chapter — the Ch.7 Archangel cannot be pushed back.', '<b>정예(4번)</b>는 가격이 3배·쿨다운 4초지만 광역 강타에 슬로우도 절반만 받습니다. 단계가 높을수록 넉백에 덜 밀려 7단계 아크엔젤은 밀리지 않습니다.')) + '</li>'
     + '<li>' + (L('<b>Barrier</b> — Sniper (Ch.5) and Laser Cannon Bot (Ch.7) spawn with a barrier that blocks one hit — and <b>one whole ultimate attack</b>.', '<b>배리어</b> — 저격수(5단계)·레이저 캐논봇(7단계)은 1회 방어 배리어를 달고 나옵니다. 일반 공격은 물론 <b>궁극기 공격도 통째로 1회 막아냅니다.</b>')) + '</li>'
-    + '<li>' + (L('<b>Longer ranged reach</b> — Bottle, Rock, Pellet, Energy Drink, Missile Bot and Laser Cannon Bot all fire from further back (the Sniper keeps the longest reach).', '<b>원거리 사거리 강화</b> — 젖병·돌·비비탄·에너지 드링크·미사일봇·레이저 캐논봇 모두 한 단계 더 멀리서 사격합니다 (저격수는 최장거리 유지).')) + '</li>'
+    + '<li>' + (L("<b>Longer ranged reach</b> \u2014 Bottle, Rock, Pellet, Energy Drink, Missile Bot and Laser Cannon Bot all fire from further back (the Sniper keeps the longest reach). <b>BB Barrage +18%</b>, <b>Missile Bot 1,500 per hit</b>.", "<b>\uc6d0\uac70\ub9ac \uc0ac\uac70\ub9ac \uac15\ud654</b> \u2014 \uc816\ubcd1\u00b7\ub3cc\u00b7\ube44\ube44\ud0c4\u00b7\uc5d0\ub108\uc9c0 \ub4dc\ub9c1\ud06c\u00b7\ubbf8\uc0ac\uc77c\ubd07\u00b7\ub808\uc774\uc800 \uce90\ub17c\ubd07 \ubaa8\ub450 \ud55c \ub2e8\uacc4 \ub354 \uba40\ub9ac\uc11c \uc0ac\uaca9\ud569\ub2c8\ub2e4 (\uc800\uaca9\uc218\ub294 \ucd5c\uc7a5\uac70\ub9ac \uc720\uc9c0). <b>\ube44\ube44\ud0c4 \uc18c\ucd1d \ub09c\uc0ac +18%</b> \u00b7 <b>\ubbf8\uc0ac\uc77c\ubd07 \ud55c \ubc29 1500</b>.")) + '</li>'
     + '<li>' + (L('Use the queue (5 slots) to flood units right before an evolve or ultimate.', '소환 대기열(최대 5칸)을 활용해 도약 직전·궁극기 타이밍에 유닛을 몰아 내보내세요.')) + '</li>'
     + '</ul></div></section>'
     + '<section class="gsec"><div class="gsec-h"><span class="gico">🧬</span><h3>' + lbEsc(L('7 Chapters of a Life', '인생 7단계 흐름')) + '</h3><span class="gen">ERAS</span></div>'
@@ -11660,6 +12129,7 @@ function guideSyncLang() {
   if (!UI || !UI.guideModal) return;
   setText(UI.guideTitle, L('How to Play', '공략 및 조작법'));
   if (UI.guideSub) setText(UI.guideSub, 'FIELD GUIDE');
+  /* v46: 탭 이름·제목은 guideBuildBody→guideTabsSync 가 현재 탭(전투 공략/캐릭터 도감)에 맞게 다시 맞춘다 */
   if (UI.guideOpenT) setText(UI.guideOpenT, L('How to Play', '공략 및 조작법'));
   if (UI.guideOpenBtn) UI.guideOpenBtn.title = L('How to Play', '공략 및 조작법');
   if (UI.guideClose) UI.guideClose.setAttribute('aria-label', L('Close', '닫기'));
@@ -11668,6 +12138,7 @@ function guideSyncLang() {
 function guideOpen() {
   if (!UI || !UI.guideModal) return;
   UI.guideModal.classList.remove('hidden');
+  if (UI.guideBody) UI.guideBody.scrollTop = 0;
   guideBuildBody();
 }
 function guideClose() {
@@ -11675,9 +12146,45 @@ function guideClose() {
   UI.guideModal.classList.add('hidden');
 }
 window.__lwGuide = function (open) {
-  if (open === undefined) return { open: !!(UI && UI.guideModal && !UI.guideModal.classList.contains('hidden')), sections: UI && UI.guideBody ? UI.guideBody.querySelectorAll('.gsec').length : 0, icons: UI && UI.guideBody ? UI.guideBody.querySelectorAll('canvas.gprev').length : 0 };
+  if (open === undefined) return { open: !!(UI && UI.guideModal && !UI.guideModal.classList.contains('hidden')), tab: guideTab, title: UI && UI.guideTitle ? UI.guideTitle.textContent : '', cards: UI && UI.guideBody ? UI.guideBody.querySelectorAll('.cCard').length : 0, codexFilter: codexEra, sections: UI && UI.guideBody ? UI.guideBody.querySelectorAll('.gsec').length : 0, icons: UI && UI.guideBody ? UI.guideBody.querySelectorAll('canvas.gprev').length : 0 };
   if (open) guideOpen(); else guideClose();
   return window.__lwGuide();
+};
+/* v46 QA: 공략 모달 탭 전환 · 도감 정보 */
+window.__lwGuideTab = function (tab) {
+  if (tab === 'guide' || tab === 'codex') guideSetTab(tab);
+  const g = window.__lwGuide();
+  g.filterEra = codexEra;
+  g.eraSecs = UI && UI.guideBody ? UI.guideBody.querySelectorAll('.cEra').length : 0;
+  g.sprites = UI && UI.guideBody ? (function () { const im = UI.guideBody.querySelectorAll('.cSprite img'); let ok = 0; for (let i = 0; i < im.length; i++) { if (im[i].naturalWidth > 0) ok++; } return ok + '/' + im.length; })() : '0/0';
+  return g;
+};
+window.__lwCodexInfo = function () {
+  const langKey = CODEX.ui[LANG] ? LANG : 'en';
+  const U = CODEX.ui[langKey];
+  const out = { lang: LANG, tab: guideTab, title: UI && UI.guideTitle ? UI.guideTitle.textContent : '', sub: UI && UI.guideSub ? UI.guideSub.textContent : '',
+    tabLabels: [UI && UI.gTabGuide ? UI.gTabGuide.textContent : '', UI && UI.gTabCodex ? UI.gTabCodex.textContent : ''],
+    eras: 7, units: 0, imgOk: 0, imgAll: 0, cards: 0, sections: 0, filters: 0, names: [], langs: Object.keys(CODEX.units[0][0]),
+    introLens: [], missing: [] };
+  for (let e = 0; e < 7; e++) for (let r = 0; r < 4; r++) {
+    out.units++;
+    ['ko', 'en', 'zh', 'ja'].forEach(function (lk) { const c = CODEX.units[e][r][lk]; if (!c || !c.tag || !c.intro || !c.tip) out.missing.push(e + ':' + r + ':' + lk); });
+    if (e === 0 || e === 6) out.introLens.push([e, r, CODEX.units[e][r][langKey].intro.length]);
+  }
+  out.flavorOk = ['ko', 'en', 'zh', 'ja'].every(function (lk) { return CODEX.flavor[lk] && CODEX.flavor[lk].length === 7 && CODEX.flavor[lk].every(function (x) { return x && x.length > 5; }); });
+  out.uiOk = ['ko', 'en', 'zh', 'ja'].every(function (lk) { const u = CODEX.ui[lk]; return u && u.tabGuide && u.tabCodex && u.feature0 && u.feature3 && u.x_laser && u.slots && u.slots.length === 4; });
+  if (UI && UI.guideBody) {
+    const cards = UI.guideBody.querySelectorAll('.cCard');
+    out.cards = cards.length;
+    out.sections = UI.guideBody.querySelectorAll('.cEra').length;
+    out.filters = UI.guideBody.querySelectorAll('.cFilter').length;
+    const im = UI.guideBody.querySelectorAll('.cSprite img');
+    out.imgAll = im.length;
+    for (let i = 0; i < im.length; i++) if (im[i].complete && im[i].naturalWidth > 0) out.imgOk++;
+    const nm = UI.guideBody.querySelectorAll('.cName');
+    for (let i = 0; i < nm.length && i < 4; i++) out.names.push(nm[i].textContent);
+  }
+  return out;
 };
 
 function lbValidateNick(v) {
@@ -11801,7 +12308,7 @@ function cacheUI() {
     turTitle: document.querySelector('#turretBtn .atitle'), turSub: document.querySelector('#turretBtn .asub'), turFill: document.querySelector('#turretBtn .fill'),
     flTitle: document.querySelector('#floorBtn .atitle'), flSub: document.querySelector('#floorBtn .asub'), flFill: document.querySelector('#floorBtn .fill'),
     overlay: $id('overlay'), ovIcon: $id('ovIcon'), ovTitle: $id('ovTitle'), ovDesc: $id('ovDesc'), ovStats: $id('ovStats'), againBtn: $id('againBtn'),
-    ovRankBtn: $id('ovRankBtn'), ovHomeBtn: $id('ovHomeBtn'), lbSubmit: $id('lbSubmit'), lbSubmitHead: $id('lbSubmitHead'), lbInputRow: $id('lbInputRow'), lbNick: $id('lbNick'), lbSubmitBtn: $id('lbSubmitBtn'), lbHint: $id('lbHint'),
+    ovRankBtn: $id('ovRankBtn'), ovHomeBtn: $id('ovHomeBtn'), ovReviveBtn: $id('ovReviveBtn'), gTabGuide: $id('gTabGuide'), gTabCodex: $id('gTabCodex'), lbSubmit: $id('lbSubmit'), lbSubmitHead: $id('lbSubmitHead'), lbInputRow: $id('lbInputRow'), lbNick: $id('lbNick'), lbSubmitBtn: $id('lbSubmitBtn'), lbHint: $id('lbHint'),
     rankModal: $id('rankModal'), rankTitle: $id('rankTitle'), rankSub: $id('rankSub'), rankCols: $id('rankCols'), rankList: $id('rankList'), rankFoot: $id('rankFoot'), rankClose: $id('rankClose'), rankOpenBtn: $id('rankOpenBtn'), rankOpenT: $id('rankOpenT'), rankOpenS: $id('rankOpenS'),
     rankTabs: Array.prototype.slice.call(document.querySelectorAll('.rankTab')),
     guideOpenBtn: $id('guideOpenBtn'), guideOpenT: $id('guideOpenT'), guideModal: $id('guideModal'), guideTitle: $id('guideTitle'), guideSub: $id('guideSub'), guideClose: $id('guideClose'), guideBody: $id('guideBody'),
@@ -12204,6 +12711,11 @@ function init() {
   if (UI.ovRankBtn) UI.ovRankBtn.addEventListener('click', function(){ initAudio(); lbOpen((G && G.diff) || diffKey); });
   /* v41: 종료 모달 '처음으로 돌아가기' — 게임 초기화 후 메인 시작 화면 */
   if (UI.ovHomeBtn) UI.ovHomeBtn.addEventListener('click', function(){ initAudio(); openMenu(); });
+  /* v46: 광고 보고 부활 버튼 — 보상형 광고 SDK 가 연결됐을 때만 보이며 reviveWithAd() 로 이어진다 */
+  if (UI.ovReviveBtn) UI.ovReviveBtn.addEventListener('click', function(){ initAudio(); reviveWithAd(); });
+  /* v46: 공략 모달 탭 — 전투 공략 / 캐릭터 도감 */
+  if (UI.gTabGuide) UI.gTabGuide.addEventListener('click', function(){ guideSetTab('guide'); });
+  if (UI.gTabCodex) UI.gTabCodex.addEventListener('click', function(){ guideSetTab('codex'); });
   if (UI.diffBadge) { UI.diffBadge.style.cursor = 'pointer'; UI.diffBadge.addEventListener('click', function(){ if (state === 'menu' || state === 'over') return; initAudio(); lbOpen(diffKey); }); }
   if (UI.rankClose) UI.rankClose.addEventListener('click', function(){ lbClose(); });
   if (UI.rankModal) UI.rankModal.addEventListener('click', function(ev){ if (ev.target === UI.rankModal) lbClose(); });
@@ -12335,6 +12847,7 @@ window.__lwTuneEcon = function (o) {
   if (o.eraUpCost) { for (let i = 0; i < o.eraUpCost.length; i++) ERA_UP_COST[i] = o.eraUpCost[i]; }
   if (o.eraXp) { for (let i = 0; i < o.eraXp.length; i++) ERAS[i].xpNeed = o.eraXp[i]; }
   if (o.playerXp !== undefined) XP_PASSIVE = o.playerXp;
+  if (o.passiveEra) { for (let i = 0; i < o.passiveEra.length; i++) if (o.passiveEra[i] != null) XP_PASSIVE_ERA[i] = o.passiveEra[i]; }   // v46 QA: 단계별 패시브 XP 배율 스윕용
   if (o.enemyXp !== undefined) ENEMY_XP_PASSIVE = o.enemyXp;
   if (o.enemyKillXp !== undefined) ENEMY_KILL_XP = o.enemyKillXp;
   if (o.incomeMul) { for (const k in o.incomeMul) if (DIFFS[k]) DIFFS[k].incomeMul = o.incomeMul[k]; }
@@ -12538,6 +13051,7 @@ window.__lwBalance = function (cfg) {
     eBaseUnitHits: G.eBaseUnitHits || 0, eBaseUnitDmg: Math.round(G.eBaseUnitDmg || 0),
     eBaseUnitRestHits: G.eBaseUnitRestHits || 0, eBaseUnitRestDmg: Math.round(G.eBaseUnitRestDmg || 0),
     eBaseHits: G.eBaseHits || 0, eWaves: (G.e && G.e.wvNo) || 0, pBaseUnitDmg: Math.round(G.pBaseUnitDmg || 0),
+    guard: G.e.guard || 0, shieldMax: Math.round(G.e.shieldMax || 0), shieldBroken: G.shieldBreaks || 0, eShieldDmg: Math.round(G.eShieldDmg || 0), guardPulses: G.guardPulses || 0, breathN: G.e.breathN || 0,  // v46 QA
   };
   window.__lwSimHold = false;
   return out;
@@ -14317,6 +14831,120 @@ window.__lwRushLeapTest = function () {
   const e64 = G.e.era, hpP = Math.round(G.e.hp / G.e.maxHp * 100), maxHp = Math.round(G.e.maxHp), tr = WAVE_TRACE.slice(-1)[0] || [];
   window.__lwSimHold = false;
   return { e66: e66, e64: e64, hpP: hpP, maxHp: maxHp, tr: tr };
+};
+
+/* ===================== v46 QA hooks ===================== */
+/* v46 QA: 인생 도약 필요 경험치(xpNeed) · 단계별 패시브 XP 배율 · 난이도별 실제 필요치 · 비비탄 난사 배율 · 미사일봇 데미지 */
+window.__lwXpInfo = function () {
+  const prev = diffKey;
+  const o = { xpNeed: ERAS.map(function (e) { return e.xpNeed; }), passive: XP_PASSIVE, passiveEra: XP_PASSIVE_ERA.slice(), need: {}, rate: {}, secs: {} };
+  ['easy', 'normal', 'hard'].forEach(function (k) {
+    diffKey = k;
+    o.need[k] = [0, 1, 2, 3, 4, 5].map(function (e) { return eraNeed(e); });
+    o.rate[k] = [0, 1, 2, 3, 4, 5].map(function (e) { return Math.round(eraNeed(e) * XP_PASSIVE * XP_PASSIVE_ERA[e] * 1000) / 1000; });
+    o.secs[k] = [0, 1, 2, 3, 4, 5].map(function (e) { return Math.round(eraNeed(e) / (eraNeed(e) * XP_PASSIVE * XP_PASSIVE_ERA[e]) * 10) / 10; });
+  });
+  diffKey = prev;
+  o.monotonicTail = o.xpNeed[3] > o.xpNeed[2] && o.xpNeed[4] > o.xpNeed[3] && o.xpNeed[5] > o.xpNeed[4];
+  o.bb = { allyMul: BB_ULT_ALLY_MUL, heroMul: BB_ULT_HERO_MUL, unitDmg: ERAS[2].units[2].dmg, allyShot: Math.round(ERAS[2].units[2].dmg * BB_ULT_ALLY_MUL * 100) / 100, heroShot: Math.round(ERAS[2].units[2].dmg * BB_ULT_HERO_MUL * 100) / 100, splashMul: 4 };
+  o.missile = { dmg: ERAS[5].units[2].dmg, cost: ERAS[5].units[2].cost, cd: ERAS[5].units[2].cd, dps: Math.round(ERAS[5].units[2].dmg / ERAS[5].units[2].cd * 10) / 10 };
+  return o;
+};
+/* v46 QA: 적 최후의 저항 · 숨고르기 설정과 현재 상태 */
+window.__lwGuardInfo = function () {
+  const prev = diffKey, o = { cfg: { hp: GUARD.hp, shieldPct: GUARD.shieldPct, free: GUARD.free, pulse: GUARD.pulse, slowDur: GUARD.slowDur, slowSpd: GUARD.slowSpd, slowCd: GUARD.slowCd, aura: GUARD.aura, auraWorld: Math.round(GUARD.aura * FIELD_K * 10) / 10 },
+    breath: { every: FOE_BREATH.every, mul: FOE_BREATH.mul }, byDiff: {} };
+  ['easy', 'normal', 'hard'].forEach(function (k) { diffKey = k; o.byDiff[k] = { guardShield: DIFFS[k].guardShield, guardFree: DIFFS[k].guardFree }; });
+  diffKey = prev;
+  if (G) o.state = { guard: G.e.guard || 0, shield: Math.round(G.e.shield || 0), shieldMax: Math.round(G.e.shieldMax || 0), hpPct: Math.round(G.e.hp / G.e.maxHp * 100), wvBreath: G.e.wvBreath || 0, breathNo: G.e.breathNo || 0, guardPulses: G.guardPulses || 0, eShieldDmg: Math.round(G.eShieldDmg || 0) };
+  return o;
+};
+/* v46 QA: 최후의 저항 실측 — 51% 미발동 → 50% 발동(보호막·수비대·배너) → 보호막 흡수 → 한파 슬로우(근거리만) → 보호막 파괴 → 한파 해제 → 도약 시 초기화 → 숨고르기 2웨이브 주기 */
+window.__lwGuardTest = function () {
+  if (!G) return null;
+  window.__lwSimHold = true;
+  const dt = 1 / 60, out = {};
+  const clearFx = function () { G.units.length = 0; G.proj.length = 0; G.booms.length = 0; G.parts.length = 0; G.floats.length = 0; G.nades.length = 0; G.drones.length = 0; G.bombs.length = 0; G.nuke = null; };
+  diffKey = 'normal'; resetGame(false); state = 'playing';
+  G.p.hp = G.p.maxHp = 1e9;
+  G.e.era = 5; G.e.maxHp = baseHpOf(true, 5); G.e.turret = 0; G.p.era = 5;
+  G.e.money = 0; G.e.xp = 0; G.e.eraT = 0; G.e.spawnTimer = 1e9; G.e.waveTimer = 1e9; G.e.strikeTimer = 1e9; G.e.ult = 0;
+  clearFx();
+  G.e.hp = Math.round(G.e.maxHp * 0.51);
+  step(dt); T += dt;
+  out.at51 = { guard: G.e.guard || 0, shield: Math.round(G.e.shield || 0) };
+  G.e.hp = Math.round(G.e.maxHp * 0.50);
+  step(dt); T += dt;
+  out.trigger = { guard: G.e.guard || 0, shield: Math.round(G.e.shield || 0), shieldMax: Math.round(G.e.shieldMax || 0), expMax: Math.round(G.e.maxHp * 0.16), wvBig: !!G.e.wvBig, wvFree: G.e.wvFree || 0, wvPhase: G.e.wvPhase, wvT: Math.round((G.e.wvT || 0) * 100) / 100, hpPct: Math.round(G.e.hp / G.e.maxHp * 100), banner: G.banner ? G.banner.title : '', trace: WAVE_TRACE.slice(-1)[0] || [] };
+  const hp0 = G.e.hp, sh0 = G.e.shield, dmg1 = Math.round(sh0 * 0.4);
+  damageBase(1, dmg1, 'unit');
+  out.absorb1 = { dmg: dmg1, hpLoss: Math.round(hp0 - G.e.hp), shieldLoss: Math.round(sh0 - G.e.shield), hpPct: Math.round(G.e.hp / G.e.maxHp * 100), shieldLeft: Math.round(G.e.shield) };
+  G.units.length = 0;
+  const near = spawnUnit(0, 0); near.x = BASE_ENEMY_X - 40; near.guard = 0;
+  const far = spawnUnit(0, 0); far.x = BASE_PLAYER_X + 60; far.guard = 0;
+  let t = 0;
+  while (t < 1.3) { step(dt); T += dt; t += dt; near.x = BASE_ENEMY_X - 40; far.x = BASE_PLAYER_X + 60; }
+  out.slow = { nearSlow: Math.round((near.guardSlowT || 0) * 100) / 100, farSlow: Math.round((far.guardSlowT || 0) * 100) / 100, nearSlowT: Math.round((near.slowT || 0) * 100) / 100, pulses: G.guardPulses || 0, frostwave: (function () { for (let i = 0; i < G.booms.length; i++) if (G.booms[i].kind === 'frostwave') return 1; return 0; })() };
+  out.slowCfg = { spd: GUARD.slowSpd, cd: GUARD.slowCd, dur: GUARD.slowDur, auraWorld: Math.round(GUARD.aura * FIELD_K * 10) / 10 };
+  const sh1 = G.e.shield, hp1 = G.e.hp;
+  damageBase(1, sh1 - 10, 'unit');
+  out.nearBreak = { shieldAfter: Math.round(G.e.shield), hpLoss: Math.round(hp1 - G.e.hp), dmg: sh1 - 10 };
+  const hp2 = G.e.hp;
+  damageBase(1, 510, 'unit');
+  out.afterBreak = { shield: Math.round(G.e.shield), hpLoss: Math.round(hp2 - G.e.hp), trace: WAVE_TRACE.slice(-1)[0] || [] };
+  /* 한파 해제 확인: 보호막이 사라진 뒤에는 새 파동이 없어 근거리 아군의 guardSlowT 가 0 으로 돌아온다 */
+  let t2 = 0; while (t2 < 3.2) { step(dt); T += dt; t2 += dt; near.x = BASE_ENEMY_X - 40; }
+  out.slowAfterBreak = { nearSlow: Math.round((near.guardSlowT || 0) * 100) / 100, pulses: G.guardPulses || 0 };
+  /* 적 도약(진화) → 보호막·가드 초기화 */
+  resetGame(false); state = 'playing'; diffKey = 'normal';
+  G.p.hp = G.p.maxHp = 1e9; G.e.era = 1; G.e.maxHp = baseHpOf(true, 1); G.e.hp = Math.floor(G.e.maxHp * 0.49); G.e.turret = 0;
+  G.e.money = 0; G.e.xp = 0; G.e.eraT = 0; G.e.spawnTimer = 1e9; G.e.waveTimer = 1e9; G.e.strikeTimer = 1e9; G.e.ult = 0;
+  clearFx();
+  step(dt); T += dt;
+  out.beforeEvo = { guard: G.e.guard || 0, shield: Math.round(G.e.shield || 0), era: G.e.era };
+  G.e.money = 1e9; G.e.xp = ERAS[G.e.era].xpNeed;
+  evolveEnemy('EVO');
+  out.afterEvo = { guard: G.e.guard || 0, shield: Math.round(G.e.shield || 0), era: G.e.era, hpPct: Math.round(G.e.hp / G.e.maxHp * 100) };
+  /* 숨고르기 — 2웨이브 종료 뒤 rest ×1.8 (wvBreath=1) · 3웨이브 종료 뒤는 기본 rest (wvBreath=0) */
+  resetGame(false); state = 'playing'; diffKey = 'normal';
+  G.p.hp = G.p.maxHp = 1e9; G.e.era = 2; G.e.maxHp = baseHpOf(true, 2); G.e.hp = G.e.maxHp; G.e.turret = 0;
+  G.e.money = 0; G.e.xp = 0; G.e.eraT = 0; G.e.spawnTimer = 1; G.e.waveTimer = 1; G.e.strikeTimer = 1e9; G.e.ult = 0;
+  clearFx();
+  const e = G.e, base = FOE_WAVE.rest.normal[2];
+  e.wvPhase = 'march'; e.wvLeft = 0; e.wvNo = 2; e.wvT = 0; e.wvBreath = 0;
+  step(dt); T += dt;
+  out.breath = { phase: e.wvPhase, breath: e.wvBreath || 0, wvT: Math.round(e.wvT * 100) / 100, base: base, lo: Math.round(base * 0.9 * FOE_BREATH.mul * 100) / 100, hi: Math.round(base * 1.1 * FOE_BREATH.mul * 100) / 100 };
+  e.wvPhase = 'march'; e.wvLeft = 0; e.wvNo = 3; e.wvT = 0; e.wvBreath = 0;
+  step(dt); T += dt;
+  out.breath3 = { phase: e.wvPhase, breath: e.wvBreath || 0, wvT: Math.round(e.wvT * 100) / 100, lo: Math.round(base * 0.9 * 100) / 100, hi: Math.round(base * 1.1 * 100) / 100 };
+  resetGame(false);
+  window.__lwSimHold = false;
+  return out;
+};
+/* v46 QA: 광고 부활 훅 상태 */
+window.__lwReviveInfo = function () {
+  return { fn: typeof window.reviveWithAd === 'function', enabled: AD_REVIVE.enabled, auto: AD_REVIVE.auto, sdkActive: CG.isActive(), adReady: CG.hasRewardedAd(),
+    used: G ? !!G.reviveUsed : null, count: G ? (G.reviveCount || 0) : 0, grantBaseHp: AD_REVIVE.grantBaseHp, grantUlt: AD_REVIVE.grantUlt,
+    btn: !!(UI && UI.ovReviveBtn), btnHidden: (UI && UI.ovReviveBtn) ? UI.ovReviveBtn.classList.contains('hidden') : null };
+};
+/* v46 QA: 광고 부활 실측 — 패배 직후 SDK 없음에서는 reviveWithAd()=false(무료 부활 금지) · applyRevive() 후 기지 100%·궁극기 100% · 2회째는 판당 1회 제한으로 거부 */
+window.__lwReviveTest = function () {
+  if (!G) return null;
+  window.__lwSimHold = true;
+  diffKey = 'normal'; resetGame(false); state = 'playing';
+  G.p.hp = 1; G.p.ult = 0; G.p.maxHp = 5000;
+  endGame('lost');
+  const before = { state: state, over: G.over, hpPct: Math.round(G.p.hp / G.p.maxHp * 100), ult: Math.round(G.p.ult), used: !!G.reviveUsed, btnHidden: (UI && UI.ovReviveBtn) ? UI.ovReviveBtn.classList.contains('hidden') : null };
+  const adResult = reviveWithAd();
+  const mid = { state: state, over: G.over, hpPct: Math.round(G.p.hp / G.p.maxHp * 100), ult: Math.round(G.p.ult), used: !!G.reviveUsed };
+  const r1 = applyRevive();
+  const after1 = { state: state, over: G.over, hpPct: Math.round(G.p.hp / G.p.maxHp * 100), hp: Math.round(G.p.hp), maxHp: Math.round(G.p.maxHp), ult: Math.round(G.p.ult), used: !!G.reviveUsed, count: G.reviveCount || 0, overlayHidden: !!(UI && UI.overlay && UI.overlay.classList.contains('hidden')) };
+  endGame('lost');
+  const r2 = applyRevive();
+  const after2 = { state: state, over: G.over, hpPct: Math.round(G.p.hp / G.p.maxHp * 100), ult: Math.round(G.p.ult), used: !!G.reviveUsed, count: G.reviveCount || 0 };
+  resetGame(false);
+  window.__lwSimHold = false;
+  return { before: before, adResult: adResult, mid: mid, r1: r1, after1: after1, r2: r2, after2: after2 };
 };
 
 init();
