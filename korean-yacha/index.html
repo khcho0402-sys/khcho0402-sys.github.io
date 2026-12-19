@@ -1,5 +1,29 @@
 <!DOCTYPE html>
-<!-- Korean YACHA: Life War · v36 (2026-12-18)
+<!-- Korean YACHA: Life War · v37 (2026-12-19)
+     · v37 (규희님 요청: 모드별(이지/노말/하드) 최단 클리어 타임 랭킹보드 + 영문 닉네임 입력 + Supabase 저장):
+       ① 승리 화면: 영문 닉네임 입력(A-Z a-z 0-9 _ - · 2~16자) + [등록] 버튼 — 한글·공백·특수문자는 입력 즉시 제거,
+          비속어/빈값/형식 검증, 한 판당 1회 등록(중복 제출 차단), 마지막 닉네임은 localStorage(lifewar_nick)에 기억
+       ② 리더보드 모달: Easy / Normal / Hard 탭 · TOP 20 (순위 · 영문 닉네임 · 클리어 타임 m:ss.cc · 날짜 YYYY.MM.DD)
+          · 시작 화면 버튼 · 결과 화면(승리·패배) 버튼 · 게임 중 난이도 배지 탭으로 열기 (열면 일시정지)
+       ③ Supabase 테이블 public.yacha_leaderboard (프로젝트 wmyzorvnmgndskdngdfa · anon 키 + RLS)
+          · SELECT 누구나 · INSERT 만 RLS with check (difficulty easy/normal/hard · nickname ^[A-Za-z0-9_-]{2,16}$ ·
+            clear_time 30~21600초 · chapter 1~7 · kills 0~1000000) · UPDATE/DELETE 정책 없음 · 기기당 1분 8건 제한 트리거
+          · 웹·CrazyGames = Supabase REST 직접 fetch, Pickle 미니앱(외부망 차단) = 같은 오리진 api/rest (app.py 프록시)
+       ④ (v37b 추가 요청) 미사일봇 어깨 발사 — 'missile' 투사체 원점 (u.x+dir*11, GY-45) 어깨 포드
+       ⑤ (v37b 추가 요청) 터렛 사거리 재설계 — [115,140,170,205,270,300,345,420]
+          · Lv.5 270 = 전장(540)의 50% · Lv.8 420 만 적 기지(401) 사거리 → 4층 모두 Lv.8 만렙 포격 조건(v24) 유지
+       ⑥ (v37b 추가 요청) PC 넓은 화면 줌아웃 — scale = min(cssW/W, max(1.25, cssW/(2W))) · offX 좌우 여백
+          · 월드 바깥 여백은 배경 거울 확장으로 채움 · 모바일 세로(≤675px)는 기존과 동일 · 밸런스 불변
+       ⑦ (v37c) 인생 도약 1→7단계 어느 도약이든 + 7단계 공격력 강화 레벨업마다 살아있는 아군 유닛 전원 HP 100% 회복(healAllyUnits)
+       ⑧ (v37c) 하드 모드 대폭 상향(거의 깨기 힘들 정도) — 이지·노말 유지, 하드만 적 HP·공격·수입·기지·웨이브·후반·터렛·포격·궁극기 상향
+       ⑨ (v37d) 세대 진화 알림 — 아군 '⚡ 아군 세대 진화! (진영·유닛 체력 100% 회복)' · 적 '⚠️ 상대 세대 진화! (적 진영 회복 · 더 강한 유닛 출격)'
+          · 시작 화면 안내(#startNote) · 조작 힌트 · 인생 도약 버튼 title 에 '세대 진화 시 진영·유닛 회복'
+       ⑩-1 (v37e) 하드 최종 캘리브레이션 — 스마트 봇 32판 10승(31%) · 패배 전부 5→6·6→7단계 전환
+       ⑩-2 (v37f) 노말 유지(초반 살짝 쉽게 + 후반 완만) — 스마트 봇 30/32 (94%) · 이지 16/16 (100%)
+       ⑩ (v37d) 적 세대별 편성 에스컬레이션 — FOE_COMP_ERA[diff][era] (근접·탱커·원거리·정예 가중치)
+          · 1~2세대는 값싼 유닛 위주로 조금 쉽게 · 3세대부터 고가 원거리·정예 비중↑ · 하드 5~7세대 정예 16/22/30% + 출격 빈도·수 급증
+       ⑪ 버전: data-ver="v37" · 스프라이트/BGM ?v=37 · QA 훅 __lwLB · __lwSetTime · __lwLBReset · __lwTurretTable · __lwMissileTest.fireY · __lwDiffInfo · __lwFoeComp
+     · v36 (2026-12-18)
      · v36 (규희님 요청: "에너지 드링크 원딜러 아니야? 사거리 좀 많이 늘려줘. 그리고 얘는 데미지는 아주 조금 약하지만 약간 화염병처럼 에너지 드링크 던져서 광역딜 맞을 수 있게 해줘."
         · "미사일봇도 원거리에서 미사일, 그, 미사일이 나갈 수 있도록 설정해 줘. 얘는 데미지 평균 이상으로."):
        ① 에너지 드링크(4단계 청년기 원거리, era 3 role 2): range 140 → 225 (+61%) · dmg 179 → 145 (−19%) · splash: 42 추가
@@ -264,7 +288,7 @@
      · 시뮬: 1-D x정렬 전투 판정, 제로-GC 객체 풀, 제자리 압축
      · 물량: 진영당 30기 (양 진영 60기 교전)
      · 밸런스: 초반은 '터렛(건물) 먼저' — 터렛 광역 화력으로 버티고 진화 -->
-<html lang="en" data-wide data-ver="v36">
+<html lang="en" data-wide data-ver="v37">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -1594,6 +1618,183 @@ input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%;
   .ovDiffBtn{ height:44px; font-size:16px; }
 }
 </style>
+<style id="v37-css">
+/* ---------- v37: 리더보드 · 닉네임 등록 (v35 다크 글래스 · Pretendard / Barlow Condensed) ---------- */
+#overlay{ overflow-y:auto; -webkit-overflow-scrolling:touch; }
+#overlay .panel{ margin:auto; }
+#rankOpenBtn{
+  width:100%; max-width:440px; min-height:46px; padding:6px 12px; border-radius:14px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  border:1px solid rgba(235,201,133,.24); background:rgba(24,17,11,.72); color:#E7CF9E;
+  box-shadow:inset 0 1px 0 rgba(255,240,210,.04);
+  transition:border-color .15s ease, background .15s ease;
+}
+#rankOpenBtn .ro-t{ font-family:var(--f-ui); font-weight:700; font-size:15px; letter-spacing:-.01em; }
+#rankOpenBtn .ro-s{ font-family:var(--f-num); font-weight:600; font-size:11px; letter-spacing:.2em; color:#A8936E; }
+#rankOpenBtn:active{ transform:translateY(1px); }
+#lbSubmit{
+  margin:0 0 14px; padding:12px 10px 10px; border-radius:14px; text-align:left;
+  border:1px solid rgba(235,201,133,.2); background:rgba(255,238,205,.045);
+}
+#lbSubmit.hidden{ display:none; }
+.lbSubmitHead{
+  margin-bottom:8px; font-family:var(--f-num); font-weight:600; font-size:11px; letter-spacing:.16em;
+  color:#A8936E; font-variant-numeric:tabular-nums;
+}
+.lbInputRow{ display:flex; gap:8px; }
+.lbInputRow.hidden{ display:none; }
+#lbNick{
+  flex:1 1 auto; min-width:0; height:46px; padding:0 12px; border-radius:12px;
+  border:1px solid rgba(235,201,133,.3); background:rgba(10,7,4,.6); color:#F4E7D0;
+  font-family:var(--f-num); font-weight:700; font-size:17px; letter-spacing:.04em; outline:none;
+  user-select:text; -webkit-user-select:text;
+}
+#lbNick::placeholder{ color:#8A7962; font-family:var(--f-ui); font-weight:500; font-size:12.5px; letter-spacing:0; }
+#lbNick:focus{ border-color:rgba(235,201,133,.75); box-shadow:0 0 0 3px rgba(235,201,133,.12); }
+#lbNick.bad{ border-color:rgba(226,96,74,.8); box-shadow:0 0 0 3px rgba(226,96,74,.14); }
+#lbNick:disabled{ opacity:.6; }
+#lbSubmitBtn{
+  flex:none; height:46px; padding:0 16px; border-radius:12px; border:1px solid #D6AE64; cursor:pointer;
+  background:linear-gradient(180deg,#F8E3AE 0%,#E3BA6A 100%); color:#2A1A08;
+  font-family:var(--f-ui); font-weight:800; font-size:14.5px; letter-spacing:.01em;
+  box-shadow:0 4px 12px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,248,226,.7);
+}
+#lbSubmitBtn:disabled{ opacity:.5; cursor:default; }
+#lbSubmitBtn:active{ transform:translateY(1px); }
+.lbHint{ margin-top:7px; font-family:var(--f-ui); font-weight:500; font-size:11.5px; color:#9C8A72; line-height:1.4; }
+.lbHint.err{ color:#F0907F; }
+.lbHint.ok{ color:#9FE0B1; }
+#ovRankBtn{
+  width:100%; height:42px; margin-top:10px; border-radius:12px; cursor:pointer;
+  border:1px solid rgba(235,201,133,.22); background:rgba(255,238,205,.05); color:#E7CF9E;
+  font-family:var(--f-ui); font-weight:700; font-size:13.5px;
+}
+#ovRankBtn:active{ transform:translateY(1px); }
+
+/* ---------- 리더보드 모달 ---------- */
+#rankModal{
+  position:fixed; inset:0; z-index:70; display:flex; align-items:center; justify-content:center;
+  padding:14px; background:rgba(8,5,3,.8); animation:fadeIn .16s ease both;
+}
+#rankModal.hidden{ display:none !important; }
+.rankPanel{
+  width:min(440px,100%); max-height:calc(100dvh - 28px); display:flex; flex-direction:column;
+  border-radius:22px; padding:16px 16px calc(14px + var(--safe-b));
+  background:linear-gradient(180deg,#231A12 0%,#15100B 100%);
+  border:1px solid var(--v35-line-2);
+  box-shadow:0 24px 60px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,240,210,.07);
+  animation:pop .24s cubic-bezier(.2,1.3,.4,1) both;
+}
+.rankHead{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:2px 2px 12px; border-bottom:1px solid rgba(235,201,133,.14); }
+.rankHead b{ display:block; font-family:var(--f-ui); font-weight:700; font-size:19px; letter-spacing:-.01em; color:#F4E6CD; }
+.rankHead .sub{ display:block; margin-top:2px; font-family:var(--f-num); font-weight:600; font-size:11px; letter-spacing:.22em; color:#A8936E; }
+#rankClose{ width:36px; height:36px; flex:none; border-radius:10px; cursor:pointer; border:1px solid rgba(235,201,133,.22); background:rgba(255,238,205,.05); color:#E7CF9E; font-size:15px; font-weight:700; }
+#rankClose:active{ transform:translateY(1px); }
+.rankTabs{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0 10px; }
+.rankTab{
+  height:42px; border-radius:12px; border:1px solid rgba(235,201,133,.22); cursor:pointer;
+  background:rgba(255,238,205,.04); color:#CDB68D;
+  font-family:var(--f-ui); font-weight:700; font-size:14.5px; letter-spacing:-.01em;
+  transition:border-color .15s ease, background .15s ease, color .15s ease;
+}
+.rankTab.easy.on{ border-color:rgba(134,211,155,.6); background:rgba(134,211,155,.14); color:#B6EFC5; }
+.rankTab.normal.on{ border-color:rgba(235,201,133,.75); background:rgba(235,201,133,.16); color:#FBE9C2; }
+.rankTab.hard.on{ border-color:rgba(232,138,118,.62); background:rgba(232,138,118,.14); color:#F6B3A4; }
+.rankCols{
+  display:grid; grid-template-columns:26px minmax(0,1fr) auto 76px; column-gap:8px; align-items:center;
+  padding:0 8px 6px; font-family:var(--f-num); font-weight:600; font-size:11px; letter-spacing:.14em; color:#8E7C62;
+}
+.rankCols .rc-time, .rankCols .rc-date{ text-align:right; }
+.rankList{ flex:1 1 auto; min-height:120px; max-height:min(48vh,360px); overflow:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; gap:6px; }
+.rankRow{
+  display:grid; grid-template-columns:26px minmax(0,1fr) auto 76px; column-gap:8px; align-items:center;
+  min-height:44px; padding:6px 8px; border-radius:12px;
+  background:rgba(255,238,205,.04); border:1px solid rgba(235,201,133,.1);
+}
+.rankRow .rk-no{ font-family:var(--f-num); font-weight:700; font-size:17px; color:#A8936E; font-variant-numeric:tabular-nums; }
+.rankRow.top1 .rk-no{ color:#F3D58F; }
+.rankRow.top2 .rk-no{ color:#D9D4C8; }
+.rankRow.top3 .rk-no{ color:#D79A6A; }
+.rankRow.me{ border-color:rgba(235,201,133,.55); background:rgba(235,201,133,.1); }
+.rankRow .rk-name{ font-family:var(--f-ui); font-weight:700; font-size:15px; color:#F1E4CD; letter-spacing:-.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.rankRow .rk-time{ font-family:var(--f-num); font-weight:700; font-size:19px; color:#F4E7D0; font-variant-numeric:tabular-nums; letter-spacing:.01em; text-align:right; white-space:nowrap; }
+.rankRow.top1 .rk-time{ color:#F3D58F; }
+.rankRow .rk-date{ font-family:var(--f-num); font-weight:600; font-size:12.5px; color:#8E7C62; font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
+.rankMsg{ padding:30px 10px; text-align:center; font-family:var(--f-ui); font-weight:600; font-size:14px; color:#A8957A; line-height:1.55; }
+.rankMsg.err{ color:#F0907F; }
+.rankFoot{ margin-top:10px; padding-top:10px; border-top:1px solid rgba(235,201,133,.1); font-family:var(--f-ui); font-weight:500; font-size:11.5px; color:#8E7C62; line-height:1.45; text-align:center; }
+
+@media (min-aspect-ratio: 5/4){
+  #rankOpenBtn{ min-height:44px; }
+  #lbSubmit{ margin-bottom:10px; padding:9px 10px 8px; }
+  #lbNick{ height:42px; font-size:16px; }
+  #lbSubmitBtn{ height:42px; }
+  #ovRankBtn{ height:38px; margin-top:8px; }
+}
+@media (min-aspect-ratio: 5/4) and (max-height:540px){
+  #rankOpenBtn{ min-height:36px; padding:4px 10px; }
+  #rankOpenBtn .ro-t{ font-size:13px; }
+  #rankOpenBtn .ro-s{ font-size:10px; }
+  #overlay .panel{ padding:8px 12px; }
+  #ovIcon{ font-size:16px; line-height:1.1; margin-bottom:0; }
+  #ovDesc{ display:none; }
+  #ovTitle{ font-size:19px; margin:0 0 4px; }
+  #ovStats{ gap:2px 10px; margin-bottom:6px; }
+  #ovStats b{ font-size:17px; margin-top:1px; }
+  .ovDiffRow{ margin-top:5px; }
+  .ovDiffRow .lbl{ display:none; }
+  .ovDiffBtn{ height:30px; font-size:12px; }
+  #againBtn{ height:34px; font-size:15px; }
+  #lbSubmit{ margin-bottom:6px; padding:5px 8px 5px; border-radius:11px; }
+  .lbSubmitHead{ margin-bottom:3px; font-size:10px; }
+  #lbNick{ height:32px; font-size:15px; border-radius:10px; }
+  #lbSubmitBtn{ height:32px; padding:0 12px; font-size:13px; border-radius:10px; }
+  .lbHint{ margin-top:3px; font-size:10px; }
+  #ovRankBtn{ height:30px; margin-top:5px; font-size:12.5px; }
+  .rankPanel{ padding:10px 12px calc(10px + var(--safe-b)); }
+  .rankHead{ padding-bottom:7px; }
+  .rankHead b{ font-size:16px; }
+  .rankHead .sub{ font-size:9.5px; }
+  .rankTabs{ margin:8px 0 6px; }
+  .rankTab{ height:34px; font-size:13px; }
+  .rankList{ min-height:96px; max-height:min(42vh,220px); }
+  .rankRow{ min-height:36px; padding:4px 8px; }
+  .rankRow .rk-name{ font-size:13.5px; }
+  .rankRow .rk-time{ font-size:17px; }
+  .rankFoot{ margin-top:6px; padding-top:6px; font-size:10.5px; }
+}
+#startNote{ font-family:var(--f-ui); font-weight:600; font-size:11px; letter-spacing:-.01em; line-height:1.4; color:#D9B979; }
+#startNote::before{ content:""; display:inline-block; width:5px; height:5px; margin-right:6px; border-radius:50%; background:#E3BA6A; vertical-align:1px; }
+@media (max-width:560px){
+  /* v37: 모바일 세로 승리 패널 — 닉네임 등록 칸이 들어가도 한 화면에 들어오게 압축 */
+  #overlay{ padding:4px 8px calc(4px + var(--safe-b)); }
+  #overlay .panel{ padding:12px 12px 10px; border-radius:18px; }
+  #ovIcon{ font-size:28px; }
+  #ovTitle{ font-size:23px; margin:3px 0 2px; }
+  #ovDesc{ margin:0 0 6px; font-size:12px; }
+  #ovStats{ gap:2px 12px; margin-bottom:6px; font-size:10px; }
+  #ovStats b{ font-size:18px; margin-top:1px; }
+  #lbSubmit{ margin-bottom:6px; padding:7px 8px 6px; }
+  .lbSubmitHead{ margin-bottom:4px; font-size:10px; }
+  #lbNick{ height:40px; font-size:15.5px; }
+  #lbSubmitBtn{ height:40px; padding:0 13px; font-size:13.5px; }
+  .lbHint{ margin-top:4px; font-size:10px; }
+  #againBtn{ height:42px; font-size:15px; }
+  .ovDiffRow{ margin-top:6px; }
+  .ovDiffRow .lbl{ margin-bottom:4px; font-size:10.5px; }
+  .ovDiffBtn{ height:34px; font-size:12px; }
+  #ovRankBtn{ height:34px; margin-top:6px; font-size:12.5px; }
+}
+@media (max-width:380px){
+  #startNote{ font-size:10px; }
+  .rankCols, .rankRow{ grid-template-columns:22px minmax(0,1fr) auto 64px; column-gap:6px; }
+  .rankRow .rk-name{ font-size:14px; }
+  .rankRow .rk-time{ font-size:17.5px; }
+  .rankRow .rk-date{ font-size:11.5px; }
+  #rankOpenBtn .ro-s{ display:none; }
+  #lbSubmitBtn{ padding:0 12px; }
+}
+</style>
 </head>
 <body>
 <div id="app">
@@ -1645,6 +1846,14 @@ input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%;
         <h1 id="ovTitle">Victory!</h1>
         <p id="ovDesc"></p>
         <div id="ovStats"></div>
+        <div id="lbSubmit" class="lbSubmit hidden">
+          <div class="lbSubmitHead" id="lbSubmitHead">REGISTER CLEAR TIME</div>
+          <div class="lbInputRow" id="lbInputRow">
+            <input id="lbNick" type="text" inputmode="text" lang="en" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="16" placeholder="Nickname (A-Z, 0-9, _ -)" aria-label="Nickname" enterkeyhint="done">
+            <button id="lbSubmitBtn" type="button">Register</button>
+          </div>
+          <div class="lbHint" id="lbHint">English letters &amp; numbers only (2-16)</div>
+        </div>
         <button id="againBtn">Play Again</button>
         <div class="ovDiffRow">
           <div class="lbl" id="ovDiffLbl">Try another difficulty right away</div>
@@ -1654,6 +1863,7 @@ input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%;
             <button class="ovDiffBtn hard" data-diff="hard">Hard</button>
           </div>
         </div>
+        <button id="ovRankBtn" type="button">Leaderboard</button>
       </div>
     </div>
     <div id="start" data-i18n-scope="start">
@@ -1916,7 +2126,9 @@ input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%;
           <button class="diffBtn hard" data-diff="hard"><span class="dname"><span class="dn">Hard</span><span class="den">HARD</span></span><span class="darrow">▶</span></button>
         </div>
         <button id="startBtn"><span class="sb-t">게임 시작</span><span class="sb-s" id="startBtnDiff">NORMAL</span></button>
+        <button id="rankOpenBtn" type="button"><span class="ro-t" id="rankOpenT">Leaderboard</span><span class="ro-s" id="rankOpenS">TOP CLEAR TIMES</span></button>
         <div class="ctrlhint" id="ctrlHint"><span class="hint-d">Tap a unit to summon · E Chapter Up · Q Ultimate · P Pause</span><span class="hint-m">Tap a unit to summon</span></div>
+        <div id="startNote">Era-up restores your base &amp; all units to 100% HP</div>
         <div class="sfoot" id="startFoot">↻ to change difficulty</div>
       </div>
     </div>
@@ -1989,6 +2201,22 @@ input[type=range]::-moz-range-thumb{ width:16px; height:16px; border-radius:50%;
         </div>
       </div>
       <div class="setFoot" id="setFoot">설정은 자동으로 저장됩니다</div>
+    </div>
+  </div>
+  <div id="rankModal" class="hidden" role="dialog" aria-modal="true" aria-label="Leaderboard">
+    <div class="rankPanel">
+      <div class="rankHead">
+        <div><b id="rankTitle">Leaderboard</b><span class="sub" id="rankSub">FASTEST CLEAR TIMES</span></div>
+        <button id="rankClose" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="rankTabs" role="tablist" aria-label="Difficulty">
+        <button class="rankTab easy" data-diff="easy" role="tab" aria-selected="false" type="button">Easy</button>
+        <button class="rankTab normal" data-diff="normal" role="tab" aria-selected="false" type="button">Normal</button>
+        <button class="rankTab hard" data-diff="hard" role="tab" aria-selected="false" type="button">Hard</button>
+      </div>
+      <div class="rankCols" id="rankCols"><span class="rc-no">#</span><span class="rc-name">PLAYER</span><span class="rc-time">TIME</span><span class="rc-date">DATE</span></div>
+      <div class="rankList" id="rankList" role="tabpanel"></div>
+      <div class="rankFoot" id="rankFoot"></div>
     </div>
   </div>
 </div>
@@ -2254,18 +2482,22 @@ const DIFFS = {
   },
   hard: {
     key: 'hard', name: '하드', en: 'HARD', color: '#ff9c9c',
-    desc: '방심하면 바로 패배 · 적 수입 1.86배',
-    incomeMul: 1.86, spawnMul: 1.0, xpMul: 1.35, turretMul: 1.40, wave: 6, waveGap: 17, cap: 28,   // v34: 1.66 → 1.86
-    rubber: 1.0, catchup: 0.45, uHp: 2.5, uDmg: 2.3, over: 3, needMul: 1.05,                    // v34: uHp 2.18 → 2.5 · uDmg 2.02 → 2.3
-    counterCd: 16, counterFree: 3, eliteBurst: 3, lsHp: 0.60, lsXp: 0.40, evoHp: 0.62, evoT: 115,      // v27: 반격·대공세·벼랑끝 도약
-    strikeGap: 27, strikeN: 3, strikePct: 0.0245, eBaseMul: 3.75,   // v34: 3.30 → 3.75
-    /* v15: 하드도 5시대부터 적 터렛 5/6/6 + 후반 배율 */
-    turretLv: [1, 2, 2, 3, 5, 6, 6], comp: [0.24, 0.30, 0.46], tempo: 1.05,
+    /* v37 하드코어 상향(규희님: "거의 깨기 힘들 정도"): 이지·노말 그대로, 하드만 대폭 상향
+       + v37d 세대별 편성(FOE_COMP_ERA.hard)으로 1~2세대는 값싼 유닛 위주(조금 쉽게),
+         3세대~ 고가 원거리·정예 비중↑, 5~7세대는 정예 16%→22%→30% + 정예 출격 빈도·수 급증.
+       v37e: 스마트 봇 실측(32판)으로 캘리브레이션 — 봇 승률 10/32 (31%) · 패배는 전부 era 5/4·6/5 후반. */
+    desc: '하드코어 · 적 수입 2.05배 · 후반 정예 총공세',
+    incomeMul: 2.05, spawnMul: 1.0, xpMul: 1.40, turretMul: 1.40, wave: 6, waveGap: 16, cap: 28,   // v37: 1.86→2.05 · xp 1.35→1.40 · waveGap 17→16 (turretMul·wave·cap 유지)
+    rubber: 1.0, catchup: 0.50, uHp: 2.8, uDmg: 2.5, over: 3, needMul: 1.08,                     // v37: uHp 2.5→2.8 · uDmg 2.3→2.5 · catchup 0.45→0.50 · needMul 1.05→1.08
+    counterCd: 14, counterFree: 3, eliteBurst: 3, lsHp: 0.63, lsXp: 0.38, evoHp: 0.64, evoT: 105,  // v37: 반격 16→14 · 벼랑끝 0.60→0.63 / 0.40→0.38 · 도약 압박 0.62→0.64 / 115→105
+    strikeGap: 25, strikeN: 3, strikePct: 0.028, eBaseMul: 4.5,   // v37: 27→25 · 0.0245→0.028 · 적 기지 3.75→4.5
+    /* v37: 5시대부터 적 터렛 5/6/6 (v36 과 동일) · 출격 편성은 FOE_COMP_ERA.hard 세대별 표로 */
+    turretLv: [1, 2, 2, 3, 5, 6, 6], comp: [0.24, 0.30, 0.46], tempo: 1.08,
     turretLvP: [1, 2, 2, 3, 5, 6, 6],
-    late: { from: 4, hp: 1.54, dmg: 1.45, spawn: 0.72, waveAdd: 4, waveGap: 0.74, tempo: 1.18, income: 1.56, capAdd: 0,   // v34: hp 1.51→1.54 · dmg 1.42→1.45 · income 1.53→1.56
-            strikeDmg: 1.37, strikeGap: 0.62, strikePct: 1.20, strikeAdd: 0,   // v31: 1.30→1.20 · v29: 1.45 → 1.30 · v27: 하드 후반 포격 더 자주·세게
-            tDmg: 1.10, tCd: 0.92, tRng: 1.14, tSplash: 1.55,
-            ultPeriod: 30, ultN: 8, ultDmg: 1.85, ultPct: 0.245, ultRad: 78, ultBasePct: 0.035 },   // v31: 0.039→0.035 · v29: 0.044 → 0.039 · v27: 하드 후반 적 궁극기·포격 강화
+    late: { from: 4, hp: 1.62, dmg: 1.52, spawn: 0.70, waveAdd: 5, waveGap: 0.70, tempo: 1.22, income: 1.64, capAdd: 0,   // v37: hp 1.54→1.62 · dmg 1.45→1.52 · spawn 0.72→0.70 · waveAdd 4→5 · waveGap 0.74→0.70 · tempo 1.18→1.22 · income 1.56→1.64
+            strikeDmg: 1.42, strikeGap: 0.60, strikePct: 1.28, strikeAdd: 0,   // v37: 1.37→1.42 · 0.62→0.60 · 1.20→1.28
+            tDmg: 1.14, tCd: 0.90, tRng: 1.15, tSplash: 1.58,               // v37: 1.10→1.14 · 0.92→0.90 · 1.14→1.15 · 1.55→1.58
+            ultPeriod: 28, ultN: 8, ultDmg: 1.92, ultPct: 0.252, ultRad: 79, ultBasePct: 0.037 },   // v37: 30→28 · 1.85→1.92 · 0.245→0.252 · 78→79 · 0.035→0.037
   },
 };
 let diffKey = 'normal';
@@ -2327,14 +2559,20 @@ const TURRET = {
      · 4층 풀건설 + 전 층 Lv.8 = 기본값 8,078 × 시대배율 (7시대 ×25 = 201,950)
        = 일반 한 판 총수입(~4.5만)의 약 4.5배 · 7시대 자연수입만으로 약 25분 — 정말 오랫동안 게임해야 닿는 최종 목표 */
   wcost: [24, 40, 80, 150, 260, 440, 800],
-  /* v15: 터렛을 '핵심 공략 수단'으로 — 사거리 198에서 시작, 만렙(420)은 적 기지(401)를 넘어 적 진영까지 커버한다. */
+  /* v15: 터렛을 '핵심 공략 수단'으로 — 사거리 198에서 시작, 만렙(420)은 적 기지(401)를 넘어 적 진영까지 커버한다.
+     v37 사거리 곡선 재설계(규희님: "터렛 사거리를 전체적으로 줄여서 Lv.5부터 전장 절반(50%) 정도, Lv.8 만렙이 되어야 적 진영까지"):
+       · Lv.1~4 대폭 하향 — 115(21%) · 140(26%) · 170(31%) · 205(38%)  (옛 198·212·228·248)
+       · Lv.5 = 270 = 전장 폭 W(540)의 정확히 50%
+       · Lv.6 300 · Lv.7 345 (공격력 강화 Lv.3 사거리 버프 ×1.16 으로도 400 < 적 기지 401 → 만렙 전엔 못 닿음)
+       · Lv.8 = 420 → 아군 터렛 x(63)에서 적 기지 앞면(464)까지 401 에 닿는다(상한 TURRET_RANGE_CAP 430)
+       · v24 의 '4층 전부 Lv.8(pTurretMaxed) 만렙 타워만 적 기지 포격' 조건은 그대로 — Lv.8 사거리가 401 이상이라 자연스럽게 맞물린다 */
   /* v30: 터렛 너프 — Lv.8(맥스) 상한 = 기존 v29 Lv.5 화력(데미지 142 · 간격 0.46초)
      · dmg: 기존 Lv.1 31 ~ 기존 Lv.5 142 구간을 8단계로 기하 보간 (×1.243/단계) → Lv.8 = 142
      · cd:  기존 Lv.1 0.62 ~ 기존 Lv.5 0.46 구간을 8단계로 선형 보간 (-0.0229/단계) → Lv.8 = 0.46초
      · DPS: Lv.1 50 · Lv.2 65 · Lv.3 84 · Lv.4 109 · Lv.5 140 · Lv.6 182 · Lv.7 236 · Lv.8 309 (v29 Lv.8 976) */
   dmg:   [31, 39, 48, 60, 74, 92, 114, 142],       // × ERA_SCALE[현재 시대] — 층별 무기 레벨별 (v30: 기존 Lv.5 상한)
   cd:    [0.62, 0.597, 0.574, 0.551, 0.529, 0.506, 0.483, 0.46],   // v30: 기존 Lv.5(0.46) 상한
-  range: [198, 212, 228, 248, 270, 292, 356, 420],  // 단계별 사거리
+  range: [115, 140, 170, 205, 270, 300, 345, 420],  // v37: 단계별 사거리 재설계 (Lv.5=270=전장 50% · Lv.8=420 만렙이 적 기지 401 에 닿음)
   /* v24: 층별 기지 방어(받는 피해 감소) — 무기 1문당 v23의 절반. 2층 Lv4 = v23 2칸 Lv4와 동일(6%), 4층 Lv8 합산 = 상한 36% */
   baseDr:[0, 0.01, 0.02, 0.03, 0.045, 0.06, 0.075, 0.09],
 };
@@ -2363,9 +2601,32 @@ const FOE_WAVE = {
   rest: {
     easy:   [5.8, 5.3, 4.8, 4.3, 3.8, 3.3, 2.9],        // v31: [6 … 3] → −3~4%
     normal: [7.7, 7.2, 6.7, 6.2, 5.7, 5.2, 4.7],        // v31: [8 … 5] → −3.7~6% · v27: [11 … 7.5] → [8 … 5]
-    hard:   [6.2, 5.7, 5.2, 4.7, 4.2, 3.7, 3.3],        // v31: [6.5 … 3.6] → −4.6~8% · v27: [9 … 6] → [6.5 … 3.6]
+    hard:   [6.2, 5.7, 5.2, 4.7, 4.2, 3.7, 3.3],        // v37e: v36 그대로 (하드 압박은 세대별 정예 편성·late 배율이 담당) · v31: [6.5 … 3.6] → −4.6~8% · v27: [9 … 6] → [6.5 … 3.6]
   },
 };
+/* v37d: 적 세대(era)별 출격 편성 — 가중치 [근접(0) · 탱커(1) · 원거리(2) · 정예(3)]
+   · 1~2세대(era 0~1): 값싼 유닛 위주 → 초반 진입장벽을 낮춘다 ('조금 쉽게, 깰 수 있을 것 같게')
+   · 3세대(era 2)부터 고가 원거리·정예 비중이 커지고,
+     하드 5~7세대(era 4~6)는 정예 16% → 22% → 30% + 정예 출격 타이머 단축으로 후반이 매우 매섭다. */
+const FOE_COMP_ERA = {
+  easy:   [[0.62, 0.24, 0.14, 0.00], [0.56, 0.26, 0.18, 0.00], [0.50, 0.28, 0.22, 0.00], [0.44, 0.28, 0.26, 0.02], [0.38, 0.28, 0.30, 0.04], [0.34, 0.28, 0.32, 0.06], [0.30, 0.28, 0.34, 0.08]],
+  normal: [[0.50, 0.28, 0.22, 0.00], [0.44, 0.28, 0.26, 0.02], [0.38, 0.28, 0.30, 0.04], [0.36, 0.28, 0.32, 0.04], [0.34, 0.28, 0.34, 0.04], [0.32, 0.28, 0.36, 0.04], [0.30, 0.28, 0.36, 0.06]],   // v37g: 노말은 v36 기준선 유지(초반 조금 쉽게 · 후반 완만한 정예 4→6%)
+  hard:   [[0.46, 0.28, 0.26, 0.00], [0.38, 0.28, 0.30, 0.04], [0.32, 0.28, 0.34, 0.06], [0.24, 0.28, 0.38, 0.10], [0.16, 0.26, 0.42, 0.16], [0.10, 0.24, 0.44, 0.22], [0.06, 0.20, 0.44, 0.30]],
+};
+function foeCompAt(D, era) {
+  const T2 = FOE_COMP_ERA[(D && D.key) || 'normal'] || FOE_COMP_ERA.normal;
+  return T2[Math.max(0, Math.min(6, era | 0))] || T2[0];
+}
+function foeBuildBag(D, era) {
+  const comp = foeCompAt(D, era), bag = [];
+  for (let r = 0; r < 4; r++) {
+    const raw = comp[r] || 0;
+    const n = (r === 3) ? Math.round(raw * 10) : Math.max(1, Math.round(raw * 10));
+    for (let k = 0; k < n; k++) bag.push(r);
+  }
+  for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
+  return bag;
+}
 const WAVE_TRACE = [];       // v27 QA: 적 웨이브 시작/도약/반격 기록 (최대 600줄, 밸런스 검증용)
 const TURRET_Y = [-88, -92, -98, -96, -92, -98, -100]; // 기지 옥상 기준 터렛 높이
 const TURRET_DX = 13;                                 // 기지 앞면에서 터렛까지 거리
@@ -2506,12 +2767,12 @@ const ERA_EN = [
 const DIFF_EN = {
   easy:   { name: 'Easy',   en: 'EASY',   desc: 'Relaxed start<br>Enemy income ×0.70 · build turret and hold' },
   normal: { name: 'Normal', en: 'NORMAL', desc: 'Turret first, then chapter up<br>Enemy income ×1.30 · late-game escalation' },
-  hard:   { name: 'Hard',   en: 'HARD',   desc: 'One slip and you lose<br>Enemy income ×1.86 · relentless late game' },
+  hard:   { name: 'Hard',   en: 'HARD',   desc: 'Hardcore — one slip and it is over<br>Enemy income ×2.05 · elite waves from Chapter 5' },
 };
 const DIFF_KO = {
   easy:   { name: '이지', en: 'EASY',   desc: '여유롭게 입문<br>적 수입 0.70배 · 터렛부터 짓고 버티기' },
   normal: { name: '노말', en: 'NORMAL', desc: '터렛으로 버티고 도약<br>적 수입 1.30배 · 5단계부터 적 강화' },
-  hard:   { name: '하드', en: 'HARD',   desc: '방심하면 바로 패배<br>적 수입 1.86배 · 후반 총공세' },
+  hard:   { name: '하드', en: 'HARD',   desc: '하드코어 — 방심하면 바로 패배<br>적 수입 2.05배 · 5세대부터 정예 총공세' },
 };
 function diffName(k){ k = k || diffKey; if (LANG === 'ko') return (DIFFS[k] || DIFFS.normal).name; return (DIFF_EN[k] || DIFF_EN.normal).name; }
 function eraTag(i){ return LANG === 'ko' ? ERAS[i].tag : ERA_EN[i].tag; }
@@ -2575,7 +2836,9 @@ function resetGame(keepMenu) {
     nuke: null, banner: null,
     shake: 0, flash: 0, bbUntil: -1, kills: 0, over: null, earn: 0,
     diff: diffKey, eDmgAcc: 0,
+    clearTime: 0, lbState: 'idle', lbErr: '',      // v37: 최단 클리어 랭킹보드
   };
+  if (typeof LB !== 'undefined') LB.myRow = null;
   T = 0; speed = 1; last = (typeof performance !== 'undefined' ? performance.now() : 0);
   WAVE_TRACE.length = 0;
   state = keepMenu ? 'menu' : 'playing';
@@ -2953,7 +3216,7 @@ function ensureBgmEl(name) {
   a.loop = true;
   a.setAttribute('playsinline', ''); a.setAttribute('webkit-playsinline', '');
   a.setAttribute('data-aud', name);
-  a.src = AU.dir + name + '.mp3?v=36';   // v34: 캐시 버스터
+  a.src = AU.dir + name + '.mp3?v=37';   // v34: 캐시 버스터
   a.addEventListener('error', function () {
     AU.dead[name] = 1;
     if (AU.errors.indexOf(name) < 0) AU.errors.push(name);
@@ -3461,6 +3724,20 @@ function stepQueue(dt) {
   }
 }
 
+/* v37: 인생 도약(1→7단계 어느 도약이든) · 공격력 강화(ATK_BOOST) 레벨업 때마다
+   현재 필드에 살아있는 아군 유닛 전원을 최대 체력(100%)으로 회복한다. (죽은 유닛은 제외) */
+function healAllyUnits() {
+  if (!G || !G.units) return 0;
+  let n = 0;
+  for (let i = 0; i < G.units.length; i++) {
+    const u = G.units[i];
+    if (u.side !== 0 || u.dead || !(u.hp > 0)) continue;
+    if (u.hp < u.maxHp) n++;
+    u.hp = u.maxHp;
+  }
+  if (n > 0) addFloat(BASE_PLAYER_X + 96, GY - 150, L('UNITS FULL HP!', '아군 유닛 풀피!'), '#9fe0b1', 13);
+  return n;
+}
 function tryEvolve() {
   if (state !== 'playing' || !G) return;
   if (G.p.era >= 6) { tryAtkBoost(); return; }   // 7시대부터는 진화 버튼 = 공격력 강화
@@ -3471,7 +3748,10 @@ function tryEvolve() {
   G.p.xp -= need;                             // v25: 현재 단계 xpNeed만 차감 — 초과 경험치는 다음 단계로 이월
   G.p.era++;
   G.p.maxHp = baseHpOf(false, G.p.era); G.p.hp = G.p.maxHp;
-  setBanner(L('CHAPTER UP!', '인생 도약!'), eraFull(G.p.era) + L(' · Base HP ' + fmtNum(G.p.maxHp), ' 진입 · 기지 최대 체력 ' + fmtNum(G.p.maxHp)), '#ffe08a');
+  healAllyUnits();                                         // v37: 도약할 때마다 아군 유닛 전원 풀피
+  /* v37d: 아군 세대 진화 알림 멘트 — 세대명 + 진영·유닛 체력 100% 회복 안내 */
+  setBanner(L('⚡ ALLY ERA UP!', '⚡ 아군 세대 진화!'),
+    eraFull(G.p.era) + L(' · Base & all units 100% healed (HP ' + fmtNum(G.p.maxHp) + ')', ' · 진영·유닛 체력 100% 회복 (기지 ' + fmtNum(G.p.maxHp) + ')'), '#ffe08a');
   /* v15: 우리가 5시대(저격수) 이상으로 진화하면 적 기지 터렛도 강화된다 */
   const foeT = enemyTurretLv();
   if (foeT > G.e.turret) {
@@ -3510,6 +3790,7 @@ function tryAtkBoost() {
       u.maxHp *= ratio; u.hp *= ratio;
     }
   }
+  healAllyUnits();                                         // v37: 공격력 강화 레벨업(모든 레벨) 때도 아군 유닛 전원 풀피
   const maxed = nl >= ATK_MAX;
   /* v16: 종결 강화를 눌러도 '인생 도약'처럼 아군 기지가 풀피로 회복 — 레벨마다 최대 HP +8% (Lv.10 은 +10%) */
   const baseUpPct = maxed ? 0.10 : 0.08;
@@ -3521,8 +3802,8 @@ function tryAtkBoost() {
   const drPct = Math.round(ATK_BOOST.dr[nl - 1] * 100);
   if (maxed) {
     setBanner(L('⚡ LV.10 FINALE — FULL-FIELD RANGE!', '⚡ Lv.10 종결 MAX!'),
-      L('Full-field range · DMG ×15.0 · SPD ×2.4 · units −55% dmg · BASE FULL HP',
-        '전장 사거리 · 공×15.0 · 공속×2.4 · 아군 피해-55% · 기지 풀피!'), '#ffe08a');
+      L('Full-field range · DMG ×15.0 · SPD ×2.4 · units −55% dmg · BASE & UNITS FULL HP',
+        '전장 사거리 · 공×15.0 · 공속×2.4 · 아군 피해-55% · 기지·유닛 풀피!'), '#ffe08a');
     G.flash = 0.85; G.shake = 16;
     sfx('evolve');
     if (SND.voice) auPlayVoice(voKey('ult'));
@@ -3530,8 +3811,8 @@ function tryAtkBoost() {
     addFloat(BASE_PLAYER_X + 30, GY - 150, 'MAX!', '#fff3b0', 22);
   } else {
     setBanner(L('⚡ ATK BOOST Lv.' + nl + '/' + ATK_MAX, '⚡ 공격력 강화 Lv.' + nl + '/' + ATK_MAX),
-      L('DMG +' + dmgPct + '% · SPD +' + spdPct + '% · RNG +' + Math.round((ATK_BOOST.range[nl - 1] - 1) * 100) + '% · DEF ' + drPct + '% · BASE FULL HP',
-        '공+' + dmgPct + '% · 공속+' + spdPct + '% · 사거리+' + Math.round((ATK_BOOST.range[nl - 1] - 1) * 100) + '% · 방' + drPct + '% · 기지 풀피 회복!'), '#ffd166');
+      L('DMG +' + dmgPct + '% · SPD +' + spdPct + '% · RNG +' + Math.round((ATK_BOOST.range[nl - 1] - 1) * 100) + '% · DEF ' + drPct + '% · BASE & UNITS FULL HP',
+        '공+' + dmgPct + '% · 공속+' + spdPct + '% · 사거리+' + Math.round((ATK_BOOST.range[nl - 1] - 1) * 100) + '% · 방' + drPct + '% · 기지·유닛 풀피 회복!'), '#ffd166');
     G.flash = Math.max(G.flash, 0.30);
     G.shake = Math.max(G.shake, 6);
     sfx('atkboost');
@@ -3555,6 +3836,9 @@ function evolveEnemy(reason) {
   e.maxHp = baseHpOf(true, e.era); e.hp = e.maxHp;
   e.turret = enemyTurretLv();
   e.eraT = 0;                                      // v27: 시대 체류 시간 초기화
+  /* v37d: 적 세대 진화 경보 멘트 — 세대명 + 적 진영 회복 · 더 강한 유닛 출격 안내 */
+  setBanner(L('⚠️ ENEMY ERA UP!', '⚠️ 상대 세대 진화!'),
+    eraFull(e.era) + L(' · Enemy base healed · stronger units incoming', ' · 적 진영 회복 · 더 강한 유닛 출격') + (reason === 'LAST' ? L(' · last stand', ' · 벼랑끝 도약') : ''), '#ff7b7b');
   e.wvPhase = 'rest'; e.wvT = 0.7; e.wvLeft = 0;   // v22: 진화 직후 새 시대 웨이브를 곧 시작
   e.wvBig = true;                                  // v27: 도약 직후 새 단계 대공세 + 결사대
   e.wvFree = Math.max(e.wvFree | 0, 2);
@@ -3839,6 +4123,7 @@ function endGame(result) {
   if (state === 'over') return;
   state = 'over';
   G.over = result;
+  if (result === 'won') G.clearTime = Math.round(T * 100) / 100;   // v37: 최단 클리어 랭킹보드 기록(초)
   G.flash = 0.55; G.shake = 14;
   sfx(result === 'won' ? 'win' : 'lose');
   const ov = UI.overlay;
@@ -3866,6 +4151,7 @@ function fillOverlay(result) {
     + '<div>' + L('Kills', '처치') + '<b>' + G.kills + '</b></div>'
     + '<div>' + L('Time', '시간') + '<b>' + mins + ':' + (secs < 10 ? '0' : '') + secs + '</b></div>';
   updateDiffUI();
+  lbRenderSubmit();
 }
 
 /* ---- 유닛 한 마리 갱신 ---- */
@@ -4155,8 +4441,12 @@ function separateUnits() {
 
 function fireProjectile(u, kind, target, dmg, spd, phase, era, splash, ultFlag) {
   const dir = u.side === 0 ? 1 : -1;
-  const x = u.x + dir * 12;
-  const y = GY - (u.role === 2 ? 28 : 26);
+  let x = u.x + dir * 12;
+  let y = GY - (u.role === 2 ? 28 : 26);
+  /* v37: 미사일봇(6단계 원거리 · e6r2 아트)의 미사일은 몸통 중앙이 아니라 위 어깨 포드에서 나간다.
+     아트 실측: 스프라이트 높이 53 · 어깨 포드(발사구) 높이 ≈ 지면 위 45 (y_img ≈ 45/320)
+     적군(side 1)은 스프라이트가 좌우 반전되므로 dir 로 대칭 이동한다. */
+  if (kind === 'missile' && u.role === 2) { x = u.x + dir * 11; y = GY - 45; }
   let tx, ty;
   if (target.base) { tx = target.side === 1 ? BASE_ENEMY_X + 2 : BASE_PLAYER_X - 2; ty = GY - 24; }
   else { tx = target.x; ty = GY - target.h; }
@@ -4311,7 +4601,8 @@ function stepOneTurret(isFoe, slot, lv, dt) {
   const db = (foeBx - tx) * (isFoe ? -1 : 1);
   const baseInRange = db > 0 && db <= rng;
   let shootBase = false;
-  /* v24: 4층 모두 Lv.8인 '만렙 타워'가 적 기지 사거리(420)에 닿으면 포격 — 발사 쿨다운은 타워 공용(s.siegeCd, 0.9초에 1발) */
+  /* v24: 4층 모두 Lv.8인 '만렙 타워'가 적 기지 사거리(420)에 닿으면 포격 — 발사 쿨다운은 타워 공용(s.siegeCd, 0.9초에 1발)
+     v37: Lv.8 사거리 420 > 적 기지까지 거리 401 그대로 — 만렙 조건 유지 */
   if (!isFoe && baseInRange && lv >= TURRET_MAX && pTurretMaxed() && (s.siegeCd || 0) <= 0) { shootBase = true; }
   if (!target && !shootBase) return;
   const aimX = shootBase ? foeBx : target.x;
@@ -4448,8 +4739,7 @@ function stepAI(dt) {
     else if (lsHp > 0 && hpP <= lsHp && prog >= lsXp) {
       e.xp = needE;
       if (e.money < costE) e.money = costE;              // 비상 자금 — 벼랑끝에서만 쓰는 도약 자금
-      setBanner(L('ENEMY LAST STAND — CHAPTER UP!', '적 벼랑끝 도약!'),
-        L('Their base recovers to full HP — break it again!', '적 기지가 풀피로 회복됐다 — 다시 부숴라!'), '#ff7b7b');
+      /* v37d: 배너는 evolveEnemy 안의 '⚠️ 상대 세대 진화!' 로 통일 (벼랑끝 도약 표시 포함) */
       G.flash = Math.max(G.flash, 0.22); G.shake = Math.max(G.shake, 6);
       sfx('warning');
       evolveEnemy('LAST');
@@ -4511,8 +4801,8 @@ function stepAI(dt) {
     e.wvT -= dt;
     if (e.wvT > 0) return;
     /* --- 웨이브 시작: 지금까지 모은 골드로 이번 묶음을 산다 (도약 예비비는 건드리지 않는다) --- */
-    const comp = D.comp || [0.34, 0.30, 0.36];
-    const avgCost = Math.max(1, comp[0] * U0[0].cost + comp[1] * U0[1].cost + comp[2] * U0[2].cost);
+    const comp = foeCompAt(D, e.era);              // v37d: 세대별 편성 (고세대일수록 정예·고가 비중↑)
+    const avgCost = Math.max(1, comp[0] * U0[0].cost + comp[1] * U0[1].cost + comp[2] * U0[2].cost + (comp[3] || 0) * U0[3].cost);
     const affordN = Math.floor(Math.max(0, e.money - reserve) / avgCost);
     const baseN = (D.wave || 3) + (LB ? (LB.waveAdd || 0) : 0) + ((e.era / 2) | 0);
     if (affordN < 1 && !((e.wvFree | 0) > 0)) { e.wvT = 1.5; return; }   // 모은 돈이 한 기 값도 안 되면 조금 더 기다린다
@@ -4532,7 +4822,9 @@ function stepAI(dt) {
     e.wvT = 0.05;
     /* 웨이브 선두에 정예(4번) — 정예 타이머가 돌아왔고 살 돈이 있으면 한 기 섞는다 */
     if (e.era >= 1 && e.eliteT <= 0) {
-      const eliteWant = bigNow ? (D.eliteBurst || 2) : 1;      // v27: 대공세는 정예를 2~3기 몰아서
+      /* v37d: 세대가 높을수록 정예(4번) 출격 수·빈도가 커진다 — 하드 5~7세대는 몰아친다 */
+      let eliteWant = bigNow ? (D.eliteBurst || 2) : 1;        // v27: 대공세는 정예를 2~3기 몰아서
+      if (D.key === 'hard') eliteWant += (e.era >= 3 ? 1 : 0) + (e.era >= 5 ? 1 : 0) + ((bigNow && e.era >= 4) ? 1 : 0);   // v37f: 노말은 추가 없음 (v36 과 동일)
       let spawnedElite = 0;
       for (let ei = 0; ei < eliteWant; ei++) {
         if (e.money - U0[3].cost < reserve) break;
@@ -4545,7 +4837,10 @@ function stepAI(dt) {
         spawnedElite++;
       }
       if (spawnedElite > 0) {
-        e.eliteT = (D.key === 'hard' ? 26 : (D.key === 'easy' ? 42 : 33)) + Math.random() * 9;
+        /* v37d: 정예 출격 타이머 — 세대마다 단축 (하드 ×0.80 · 노말 ×0.90 · 이지 ×0.96) */
+        const etBase = (D.key === 'hard' ? 26 : (D.key === 'easy' ? 42 : 33));
+        const etDecay = D.key === 'hard' ? 0.80 : (D.key === 'normal' ? 0.97 : 0.96);   // v37f: 노말 0.90→0.97 (v36 33초 고정 수준 유지)
+        e.eliteT = Math.max(4, etBase * Math.pow(etDecay, e.era)) + Math.random() * 9;
         addFloat(BASE_ENEMY_X - 34, GY - 78, L('Enemy elite!', '적 정예 출격!'), '#ff9b8a', 13);
         sfxThrottle('warning', 1.4);
       } else e.eliteT = 3 + Math.random() * 3;
@@ -4557,12 +4852,7 @@ function stepAI(dt) {
   if (e.wvT > 0) return;
   if (e.wvLeft <= 0) { e.wvPhase = 'rest'; e.wvT = restNow(); return; }
   if (cntAll >= eCap + over) { e.wvT = 0.35; return; }     // 수 상한(over 포함) → 자리 날 때까지 잠깐 대기
-  if (!e.compBag || !e.compBag.length) {
-    const comp = D.comp, bag = [];
-    for (let r = 0; r < 3; r++) { const n = Math.max(1, Math.round(comp[r] * 10)); for (let k = 0; k < n; k++) bag.push(r); }
-    for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t2 = bag[i]; bag[i] = bag[j]; bag[j] = t2; }
-    e.compBag = bag;
-  }
+  if (!e.compBag || !e.compBag.length) e.compBag = foeBuildBag(D, e.era);   // v37d: 세대별 편성 가방(정예 포함)
   if (e.wvSpawned <= 4 && e.wvLeft >= 3 && (!G.assaultAt || T - G.assaultAt > 10)) {
     G.assaultAt = T;
     setBanner(L('ENEMY WAVE!', '적 웨이브 출격!'), L('Hold it off — then hit their base while they regroup!', '막아낸 뒤 휴지기에 적 기지를 쳐라!'), '#ff9b8a');
@@ -4574,12 +4864,7 @@ function stepAI(dt) {
   for (let bi = 0; bi < batchN; bi++) {
     if (e.wvLeft <= 0) break;
     if (cntAll + bi >= eCap + over) break;
-    if (!e.compBag || !e.compBag.length) {
-      const comp0 = D.comp, bag0 = [];
-      for (let r0 = 0; r0 < 3; r0++) { const n0 = Math.max(1, Math.round(comp0[r0] * 10)); for (let k0 = 0; k0 < n0; k0++) bag0.push(r0); }
-      for (let i0 = bag0.length - 1; i0 > 0; i0--) { const j0 = Math.floor(Math.random() * (i0 + 1)); const t0 = bag0[i0]; bag0[i0] = bag0[j0]; bag0[j0] = t0; }
-      e.compBag = bag0;
-    }
+    if (!e.compBag || !e.compBag.length) e.compBag = foeBuildBag(D, e.era);   // v37d
     if (e.want < 0) e.want = e.compBag.pop();
     let wRole = e.want;
     let wCost = U0[wRole].cost;
@@ -8401,7 +8686,7 @@ function drawPausedOverlay(c) {
 /* =====================================================================
    11. 렌더 · 프레임 루프
    ===================================================================== */
-let cv = null, ctx = null, bgCv = null, bgctx = null, dpr = 1, cssW = 0, cssH = 0, scale = 1, worldH = 0, GY = 320;
+let cv = null, ctx = null, bgCv = null, bgctx = null, dpr = 1, cssW = 0, cssH = 0, scale = 1, worldH = 0, GY = 320, offX = 0;
 let IS_LAND = false, HUD_TOP = 0;
 
 /* ---------- 기기 판별 · 품질 티어 ----------
@@ -8468,7 +8753,14 @@ function resize() {
   const pw = Math.max(1, Math.round(cssW * dpr)), ph = Math.max(1, Math.round(cssH * dpr));
   if (cv && (cv.width !== pw || cv.height !== ph)) { cv.width = pw; cv.height = ph; }
   if (bgCv && (bgCv.width !== pw || bgCv.height !== ph)) { bgCv.width = pw; bgCv.height = ph; }
-  scale = cssW / W;
+  /* v37: PC(넓은 화면) 줌아웃 — 화면이 넓을수록 월드를 화면 폭에 꽉 채워 확대하지 않고
+     '보이는 세계'를 넓혀(최대 2×W = 1080) 전쟁시대처럼 멀리서 한눈에 본다.
+       · 폭 ≤ 675 (모바일 세로 등): 예전과 동일  scale = cssW / W  (모바일 체감 그대로)
+       · 폭 675 ~ 1350:            scale = 1.25 고정  (기존 대비 최대 약 2배 줌아웃)
+       · 폭 > 1350:                scale = cssW / 1080 (월드 좌우 바깥으로 최대 270 월드씩 여백)
+     월드 좌표·유닛 속도·사거리·밸런스는 하나도 바뀌지 않는다 — 카메라 배율만 멀어진다. */
+  scale = Math.min(cssW / W, Math.max(1.25, cssW / (W * 2)));
+  offX = Math.max(0, (cssW - W * scale) / 2);
   /* v6: 유닛 스프라이트를 화면에 실제로 그려지는 픽셀 크기와 1:1 로 굽는다.
      (v5 는 1.2배 해상도로 구워 매 프레임 축소 샘플링 → 픽셀 비용이 2배였다) */
   SPR.ratio = Math.min(2.5, Math.max(0.5, dpr * scale));
@@ -8500,8 +8792,31 @@ function buildBgCanvas(era) {
   cvs.height = Math.max(1, Math.round(cssH * dpr));
   const c = cvs.getContext('2d', { alpha: false });
   if (!c) return null;
-  c.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  c.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offX, 0);
   drawBackground(c, era, T, worldH, GY);
+  /* v37: 줌아웃으로 월드(0..W) 바깥에 생긴 좌우 여백은 배경을 거울처럼 이어 붙여 채운다.
+     기지·유닛은 이 뒤에 그려지므로 복사되지 않는다(배경만 확장). */
+  if (offX > 0.5) {
+    const pw = cvs.width, ph = cvs.height, sx = Math.round(offX * dpr);
+    if (sx > 0) {
+      const tmp = document.createElement('canvas'); tmp.width = pw; tmp.height = ph;
+      const tc = tmp.getContext('2d');
+      if (tc) {
+        tc.drawImage(cvs, 0, 0);
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.save(); c.translate(sx, 0); c.scale(-1, 1); c.drawImage(tmp, sx, 0, sx, ph, 0, 0, sx, ph); c.restore();
+        c.save(); c.translate(pw, 0); c.scale(-1, 1); c.drawImage(tmp, pw - sx * 2, 0, sx, ph, 0, 0, sx, ph); c.restore();
+        /* 여백 끝쪽은 살짝 어둡게 눌러 월드 경계가 도드라지지 않게 */
+        let gg = c.createLinearGradient(0, 0, sx, 0);
+        gg.addColorStop(0, 'rgba(8,5,3,0.34)'); gg.addColorStop(1, 'rgba(8,5,3,0)');
+        c.fillStyle = gg; c.fillRect(0, 0, sx, ph);
+        gg = c.createLinearGradient(pw - sx, 0, pw, 0);
+        gg.addColorStop(0, 'rgba(8,5,3,0)'); gg.addColorStop(1, 'rgba(8,5,3,0.34)');
+        c.fillStyle = gg; c.fillRect(pw - sx, 0, sx, ph);
+      }
+      c.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offX, 0);
+    }
+  }
   drawBase(c, false, false, era);
   drawBase(c, true, false, era);
   BGC.set(k, cvs);
@@ -8842,7 +9157,7 @@ function loadPngSprites() {
   for (let i = 0; i < PNG_N; i++) {
     (function (idx) {
       const inl = PNG_INLINE[PNG_SPR.files[idx]];
-      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=36');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
+      const src = inl || ('sprites/v23/' + PNG_SPR.files[idx] + '.png?v=37');   // v23: 경로 자체를 sprites/v23/ 로 바꿔 옛 그림 캐시 원천 차단
       let tries = 0;
       const grab = function () {
         try {
@@ -8877,7 +9192,7 @@ const RUSH_SPR = { stroller: null, moto: null };
         const im = new Image();
         im.onload = function () { RUSH_SPR[kind] = im; };
         im.onerror = function () { RUSH_SPR[kind] = null; };
-        im.src = 'sprites/v23/' + file + '.png?v=36';
+        im.src = 'sprites/v23/' + file + '.png?v=37';
       } catch (e) { RUSH_SPR[kind] = null; }
     })(list[i][0], list[i][1]);
   }
@@ -9175,7 +9490,7 @@ function render() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cssW, cssH);                  // v7: 동적 레이어만 비운다
   // 2) 움직이는 것들만 매 프레임
-  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * shx, dpr * shy);
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * (shx + offX), dpr * shy);   // v37: 줌아웃 좌우 여백(offX) 만큼 월드 중심 이동
   drawBaseDamage(ctx, false);
   drawBaseDamage(ctx, true);
   drawTurret(ctx, false);
@@ -9305,6 +9620,283 @@ function frame(now) {
 }
 
 /* =====================================================================
+   11.5 v37: 모드별 최단 클리어 랭킹보드 (Supabase REST · anon 공개 키)
+   · Easy / Normal / Hard 별 TOP 20 — clear_time 오름차순(동률은 먼저 기록)
+   · 웹·CrazyGames: Supabase REST 직접 호출
+   · Pickle 미니앱(외부망 차단): 같은 오리진 api/rest 백엔드 프록시로 자동 전환
+   ===================================================================== */
+const LB = {
+  URL: 'https://wmyzorvnmgndskdngdfa.supabase.co',
+  KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndteXpvcnZubWduZHNrZG5nZGZhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MzUwMDYsImV4cCI6MjExMzAxMTAwNn0.pTgjsz14biJL2U6YnHU6NavSYoOO5P_KwvK-GRmf1GE',
+  TABLE: 'yacha_leaderboard',
+  mode: 'direct',        // 'direct' | 'proxy'
+  tab: 'normal',
+  rows: { easy: null, normal: null, hard: null },
+  error: '',
+  loading: null,
+  token: 0,
+  open: false,
+  prev: null,
+  myRow: null,
+  lastNick: '',
+  device: ''
+};
+const LB_DIFFS = ['easy', 'normal', 'hard'];
+const LB_NICK_RE = /^[A-Za-z0-9_-]{2,16}$/;
+const LB_BAD = ['fuck', 'shit', 'bitch', 'cunt', 'asshole', 'dick', 'pussy', 'slut', 'whore', 'nigger', 'nigga', 'faggot', 'retard', 'pedo', 'porn', 'rape', 'admin', 'official', 'operator', 'moderator', 'system'];
+const LB_HINT = function () { return L('English letters & numbers only (2-16)', '영문(대소문자)·숫자·_·- 만 입력할 수 있습니다 (2~16자)'); };
+
+function lbEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+}
+function lbDeviceId() {
+  if (LB.device) return LB.device;
+  var v = lsGet('lifewar_device');
+  if (!v || !/^[A-Za-z0-9_-]{8,64}$/.test(v)) {
+    v = 'd_' + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 10);
+    lsSet('lifewar_device', v);
+  }
+  LB.device = v;
+  return v;
+}
+function lbFmtTime(sec) {
+  sec = Math.max(0, +sec || 0);
+  var cs = Math.floor((sec % 1) * 100 + 1e-6);
+  var total = Math.floor(sec + 1e-6);
+  var m = Math.floor(total / 60), s = total % 60;
+  if (m >= 60) { var h = Math.floor(m / 60); m = m % 60; return h + ':' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+  return m + ':' + (s < 10 ? '0' : '') + s + '.' + (cs < 10 ? '0' : '') + cs;
+}
+function lbDate(iso) {
+  var d = new Date(iso);
+  if (!d || isNaN(d.getTime())) return '';
+  var y = d.getFullYear(), m = d.getMonth() + 1, dd = d.getDate();
+  return y + '.' + (m < 10 ? '0' : '') + m + '.' + (dd < 10 ? '0' : '') + dd;
+}
+async function lbRest(path, opts) {
+  opts = opts || {};
+  var method = opts.method || (opts.body ? 'POST' : 'GET');
+  var prefer = opts.prefer || (opts.body ? 'return=representation' : null);
+  var payload = opts.body ? JSON.stringify(opts.body) : undefined;
+  if (LB.mode === 'direct') {
+    var headers = { apikey: LB.KEY, Authorization: 'Bearer ' + LB.KEY };
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    if (prefer) headers.Prefer = prefer;
+    var ac = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ac ? setTimeout(function () { try { ac.abort(); } catch (e) {} }, 6000) : null;
+    try {
+      var res = await fetch(LB.URL + '/rest/v1/' + path, { method: method, headers: headers, body: payload, signal: ac ? ac.signal : undefined });
+      if (timer) clearTimeout(timer);
+      var text = await res.text();
+      if (!res.ok) { var e = new Error(text ? text.slice(0, 160) : ('HTTP ' + res.status)); e.status = res.status; throw e; }
+      return text ? JSON.parse(text) : null;
+    } catch (err) {
+      if (timer) clearTimeout(timer);
+      if (err && err.status) throw err;        // 서버가 거부(4xx) → 그대로 실패
+      LB.mode = 'proxy';                       // 외부망 차단(미니앱·오프라인) → 같은 오리진 api/rest 로
+    }
+  }
+  var r2;
+  try {
+    r2 = await fetch('api/rest', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path: path, method: method, body: opts.body || null, device: lbDeviceId(), prefer: prefer })
+    });
+  } catch (err2) {
+    LB.mode = 'direct';                        // 프록시도 없는 화면(웹·CrazyGames) → 다음 시도는 다시 직접부터
+    throw err2;
+  }
+  var t2 = await r2.text();
+  if (!r2.ok) { LB.mode = 'direct'; var e2 = new Error(t2 ? t2.slice(0, 160) : ('HTTP ' + r2.status)); e2.status = r2.status; throw e2; }
+  return t2 ? JSON.parse(t2) : null;
+}
+async function lbFetchList(diff) {
+  var path = LB.TABLE + '?select=nickname,clear_time,chapter,created_at&difficulty=eq.' + encodeURIComponent(diff)
+    + '&order=clear_time.asc,created_at.asc&limit=20';
+  var rows = await lbRest(path);
+  LB.rows[diff] = Array.isArray(rows) ? rows : [];
+  return LB.rows[diff];
+}
+async function lbLoadTab() {
+  var tab = LB.tab, token = ++LB.token;
+  LB.loading = tab; LB.error = '';
+  lbRenderList();
+  try {
+    await lbFetchList(tab);
+    if (token !== LB.token) return;
+    LB.error = '';
+  } catch (e) {
+    if (token !== LB.token) return;
+    LB.error = (e && e.message) || 'error';
+    LB.rows[tab] = null;
+  }
+  LB.loading = null;
+  if (token === LB.token) lbRenderList();
+}
+function lbRenderTabs() {
+  if (!UI || !UI.rankTabs) return;
+  for (var i = 0; i < UI.rankTabs.length; i++) {
+    var b = UI.rankTabs[i], k = b.dataset.diff;
+    b.classList.toggle('on', k === LB.tab);
+    b.setAttribute('aria-selected', k === LB.tab ? 'true' : 'false');
+    setText(b, diffName(k));
+  }
+}
+function lbRenderList() {
+  if (!UI || !UI.rankList) return;
+  var tab = LB.tab, rows = LB.rows[tab];
+  if (LB.loading === tab) { UI.rankList.innerHTML = '<div class="rankMsg">' + L('Loading…', '불러오는 중…') + '</div>'; return; }
+  if (LB.error) { UI.rankList.innerHTML = '<div class="rankMsg err">' + L('Could not load the leaderboard.<br>Check your connection and try again.', '랭킹을 불러오지 못했습니다.<br>연결을 확인하고 다시 시도해 주세요.') + '</div>'; return; }
+  if (!rows || !rows.length) { UI.rankList.innerHTML = '<div class="rankMsg">' + L('No records yet.<br>Be the first to set a time!', '아직 기록이 없습니다.<br>첫 번째 기록을 남겨보세요!') + '</div>'; return; }
+  var html = '', my = LB.myRow && LB.myRow.diff === tab ? LB.myRow : null;
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    var cls = 'rankRow' + (i < 3 ? ' top' + (i + 1) : '');
+    if (my && r.nickname === my.nickname && Math.abs(+r.clear_time - my.clear_time) < 0.011) cls += ' me';
+    html += '<div class="' + cls + '"><span class="rk-no">' + (i + 1) + '</span>'
+      + '<span class="rk-name">' + lbEsc(r.nickname) + '</span>'
+      + '<span class="rk-time">' + lbFmtTime(r.clear_time) + '</span>'
+      + '<span class="rk-date">' + lbEsc(lbDate(r.created_at)) + '</span></div>';
+  }
+  UI.rankList.innerHTML = html;
+}
+function lbSyncLang() {
+  if (!UI) return;
+  setText(UI.rankTitle, L('Leaderboard', '랭킹보드'));
+  setText(UI.rankSub, L('FASTEST CLEAR TIMES', '모드별 최단 클리어 기록'));
+  if (UI.rankCols) UI.rankCols.innerHTML = '<span class="rc-no">#</span><span class="rc-name">' + L('PLAYER', '플레이어') + '</span><span class="rc-time">' + L('TIME', '시간') + '</span><span class="rc-date">' + L('DATE', '날짜') + '</span>';
+  if (UI.rankFoot) UI.rankFoot.innerHTML = L('Top 20 fastest clear times for each difficulty.<br>Set your record from the victory screen.', '난이도별 최단 클리어 타임 TOP 20.<br>승리 화면에서 내 기록을 등록할 수 있습니다.');
+  if (UI.rankClose) UI.rankClose.setAttribute('aria-label', L('Close', '닫기'));
+  if (UI.rankOpenT) setText(UI.rankOpenT, L('Leaderboard', '랭킹보드'));
+  if (UI.rankOpenS) setText(UI.rankOpenS, L('TOP CLEAR TIMES', '모드별 최단 기록'));
+  if (UI.ovRankBtn) setText(UI.ovRankBtn, L('Leaderboard', '랭킹보드'));
+  if (UI.lbNick) UI.lbNick.setAttribute('placeholder', L('Nickname (A-Z, 0-9, _ -)', '닉네임 (영문·숫자·_ -)'));
+  if (UI.diffBadge) UI.diffBadge.title = L('Leaderboard', '랭킹보드');
+  lbRenderTabs();
+  if (UI.rankModal && !UI.rankModal.classList.contains('hidden')) lbRenderList();
+}
+function lbOpen(diff) {
+  if (!UI || !UI.rankModal) return;
+  if (state === 'playing') { LB.prev = 'playing'; state = 'paused'; CG.gameplayStop(); }
+  else LB.prev = null;
+  LB.open = true;
+  LB.error = '';
+  if (diff && DIFFS[diff]) LB.tab = diff;
+  else if (state === 'menu' && DIFFS[diffKey]) LB.tab = diffKey;
+  UI.rankModal.classList.remove('hidden');
+  lbSyncLang();
+  lbLoadTab();
+}
+function lbClose() {
+  if (!UI || !UI.rankModal) return;
+  if (UI.rankModal.classList.contains('hidden')) return;
+  UI.rankModal.classList.add('hidden');
+  LB.open = false;
+  if (LB.prev === 'playing' && state === 'paused') { state = 'playing'; CG.gameplayStart(); last = performance.now(); }
+  LB.prev = null;
+}
+function lbValidateNick(v) {
+  if (!v) return 'empty';
+  if (!LB_NICK_RE.test(v)) return 'format';
+  var low = v.toLowerCase();
+  for (var i = 0; i < LB_BAD.length; i++) if (low.indexOf(LB_BAD[i]) >= 0) return 'bad';
+  return '';
+}
+function lbErrText(code) {
+  if (code === 'empty') return L('Enter a nickname.', '닉네임을 입력해 주세요.');
+  if (code === 'bad') return L('Please choose another nickname.', '다른 닉네임으로 입력해 주세요.');
+  if (code === 'short') return L('Clear time too short to register.', '클리어 시간이 너무 짧아 등록할 수 없습니다.');
+  if (code === 'net') return L('Could not register. Please try again.', '등록에 실패했습니다. 다시 시도해 주세요.');
+  return LB_HINT();
+}
+function lbSetHint(txt, cls) {
+  if (!UI || !UI.lbHint) return;
+  UI.lbHint.textContent = txt;
+  UI.lbHint.className = 'lbHint' + (cls ? ' ' + cls : '');
+}
+function lbRenderSubmit() {
+  if (!UI || !UI.lbSubmit) return;
+  var won = !!(G && state === 'over' && G.over === 'won');
+  UI.lbSubmit.classList.toggle('hidden', !won);
+  if (!won) return;
+  var diff = G.diff || diffKey;
+  var st = G.lbState || 'idle';
+  setText(UI.lbSubmitHead, L('REGISTER CLEAR TIME', '기록 등록') + ' · ' + String(diffName(diff)).toUpperCase() + ' · ' + lbFmtTime(G.clearTime || 0));
+  if (UI.lbInputRow) UI.lbInputRow.classList.toggle('hidden', st === 'done');
+  if (UI.lbNick) {
+    UI.lbNick.disabled = (st === 'sending' || st === 'done');
+    if (st !== 'done' && !UI.lbNick.value && LB.lastNick) UI.lbNick.value = LB.lastNick;
+    UI.lbNick.classList.toggle('bad', st === 'error' && G.lbErr !== 'net' && G.lbErr !== 'short');
+  }
+  if (UI.lbSubmitBtn) {
+    UI.lbSubmitBtn.disabled = (st === 'sending' || st === 'done');
+    setText(UI.lbSubmitBtn, st === 'sending' ? L('Saving…', '등록 중…') : (st === 'done' ? L('Registered', '등록 완료') : L('Register', '등록')));
+  }
+  if (st === 'done') {
+    lbSetHint(L('Registered! ', '등록 완료! ') + diffName(diff) + ' · ' + lbFmtTime(G.clearTime || 0) + L(' — see you on the leaderboard.', ' — 랭킹보드에 올라갔습니다.'), 'ok');
+  } else if (st === 'error') {
+    lbSetHint(lbErrText(G.lbErr), 'err');
+  } else if (st === 'sending') {
+    lbSetHint(L('Saving your record…', '기록을 저장하는 중…'), '');
+  } else {
+    lbSetHint(LB_HINT(), '');
+  }
+}
+function lbOnNickInput() {
+  if (!UI || !UI.lbNick) return;
+  var el = UI.lbNick;
+  var raw = el.value || '';
+  var clean = raw.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 16);
+  var removed = clean !== raw;
+  if (removed) {
+    var pos = (el.selectionStart || raw.length) - (raw.length - clean.length);
+    pos = Math.max(0, Math.min(clean.length, pos));
+    el.value = clean;
+    try { el.setSelectionRange(pos, pos); } catch (e) {}
+  }
+  LB.lastNick = clean;
+  lsSet('lifewar_nick', clean);
+  if (removed) {
+    el.classList.add('bad');
+    lbSetHint(lbErrText('format'), 'err');
+    return;
+  }
+  if (G && state === 'over' && G.over === 'won' && (G.lbState === 'error' || G.lbState === 'idle')) {
+    G.lbState = 'idle'; G.lbErr = '';
+    lbRenderSubmit();
+    return;
+  }
+  el.classList.remove('bad');
+  lbSetHint(LB_HINT(), '');
+}
+async function lbSubmit() {
+  if (!G || state !== 'over' || G.over !== 'won') return;
+  if (G.lbState === 'sending' || G.lbState === 'done') return;
+  var nick = (UI && UI.lbNick && UI.lbNick.value) || '';
+  var code = lbValidateNick(nick);
+  if (code) { G.lbState = 'error'; G.lbErr = code; lbRenderSubmit(); return; }
+  var secs = Math.round((G.clearTime || T) * 100) / 100;
+  if (!(secs >= 30)) { G.lbState = 'error'; G.lbErr = 'short'; lbRenderSubmit(); return; }
+  G.lbState = 'sending'; G.lbErr = '';
+  lbRenderSubmit();
+  LB.lastNick = nick; lsSet('lifewar_nick', nick);
+  var diff = G.diff || diffKey;
+  try {
+    await lbRest(LB.TABLE, { method: 'POST', prefer: 'return=representation', body: {
+      difficulty: diff, nickname: nick, clear_time: secs,
+      chapter: (G.p.era | 0) + 1, kills: G.kills | 0, device_id: lbDeviceId()
+    } });
+    G.lbState = 'done'; G.lbErr = '';
+    LB.myRow = { diff: diff, nickname: nick, clear_time: secs };
+    LB.rows[diff] = null;
+    if (LB.open) lbLoadTab();
+  } catch (e) {
+    G.lbState = 'error'; G.lbErr = 'net';
+  }
+  lbRenderSubmit();
+}
+
+/* =====================================================================
    12. UI · 이벤트 · 시작
    ===================================================================== */
 let UI = null, lastUI = {};
@@ -9322,6 +9914,9 @@ function cacheUI() {
     turTitle: document.querySelector('#turretBtn .atitle'), turSub: document.querySelector('#turretBtn .asub'), turFill: document.querySelector('#turretBtn .fill'),
     flTitle: document.querySelector('#floorBtn .atitle'), flSub: document.querySelector('#floorBtn .asub'), flFill: document.querySelector('#floorBtn .fill'),
     overlay: $id('overlay'), ovIcon: $id('ovIcon'), ovTitle: $id('ovTitle'), ovDesc: $id('ovDesc'), ovStats: $id('ovStats'), againBtn: $id('againBtn'),
+    ovRankBtn: $id('ovRankBtn'), lbSubmit: $id('lbSubmit'), lbSubmitHead: $id('lbSubmitHead'), lbInputRow: $id('lbInputRow'), lbNick: $id('lbNick'), lbSubmitBtn: $id('lbSubmitBtn'), lbHint: $id('lbHint'),
+    rankModal: $id('rankModal'), rankTitle: $id('rankTitle'), rankSub: $id('rankSub'), rankCols: $id('rankCols'), rankList: $id('rankList'), rankFoot: $id('rankFoot'), rankClose: $id('rankClose'), rankOpenBtn: $id('rankOpenBtn'), rankOpenT: $id('rankOpenT'), rankOpenS: $id('rankOpenS'),
+    rankTabs: Array.prototype.slice.call(document.querySelectorAll('.rankTab')),
     diffBadge: $id('diffBadge'), start: $id('start'),
     gearBtn: $id('gearBtn'), startGear: $id('startGearBtn'), startSnd: $id('startSndBtn'),
     settings: $id('settings'), setTitle: $id('setTitle'), setSub: $id('setSub'), setClose: $id('setClose'), setFoot: $id('setFoot'),
@@ -9404,12 +9999,16 @@ function applyLang() {
   setText($id('startSub'), L('Destroy the enemy base!', '상대 기지를 파괴하라!'));
   setText($id('startJourney'), L('Toddler → Kid → Teen → Young Adult → Prime → Cyber → Transcend', '유아기 → 아동기 → 청소년기 → 청년기 → 전성기 → 미래기 → 초월기'));
   const hint = $id('ctrlHint');
-  if (hint) hint.innerHTML = '<span class="hint-d">' + L('Tap a unit to summon · E Chapter Up · Q Ultimate · P Pause',
-      '유닛 탭 소환 · E 도약 · Q 궁극기 · P 일시정지')
+  if (hint) hint.innerHTML = '<span class="hint-d">' + L('Tap a unit to summon · E Chapter Up (heals base & units) · Q Ultimate · P Pause',
+      '유닛 탭 소환 · E 도약(진영·유닛 회복) · Q 궁극기 · P 일시정지')
     + '</span><span class="hint-m">' + L('Tap a unit to summon',
       '유닛 탭 소환') + '</span>';
   const foot = $id('startFoot');
   if (foot) foot.textContent = ko ? '↻ 버튼으로 난이도 변경' : '↻ to change difficulty';
+  /* v37d: 세대 진화 = 진영·유닛 회복 안내 (시작 화면 + 인생 도약 버튼 title) */
+  const sn = $id('startNote');
+  if (sn) sn.textContent = ko ? '세대 진화 시 진영·유닛 체력 100% 회복' : 'Era-up restores your base & all units to 100% HP';
+  if (UI && UI.evolveBtn) UI.evolveBtn.title = ko ? '인생 도약 — 세대 진화 시 진영·유닛 체력 100% 회복' : 'Chapter Up — restores base & all units to 100% HP';
   const sb = document.querySelector('#startBtn .sb-t');
   if (sb) sb.textContent = ko ? '게임 시작' : 'START GAME';
   setText(document.querySelector('#overlay .lbl'), L('Try another difficulty right away', '다른 난이도로 바로 도전'));
@@ -9439,6 +10038,7 @@ function applyLang() {
   updateMuteBtn();
   updateDiffUI();
   if (G) updateUnitButtons();
+  lbSyncLang();
   if (UI && G && state === 'over' && G.over) fillOverlay(G.over);
   lastUI = {};
   fitCtrlHint();
@@ -9704,11 +10304,37 @@ function init() {
   for (let i = 0; i < UI.ovDiffBtns.length; i++) {
     (function(btn){ btn.addEventListener('click', function(){ initAudio(); startGame(btn.dataset.diff || 'normal'); }); })(UI.ovDiffBtns[i]);
   }
+  /* v37: 리더보드 — 시작 화면 버튼 · 결과 화면 버튼 · 게임 중 난이도 배지 클릭 · 탭 전환 · 닉네임 등록 */
+  if (UI.rankOpenBtn) UI.rankOpenBtn.addEventListener('click', function(){ initAudio(); lbOpen(diffKey); });
+  if (UI.ovRankBtn) UI.ovRankBtn.addEventListener('click', function(){ initAudio(); lbOpen((G && G.diff) || diffKey); });
+  if (UI.diffBadge) { UI.diffBadge.style.cursor = 'pointer'; UI.diffBadge.addEventListener('click', function(){ if (state === 'menu' || state === 'over') return; initAudio(); lbOpen(diffKey); }); }
+  if (UI.rankClose) UI.rankClose.addEventListener('click', function(){ lbClose(); });
+  if (UI.rankModal) UI.rankModal.addEventListener('click', function(ev){ if (ev.target === UI.rankModal) lbClose(); });
+  for (let i = 0; i < UI.rankTabs.length; i++) {
+    (function(btn){ btn.addEventListener('click', function(){ initAudio(); LB.tab = DIFFS[btn.dataset.diff] ? btn.dataset.diff : 'normal'; lbRenderTabs(); lbLoadTab(); }); })(UI.rankTabs[i]);
+  }
+  if (UI.lbNick) {
+    UI.lbNick.addEventListener('input', lbOnNickInput);
+    UI.lbNick.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') { if (ev.preventDefault) ev.preventDefault(); lbSubmit(); } });
+    var savedNick = lsGet('lifewar_nick');
+    if (savedNick && LB_NICK_RE.test(savedNick)) { LB.lastNick = savedNick; UI.lbNick.value = savedNick; }
+  }
+  if (UI.lbSubmitBtn) UI.lbSubmitBtn.addEventListener('click', function(){ initAudio(); lbSubmit(); });
   cv.addEventListener('pointerdown', function(){ if (state === 'paused') togglePause(); });
   document.addEventListener('pointerdown', initAudio, { passive: true });
   document.addEventListener('keydown', function(ev){
     initAudio();
     const k = (ev.key || '').toLowerCase();
+    /* v37: 닉네임 입력창에 타이핑 중에는 게임 단축키(1~4·E·Q·T·B·F·P·R·M)를 가로채지 않는다 */
+    const _tg = ev.target;
+    if (_tg && (_tg.tagName === 'INPUT' || _tg.tagName === 'TEXTAREA')) {
+      if (k === 'escape' || k === 'esc') { try { _tg.blur(); } catch (e) {} }
+      return;
+    }
+    if (UI && UI.rankModal && !UI.rankModal.classList.contains('hidden')) {
+      if (k === 'escape' || k === 'esc') lbClose();
+      return;
+    }
     if (UI && UI.settings && !UI.settings.classList.contains('hidden')) {
       if (k === 'escape' || k === 'esc') closeSettings();
       return;
@@ -10013,7 +10639,7 @@ window.__lwProfile = function (frames) {
     tc += performance.now() - a;
     a = performance.now();
     drawBgLayer();
-    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * offX, 0);   // v37: offX 반영
     drawBaseDamage(ctx, false); drawBaseDamage(ctx, true);
     drawTurret(ctx, false); drawTurret(ctx, true);
     _drawUnits.length = 0;
@@ -10995,14 +11621,14 @@ window.__lwMissileTest = function () {
   dummy.era = 5; dummy.cfg = ERAS[5].units[0];
   dummy.hp = dummy.maxHp = 100000; dummy.dr = 0; dummy.guard = 0; dummy.dmgMul = 0; dummy.cd = 99; dummy.shield = 0; dummy.x = 380; dummy.kbCd = 99;
   const dt = 1 / 60;
-  let fireFrame = -1, fireX = 0, kinds = {}, seenProj = 0, hitFrame = -1, boomKind = '', travelPx = 0, hitX = 0;
+  let fireFrame = -1, fireX = 0, fireY = 0, kinds = {}, seenProj = 0, hitFrame = -1, boomKind = '', travelPx = 0, hitX = 0;
   for (let i = 0; i < 600 && hitFrame < 0; i++) {
     rebuildSorted();
     stepUnit(atk, dt);
     for (let k = 0; k < G.proj.length; k++) {
       const p = G.proj[k];
       kinds[p.kind] = (kinds[p.kind] || 0) + 1;
-      if (fireFrame < 0) { fireFrame = i; fireX = Math.round(atk.x); }
+      if (fireFrame < 0) { fireFrame = i; fireX = Math.round(atk.x); fireY = Math.round(p.y * 10) / 10; }
       if (!p.hit && p.kind === 'missile') travelPx = Math.max(travelPx, Math.round(dummy.x - p.x));
     }
     seenProj = Math.max(seenProj, G.proj.length);
@@ -11012,7 +11638,8 @@ window.__lwMissileTest = function () {
   const dmg = Math.round((100000 - dummy.hp) * 100) / 100;
   window.__lwSimHold = false;
   return { name: cfg.name, cfgRange: cfg.range, cfgDmg: cfg.dmg, kinds: kinds, seenProj: seenProj,
-    fireFrame: fireFrame, fireX: fireX, targetX: 380, fireGap: 380 - fireX, maxTravel: travelPx, hitFrame: hitFrame, boomKind: boomKind, hitX: hitX, dmg: dmg };
+    fireFrame: fireFrame, fireX: fireX, fireY: fireY, shoulderY: GY - 45, bodyY: GY - 28, GY: GY,
+    targetX: 380, fireGap: 380 - fireX, maxTravel: travelPx, hitFrame: hitFrame, boomKind: boomKind, hitX: hitX, dmg: dmg };
 };
 /* v34 검증용: 난이도 표 + 설명 문구(KO/EN) 스냅샷 */
 window.__lwDiffInfo = function () {
@@ -11148,7 +11775,8 @@ window.__lwFootProbe = function () {
 window.__lwSpriteDbg = function () {
   const st = document.getElementById('stage').getBoundingClientRect();
   return {
-    sc: cssW / W, dpr: dpr, top: st.top, left: st.left, GY: GY,
+    sc: scale, offX: Math.round(offX * 100) / 100, viewW: Math.round(cssW / scale * 100) / 100,
+    dpr: dpr, top: st.top, left: st.left, GY: GY,
     units: G ? G.units.map(function (u) { return { x: u.x, side: u.side, role: u.role, lane: u.lane || 0, moving: u.moving, atk: u.atkAnim }; }) : [],
   };
 };
@@ -11156,6 +11784,25 @@ window.__lwUnitsByEra = function () {
   const m = {};
   for (let i = 0; i < G.units.length; i++) { const u = G.units[i]; const k = u.side + '/' + u.era; m[k] = (m[k] || 0) + 1; }
   return m;
+};
+
+/* v37 랭킹보드 QA 훅 */
+window.__lwSetTime = function (v) { T = Math.max(0, +v || 0); return T; };
+window.__lwLB = function () {
+  return { mode: LB.mode, tab: LB.tab, open: LB.open, loading: LB.loading, error: LB.error,
+    rows: LB.rows, myRow: LB.myRow, lastNick: LB.lastNick,
+    state: G ? (G.lbState || 'idle') : null, err: G ? (G.lbErr || '') : null,
+    clearTime: G ? (G.clearTime || 0) : 0, difficulty: G ? G.diff : null };
+};
+window.__lwLBReset = function () { LB.rows = { easy: null, normal: null, hard: null }; LB.error = ''; LB.mode = 'direct'; LB.myRow = null; LB.error = ''; return 1; };
+/* v37d QA: 난이도·세대별 적 출격 편성 가중치 */
+window.__lwFoeComp = function (key) {
+  const out = {};
+  ['easy', 'normal', 'hard'].forEach(function (k) {
+    out[k] = [];
+    for (let era = 0; era < 7; era++) out[k].push(foeCompAt(DIFFS[k], era).slice());
+  });
+  return key ? out[key] : out;
 };
 
 init();
