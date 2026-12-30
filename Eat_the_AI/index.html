@@ -10,6 +10,7 @@
 <meta name="keywords" content="닷츠, Dots, 챗GPT, ChatGPT, 클로드, Claude, 제미나이, Gemini, 그록, Grok, 피클, 뮤즈, 드롭샷, 드리미나, AI 프롬프트, 무료 수익화 프롬프트, 부업 프롬프트, AI 소통방">
 <link rel="canonical" href="https://khcho0402-sys.github.io/Eat_the_AI/">
 <link rel="icon" type="image/png" href="icons/app_logo.png">
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/app_logo.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AI를 잡아먹다">
@@ -1371,6 +1372,7 @@ html[data-theme="light"] .event-banner{background:linear-gradient(105deg,rgba(21
       </a>
     </div>
 
+    <!-- [2026-12-30 Google Play 출시] litt.ly 외부 판매 카드 숨김(임시) — 되살리려면 이 주석을 풀면 됩니다.
     <div class="link-card">
       <div class="link-top">
         <div class="link-ico" aria-hidden="true">🧩</div>
@@ -1385,7 +1387,9 @@ html[data-theme="light"] .event-banner{background:linear-gradient(105deg,rgba(21
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
       </a>
     </div>
+    -->
 
+    <!-- [2026-12-30 Google Play 출시] litt.ly 외부 판매 카드 숨김(임시) — 되살리려면 이 주석을 풀면 됩니다.
     <div class="link-card">
       <div class="link-top">
         <div class="link-ico" aria-hidden="true">🛠️</div>
@@ -1400,6 +1404,7 @@ html[data-theme="light"] .event-banner{background:linear-gradient(105deg,rgba(21
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
       </a>
     </div>
+    -->
   </section>
 
   <!-- TAB 3.5: REAL PROFIT PROMPTS (실전 수익화 프롬프트) -->
@@ -6001,6 +6006,10 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 else init();
 
 })();
+</script>
+<script>
+/* TWA/PWA: 서비스 워커 등록 (오프라인 200 응답용 셸 캐시) */
+(function(){ if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); } })();
 </script>
 </body>
 </html>

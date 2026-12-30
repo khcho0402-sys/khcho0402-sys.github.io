@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.luden.aieat",
+      "sha256_cert_fingerprints": [
+        "02:FB:21:75:EE:CD:61:C5:99:96:4B:6B:0A:A6:A5:03:BF:C3:DD:A1:F0:13:07:42:1A:C4:44:41:B3:30:E3:EC"
+      ]
+    }
+  }
+]
